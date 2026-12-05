@@ -20,7 +20,7 @@
 - [ ] Browser zoom 125 %, close other tabs, notifications off.
 
 **Fallbacks**
-- [ ] A **screen recording** of this whole script on the desktop (record it the day before). If the network or a free tier fails, play it and narrate.
+- [ ] A **screen recording** on the desktop (make it the day before). If the network or a free tier fails, play it. `uv run --project apps/api python demo/make_video.py` records a narrated 5-6 minute walkthrough of this story from the local stack (`demo/output/cognexa_demo.mp4`, plus a silent copy and subtitles); `demo/narration.md` explains how to re-record the voice-over in your own voice.
 - [ ] Screenshots in `docs/screenshots/` (phase 7 tutor, phase 10 dashboard and knowledge map) as a second fallback.
 - [ ] Know the local fallback: `docker compose up -d`, the Supabase local stack, API and web on the laptop with fake providers (answers are assembled from the notes, retrieval and trace are real).
 

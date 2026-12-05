@@ -50,3 +50,8 @@ evaluation/reports/*/raw.jsonl
 
 # manual backups (scripts/backup.py): data, never commit
 backups/
+
+# Demo video (demo/make_video.py): generated videos, audio, frames; tools and voices
+demo/output/
+demo/voice/
+demo/.tools/

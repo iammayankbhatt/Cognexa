@@ -227,6 +227,8 @@
 | 34 | live checks | Phase 14 exploratory pass with real models | After item 13: on dev, ask the tutor with an emoji-only question, a 1990-character question, and press Stop right after "Looking at..."; regenerate twice quickly in two tabs (one answer must remain); turn on Admin → Settings → "Show the plain-RAG comparison to students" and check a student sees the "Plain RAG baseline" switch. Report anything odd to Claude Code. |
 | 35 | live checks | Diagrams render on GitHub (Phase 16) | After the push, open docs/ARCHITECTURE.md and docs/ADDING_A_SUBJECT.md on GitHub and check that all 8 Mermaid diagrams draw (no "Unable to render" box). A local parse check was blocked by a permission prompt, so this was not verified automatically. If one fails, tell Claude Code which. |
 | 36 | dashboards | Choose a licence | The repository has no LICENSE file, so all rights are reserved (README says so). If the team wants others to reuse the code, pick one (MIT is the common choice for student projects; check with your guide/university first) and add `LICENSE` at the repo root, then update the README's Licence section. |
+| 37 | demo video | Install a system ffmpeg (optional) | No system ffmpeg was found (not on PATH, no winget/choco/scoop install). `demo/make_video.py` therefore uses the static ffmpeg 9.0.2 build from the `imageio-ffmpeg` package in `demo/.tools/venv` (works fully). To use your own: `winget install Gyan.FFmpeg`, open a new terminal, check `ffmpeg -version`; the pipeline then prefers it automatically. |
+| 38 | demo video | Watch the demo video and (optionally) re-record the narration | Open `demo/output/cognexa_demo.mp4` (5:39, offline mode, Piper voice `en_US-lessac-medium`). To use a team member's voice: read `demo/narration.md` scene by scene, save `01.wav` … `12.wav` in `demo/voice/` (gitignored), then run `uv run --project apps/api python demo/make_video.py --voice-dir demo/voice`. After real AI keys are added (items 13-15), re-run `make_video.py`: the mode chip switches to "Live AI: <provider>" and the narration's `Live:` lines are used. |
 | 12 | live checks | Make yourself admin | Superseded by item 26 (`scripts/promote_admin.py`, audited). The SQL editor alternative still works: `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '<your email>');` Wait 30 s (role cache) and reload; the Admin link appears. |
 
 ---
@@ -903,6 +905,40 @@ git tag -a v0.1 -m "Phase 1: Scaffold, design system, CI" && git push --tags   #
 - Generated documentation needs a hand-written half: the endpoint list comes from code, but error semantics and the streaming protocol need prose.
 - Reusing the role-test route walk for the docs' Access column means the documentation and the security tests can't disagree.
 **Next step:** all phases done except the live deployment and real-model runs (Human Action Needed).
+
+### Session 21 — 2026-12-05 — Automated narrated demo video (DEMO VIDEO MODE)
+**Goal:** a repeatable, one-command pipeline that records a polished, narrated 4-6 minute demo video of Cognexa running locally, and the video itself.
+**Built:**
+- `demo/seed_demo.py`: local-only (refuses unless DATABASE_URL, SUPABASE_URL and the API are on localhost and APP_ENV is not production). Creates Riya Sharma (student) and a demo admin, auto-confirmed, with a password generated at run time and passed only through `DEMO_PASSWORD`. Builds her history **through the real API**, so mastery, spaced review and the recommender come from the product itself: 24 practice quizzes on 12 foundation/linear/tree concepts (strong), weak call_stack, recursion and dfs_tree_traversals, timestamps spread over 10 days. Also creates one reported tutor answer (moderation queue) and one pending LLM `add_edge` proposal (call_stack → dfs), and invalidates local cached answers for the demo concepts. Idempotent, `--reset`.
+- `demo/narration.md`: 12-scene script (~760 words, formal), with `Offline:` / `Live:` lines picked by mode, and instructions for re-recording in a human voice.
+- `demo/overlay.js`: injected into every page. WHERE chip, WHAT caption (moves to the top when it would cover the highlighted element), MODE chip, a cyan highlight that tracks one element and animates in over 300 ms, a visible cursor with click ripple, and a curtain for account switches. Neon Noir colours, Geist font.
+- `demo/record.mjs`: Playwright Chromium 1920×1080 with recordVideo. Humanlike input (pointer moves before clicks, typing at 25 cps, pauses). Each scene holds at least lead + narration + 1 s, with one retry and then a skip. Writes `timings.json`, plus **three magenta sync flashes** (start, after scene 6, end) at logged recorder times.
+- `demo/make_video.py`, one command: narration (Piper TTS, Windows System.Speech fallback) → seed (`--reset`) → route warm-up → recording → ffmpeg assembly:
+  - trims each scene and fades 0.25 s out and in between scenes;
+  - places each scene's WAV at its scene start (+0.4 s) with adelay + amix, then loudnorm;
+  - encodes with libx264 veryfast crf 20;
+  - also writes the SRT from the same timings, one frame per scene, `sync_report.txt` and `summary.json`.
+  - Options: `--voice-dir` (human recordings), `--assemble-only`. It starts the API and web servers if they are down (and stops the ones it started), and refuses if another app answers on :8000.
+**Result (run 3):** `demo/output/cognexa_demo.mp4` (5:38.6, 1920×1080 H.264 30 fps + AAC 48 kHz), `cognexa_demo_silent.mp4`, `cognexa_demo.srt` (76 cues). All 12 scenes included, none skipped. Mode: "Offline demo mode: mock AI answers" (fake providers). Voice: Piper `en_US-lessac-medium` (~150 wpm). Sync: the clock map is fitted on the first and last flashes; the middle flash was found 40 ms from its prediction, drift 6 ms over 348 s, and every narration ends ≥ 1.0 s before its scene's cut.
+**Honesty choices:**
+- The tutor question is "…crash with a recursion depth error…" instead of "…'maximum recursion depth exceeded'…". That phrase is itself a Call Stack keyword, so the classifier matched Call Stack directly, and plain RAG also retrieved a Call Stack chunk. With the reworded question, GraphRAG matches Recursion and the walk adds Call Stack, and plain RAG retrieves no Call Stack chunk (checked with `/tutor/compare`).
+- No evaluation page is shown (the stored results come from fake models).
+- The closing card states no numbers.
+**Files touched:** `demo/{seed_demo.py,make_video.py,record.mjs,overlay.js,narration.md}`, `.gitignore` (demo/output, demo/voice, demo/.tools), `docs/DEMO_SCRIPT.md` (fallback recording), `progressfile.md`.
+**Commands run & results:**
+- 3 full runs of `make_video.py`: run 1 found BUG-060/061, run 2 found BUG-062, run 3 is clean.
+- Every frame in `demo/output/frames/` was inspected: captions readable, highlights on the right element, password blurred, no .env/keys/terminal on screen, mode chip correct.
+- ffmpeg stream check and volumedetect (mean −20.4 dB).
+- `ruff format` applied to `demo/*.py`. The remaining `ruff check` findings there are E501 long SQL/f-string lines and SIM/RUF style hints; `demo/` is outside the CI lint scope (`apps/api`).
+- No app code changed, so the backend and frontend suites were not re-run (last green: CI on `542b0b5`).
+**Bugs found this session:** BUG-060, BUG-061, BUG-062 (demo tooling).
+**Decisions:** DEC-073. **Limitations:** LIM-046.
+**Human action needed:** items 37 (optional system ffmpeg), 38 (watch the video, optional human narration).
+**What we learned:**
+- Never align audio to a screen recording by its total length: the recorder's first frame can lag the page by seconds. A visible sync mark at a logged time, found in the frames, gives an exact mapping and a measurable error.
+- A scripted demo must respect the product's own logic: the live quiz in the video changes mastery, so which answers are wrong decides what the recommender shows next. Checking the real output, not the script's intent, found it.
+- Seeding through the public API, not SQL, keeps demo data consistent with every derived table (mastery, review dates, recommendations), and it doubles as an end-to-end smoke test.
+**Next step:** Human Action 38; re-run `make_video.py` after real AI keys are configured.
 
 ## 7. Bug Log
 
@@ -1626,6 +1662,39 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 - **Commit:** `feat(phase-16)`
 - **Lesson / pattern to avoid:** a validator's own input parsing is part of what it must report cleanly; test it with a broken file, not only with invalid content.
 
+#### BUG-060 — Demo assembly failed: ffmpeg 9 no longer accepts -filter_complex_script
+- **Found:** 2026-12-05, Session 21, first full run of `demo/make_video.py`
+- **Severity / Area:** S3 / demo tooling
+- **Symptom:** "Unrecognized option 'filter_complex_script'" after a complete 5-minute recording; no video produced.
+- **Root cause:** the option was removed in recent ffmpeg; filter graphs from a file now use `-/filter_complex <file>`.
+- **Fix:** use `-/filter_complex`; added `--assemble-only` so a failed assembly can be retried without re-recording.
+- **Files changed:** `demo/make_video.py`
+- **Regression test:** none automated (offline video tooling); covered by the full pipeline run (run 3 clean).
+- **Commit:** `feat(demo)`
+- **Lesson / pattern to avoid:** check flags against the installed binary's version (CLAUDE.md rule 9), not memory.
+
+#### BUG-061 — Narration out of sync and the title scene clipped
+- **Found:** 2026-12-05, Session 21, run 1 sync report
+- **Severity / Area:** S2 / demo tooling
+- **Symptom:** scene 1 lost 2.3 s and every scene boundary was shifted by about 3.4 s.
+- **Root cause:** scene times were mapped to video time by assuming the video ends when the recorder's clock ends; the webm actually starts about 1.4-3.4 s after the page is created.
+- **Fix:** a 2 s pre-roll plus magenta sync flashes at logged recorder times (start, middle, end), located in the decoded frames; linear map from the first and last, residual checked on the middle one (40 ms).
+- **Files changed:** `demo/record.mjs`, `demo/make_video.py`
+- **Regression test:** `sync_report.txt` flags any scene whose narration does not end before its cut and reports the middle-flash error on every run.
+- **Commit:** `feat(demo)`
+- **Lesson / pattern to avoid:** measure synchronisation with a marker; do not infer it from durations.
+
+#### BUG-062 — The video's own quiz made the recommender drop the root-cause story
+- **Found:** 2026-12-05, Session 21, frame review of run 2
+- **Severity / Area:** S2 / demo tooling (product behaviour correct)
+- **Symptom:** the dashboard scene showed R2 "focused review of Tree Traversals" instead of R1 "Call Stack".
+- **Root cause:** the recorded Recursion quiz answered the early (easy) questions wrong and the four later ones right, which lifted Recursion above the 0.6 mastered threshold, so the backward walk no longer stopped at Call Stack. The product was right; the script was wrong.
+- **Fix:** answer the last two (hardest) questions wrong, any type (code output and short answer included), which is how a struggling student looks and keeps Recursion weak; narration and caption adjusted.
+- **Files changed:** `demo/record.mjs`, `demo/narration.md`
+- **Regression test:** frame review of scene 8 (R1 card "You've struggled with Recursion; it builds on Function Calls & the Call Stack").
+- **Commit:** `feat(demo)`
+- **Lesson / pattern to avoid:** in a scripted demo, verify the state each scene depends on after the earlier scenes have changed it.
+
 ---
 
 ## 8. Decisions Log (lightweight ADRs)
@@ -1701,6 +1770,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-069 | 2026-11-21 | Neo4j outages outside the tutor answer 503 `graph_unavailable`; the tutor keeps degrading to plain RAG | Degrade every page (e.g. dashboard without recommendations) | One clear, retryable error everywhere at no extra code per route; the outage is rare and short | Graph-backed pages show their error state during an outage |
 | DEC-070 | 2026-11-21 | Web request bodies are type-checked against generated OpenAPI types (`satisfies Body<...>`); response types stay hand-written | Generate a full client; type responses too | Most endpoints return plain dicts without response models, so generated response types would be `unknown`; request bodies are where drift broke calls | A response field rename is still caught only by tests |
 | DEC-071 | 2026-11-21 | Demo subject packs live in `data/subjects/_<id>/`; the loader serves them as `<id>`, seeds refuse them remotely, the API image excludes them | A flag in concepts.yaml; a separate examples folder outside `data/` | The prefix is visible in the file tree, needs no extra field, and lets the same scripts and validators run on the demo | A real subject can never start with `_` (API ids must start with a letter anyway) |
+| DEC-073 | 2026-12-05 | Demo video = Playwright recording of the real local app + overlay captions + offline Piper narration, assembled by ffmpeg from logged scene timings and sync flashes; demo data seeded through the public API | Screen-capture by hand; a video editor timeline; seeding with SQL | Re-runnable in one command after any UI change, honest (real app, mode chip says offline), free and offline; API seeding keeps derived data consistent | ~10 min per run; dev-server timing varies, so scenes hold to narration length rather than fixed cuts |
 | DEC-072 | 2026-11-21 | docs/API.md = hand-written conventions above a marker + an endpoint reference generated from the app (Access from route dependencies), checked in CI | Fully hand-written; only `/docs` (Swagger) | The reference cannot drift from the code and the access column comes from the same walk the role tests use; the SSE and error notes need prose | Summaries are FastAPI's function-name titles; richer text needs docstrings |
 | DEC-053 | 2026-11-20 | Study gating: the tutor pauses while a study test is open, open tests are resumed, tests are forced timed + exam mode | Trust students not to use AI during tests | "No AI" during the pre-test must hold for the comparison to be fair | A test left open blocks the tutor until it expires |
 | DEC-022 | 2026-11-19 | Content code samples are C++14 (not 17) and Python 3.12; every snippet is a complete program that asserts its own claims and is compiled/run by the test suite | C++17 | The only local compiler is MinGW GCC 6.3 (no `-std=c++17`); C++14 also works on every CI compiler | Notes avoid C++17 features (structured bindings, `std::optional`) |
@@ -1755,6 +1825,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-043 | A regrade after submit updates the score and completes recommendations, but not the spaced-review schedule set at submit | A concept whose short answer was pending at submit may be due for review earlier than needed | Rare (judge down at submit); re-running the schedule would advance the ladder twice |
 | LIM-044 | 20 core concepts give 6 practice questions instead of 8 (2 are reserved for the study tests, DEC-068) | Shorter practice quizzes for those concepts | Content task: add 2 questions to each (Human Action 33) |
 | LIM-045 | Prompt wording, the web app (no subject picker) and the onboarding diagnostic's cluster list are DSA-specific | A second real subject needs those three generalised before students can use it in the web app | Documented in docs/ADDING_A_SUBJECT.md §10; data, seeds, graph, tutor pipeline, quizzes and recommender are already subject-agnostic |
+| LIM-046 | The demo video is recorded in offline mode (fake providers): answers are assembled from notes, not written by a model | The video shows retrieval, trace, quizzes and recommendations faithfully, but not real answer quality | Re-run `demo/make_video.py` after real keys (Human Action 38); the mode chip and narration switch automatically |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
 ---
