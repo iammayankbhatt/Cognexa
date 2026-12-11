@@ -85,7 +85,15 @@ DEV_N, SAMPLE_N, SPLIT_SEED = 25, 30, 2026
 RETRIES = 3
 RETRY_WAIT_S = 65.0
 DAILY_LIMIT_MARKERS = ("per day", "(TPD)", "(RPD)", "daily")
-ROUTER_PATIENCE = {"llm_max_attempts": 6, "llm_backoff_max_s": 30.0, "llm_breaker_threshold": 12}
+# The breaker is effectively off here: this script paces itself (throttle, daily waits), and an
+# open breaker would replace a daily-limit message with "circuit breaker open", hiding it.
+ROUTER_PATIENCE = {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 10_000,
+}
+# Tokens one full turn may need (classifier + controller + answer, as the provider counts them)
+TURN_TOKENS = 13_000
 
 
 def rel(path: Path) -> str:
@@ -180,14 +188,24 @@ _TRY_AGAIN = re.compile(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?")
 MAX_DAILY_WAIT_S = 8 * 3600
 
 
+_USAGE = re.compile(r"Limit (\d+), Used (\d+), Requested (\d+)")
+
+
 def daily_wait_s(error: str) -> float | None:
-    """Seconds to wait from a daily-limit message ("Please try again in 15m44.352s"), plus a
-    minute of margin; None when the message names no time or a wait over 8 hours."""
+    """Seconds to wait after a daily-limit message, plus a minute of margin; None when the message
+    names no time or the wait would be over 8 hours. The provider's "try again in" covers only the
+    refused request, so when the message gives "Limit L, Used U" the wait also covers a whole turn
+    (TURN_TOKENS) at the daily refill rate L / 86400 tokens per second."""
     m = _TRY_AGAIN.search(error)
     if m is None or not any(m.groups()):
         return None
     h, mi, sec = (float(g) if g else 0.0 for g in m.groups())
-    wait = h * 3600 + mi * 60 + sec + 60
+    wait = h * 3600 + mi * 60 + sec
+    u = _USAGE.search(error)
+    if u is not None:
+        limit, used = float(u.group(1)), float(u.group(2))
+        wait = max(wait, (used + TURN_TOKENS - limit) / (limit / 86_400))
+    wait += 60
     return wait if wait <= MAX_DAILY_WAIT_S else None
 
 
@@ -411,6 +429,9 @@ async def run(args: argparse.Namespace) -> int:
         "router": ROUTER_PATIENCE,
         "cli": {k: v for k, v in vars(args).items() if k not in ("resume", "run_id", "make_split")},
     }
+    if previous is not None:
+        # a resumed run keeps its configuration; record the code each session ran with
+        manifest.setdefault("resumes", []).append({"git_sha": git_sha(), "at": now_iso()})
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     items_path, calls_path = raw / "items.jsonl", raw / "calls.jsonl"

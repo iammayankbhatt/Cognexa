@@ -1277,6 +1277,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-067 | 2026-12-11 | F1 | S4 | frontend | The new "Local model" badge squeezed the tutor header, wrapping "Why this answer?" onto two lines | Fixed | `feat(web)` | Seen in the real-run screenshot; the button no longer shrinks or wraps |
 | BUG-068 | 2026-12-11 | F1 | S3 | frontend / a11y | CI e2e failed after the F1 push (run 48776417209): the "Unavailable" badge on the AI providers page had 3.9:1 contrast in Neon Noir. Local runs passed because every provider was available here | Fixed | `fix(web)` | `e2e/a11y.spec.ts` (CI has no providers, so the badge is always scanned there) |
 | BUG-069 | 2026-12-11 | F2 (since 6) | S2 | backend / classifier | On `openai/gpt-oss-120b` the classifier failed on 6 of the first 11 baseline items and the tutor silently answered from the hybrid fallback; nothing recorded why | Fixed | `fix(tutor)` | `tests/test_classifier_failure.py` (failed call recorded in the trace; JSON caps leave room for reasoning) |
+| BUG-070 | 2026-12-11 | F2 | S3 | evaluation / harness | The Groq baseline gave up on ts-002 after a daily-limit wait: the next attempt failed with "circuit breaker open", which the harness did not recognise as a daily limit | Fixed | `fix(eval)` | `tests/test_token_profile.py::test_daily_wait_reads_the_providers_retry_time` (whole-turn wait from Limit/Used) |
 
 ### 7.2 Bug details
 
@@ -2054,6 +2055,17 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 - **Regression test:** `tests/test_classifier_failure.py`
 - **Commit:** `fix(tutor)`
 - **Lesson / pattern to avoid:** a fallback that hides its cause hides bugs. Record why a fallback ran. With reasoning models, size `max_tokens` for reasoning plus output.
+
+#### BUG-070 — Daily-limit wait too short; the circuit breaker then hid the limit
+- **Found:** 2026-12-11, F2, first minutes of `20261211-tp-baseline-groq` (stopped by hand after 3 attempts, kept)
+- **Severity / Area:** S3 / evaluation harness (no product code)
+- **Symptom:** ts-002 attempt 1: 429 "tokens per day (TPD): Limit 200000, Used 197193, Requested 3718. Please try again in 6m33s"; attempt 2 after the wait: "circuit breaker open"; the harness would have spent its retries and skipped the item.
+- **Root cause:** (1) Groq's "try again in" covers only the refused request (3.7K tokens), not a whole turn (about 12K), so the turn hit the limit again; (2) after a dozen 429s the router's breaker opened, and later calls failed with "circuit breaker open", a message without the daily-limit marker.
+- **Fix:** the wait now also covers a whole turn (`TURN_TOKENS`=13,000) at the refill rate Limit/86,400 tokens per second, computed from "Limit L, Used U"; the breaker threshold is 10,000 in the harness (it paces itself); every resume records the code version it ran with (`resumes` in the manifest).
+- **Files changed:** `scripts/token_profile.py`
+- **Regression test:** `tests/test_token_profile.py::test_daily_wait_reads_the_providers_retry_time`
+- **Commit:** `fix(eval)`
+- **Lesson / pattern to avoid:** a retry hint is for the request that was refused; size waits for the unit of work you are about to repeat.
 
 ---
 

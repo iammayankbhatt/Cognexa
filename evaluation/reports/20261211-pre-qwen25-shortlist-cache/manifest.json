@@ -1,0 +1,136 @@
+{
+  "run_id": "20261211-pre-qwen25-shortlist-cache",
+  "kind": "token_profile",
+  "started": "2026-12-11T15:55:43+00:00",
+  "git_sha": "747d9ed92c4362d5d7e8a719fd8f530dffa70bf8+dirty",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "reasoning_effort": {
+    "classifier": "provider default (not sent)",
+    "controller": "provider default (not sent)",
+    "answer": "provider default (not sent)"
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": false,
+  "retrieval_only": true,
+  "classifier_only": true,
+  "response_cache": false,
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "replay": {
+    "store": "evaluation\\replay",
+    "mode": "record",
+    "calls_real": 30,
+    "calls_replayed": 0,
+    "tokens_real": 42336,
+    "tokens_replayed": 0,
+    "reuses": [],
+    "embeddings_reused_last_session": 99,
+    "embeddings_new_last_session": 0
+  },
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 1.0,
+    "skip_min_margin": 1.0,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": true,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_prompt_cache_order"
+  ],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 0,
+    "rpm": 0
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 12
+  },
+  "cli": {
+    "force": false,
+    "label": "run",
+    "all": false,
+    "ids": null,
+    "baseline": true,
+    "opt": [
+      "opt_catalogue_shortlist=true",
+      "opt_prompt_cache_order=true"
+    ],
+    "no_agentic": false,
+    "retrieval_only": false,
+    "classifier_only": true,
+    "no_replay": false,
+    "wait_daily": false,
+    "replay_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 0,
+    "rpm": 0
+  },
+  "finished": "2026-12-11T15:58:48+00:00",
+  "status": "complete",
+  "items_planned": 30,
+  "items_finished": 30,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 30,
+  "diagnostic_rate": {
+    "n": 29,
+    "rate": 0.0
+  },
+  "daily_waits": [],
+  "reasoning_effort_reported": {}
+}

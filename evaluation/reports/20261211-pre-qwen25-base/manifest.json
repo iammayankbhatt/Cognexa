@@ -1,0 +1,241 @@
+{
+  "run_id": "20261211-pre-qwen25-base",
+  "kind": "token_profile",
+  "started": "2026-12-11T15:48:32+00:00",
+  "git_sha": "747d9ed92c4362d5d7e8a719fd8f530dffa70bf8",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "reasoning_effort": {
+    "classifier": "provider default (not sent)",
+    "controller": "provider default (not sent)",
+    "answer": "provider default (not sent)"
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": false,
+  "retrieval_only": true,
+  "classifier_only": true,
+  "response_cache": false,
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "replay": {
+    "store": "evaluation\\replay",
+    "mode": "record",
+    "calls_real": 20,
+    "calls_replayed": 10,
+    "tokens_real": 99767,
+    "tokens_replayed": 49870,
+    "reuses": [
+      {
+        "item_id": "ts-001",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "06894d3ebb5585f41343971799bc340a93336db63ed6218109922acdde8137db",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:22:03+00:00"
+      },
+      {
+        "item_id": "ts-002",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "6b48d5a902402196c81f533bb43f8439ba98bf0556d543d5eba2d18e6d51136e",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:22:37+00:00"
+      },
+      {
+        "item_id": "ts-029",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "3a34a66e7e9f5e5aee656c47791e254b5ad22da6e2eca579ec95f73a383192e3",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:23:10+00:00"
+      },
+      {
+        "item_id": "ts-031",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "e62114e2bbe2b08b507a47c73f0ac87b54ecfdaf81004a13202c663ca10346f4",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:23:51+00:00"
+      },
+      {
+        "item_id": "ts-051",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "c1a64b11632372b228f88616c619507ceffdb27ec75833f3af0a3ed961117de7",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:24:25+00:00"
+      },
+      {
+        "item_id": "ts-052",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "a2aa5b9cf455c6b3f1c8ee4068727e381c813e99ea57ff8bb4a285bdc4189fa4",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:24:53+00:00"
+      },
+      {
+        "item_id": "ts-066",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "b3fd90ca62a9bb660f19558920f395e3e2182ff2b76e03f64248d0700ff35ba4",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:25:19+00:00"
+      },
+      {
+        "item_id": "ts-067",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "1610454559ec59204367b62f9cca8335a3d33d0ac99c624d638b66d90204e95d",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:25:41+00:00"
+      },
+      {
+        "item_id": "ts-079",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "b3e0f43769f4cc5fd7c34b90289fe9a313e27852a287fab7b7b28294b41d647c",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:26:07+00:00"
+      },
+      {
+        "item_id": "ts-082",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "1018277c0bbf676c0554d5a19e3fcde35138abb8894898e058f3d7cec1c86613",
+        "source_run": "20261211-dry-qwen25-base",
+        "source_created": "2026-12-11T15:26:08+00:00"
+      }
+    ],
+    "embeddings_reused_last_session": 0,
+    "embeddings_new_last_session": 0
+  },
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 1.0,
+    "skip_min_margin": 1.0,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 0,
+    "rpm": 0
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 12
+  },
+  "cli": {
+    "force": false,
+    "label": "run",
+    "all": false,
+    "ids": null,
+    "baseline": true,
+    "opt": null,
+    "no_agentic": false,
+    "retrieval_only": false,
+    "classifier_only": true,
+    "no_replay": false,
+    "wait_daily": false,
+    "replay_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 0,
+    "rpm": 0
+  },
+  "finished": "2026-12-11T15:49:26+00:00",
+  "status": "complete",
+  "items_planned": 30,
+  "items_finished": 30,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 30,
+  "diagnostic_rate": {
+    "n": 27,
+    "rate": 0.0
+  },
+  "daily_waits": [],
+  "reasoning_effort_reported": {}
+}

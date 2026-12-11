@@ -287,6 +287,11 @@ def test_baseline_resets_the_reasoning_effort_flag() -> None:
             "Rate limit reached ... (TPD) ... Please try again in 15m44.352s. Need more",
             944.352 + 60,
         ),
+        # a whole turn must fit: (197193 + 13000 - 200000) / (200000 / 86400) s > the named 6.5 min
+        (
+            "(TPD): Limit 200000, Used 197193, Requested 3718. Please try again in 6m33.552s.",
+            (197193 + 13000 - 200000) / (200000 / 86400) + 60,
+        ),
         ("Please try again in 1h2m3s.", 3723 + 60),
         ("Please try again in 21.8625s.", 21.8625 + 60),
         ("Please try again in 9h0m0s.", None),  # longer than the 8-hour cap: stop instead

@@ -1,0 +1,108 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 30,
+  "calls_with_reported_usage": 30,
+  "tokens_in": {
+    "n": 30,
+    "mean": 5204.566666666667,
+    "median": 5216.5,
+    "p95": 5263.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 110.06666666666666,
+    "median": 105.0,
+    "p95": 179.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 5314.633333333333,
+    "median": 5323.0,
+    "p95": 5410.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 6019.166666666667,
+    "median": 6031.5,
+    "p95": 6073.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 5890.233333333334,
+    "median": 5773.0,
+    "p95": 10844.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 5790.166666666667,
+    "median": 5648.5,
+    "p95": 10765.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 5314.633333333333,
+    "median": 5323.0,
+    "p95": 5410.0
+  },
+  "by_role": {
+    "classifier": {
+      "calls": 30,
+      "tokens_in": {
+        "n": 30,
+        "mean": 5204.566666666667,
+        "median": 5216.5,
+        "p95": 5263.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 110.06666666666666,
+        "median": 105.0,
+        "p95": 179.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.5925925925925926
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.6296296296296297
+    },
+    "prerequisite_hit_rate": {
+      "n": 9,
+      "rate": 0.5555555555555556
+    },
+    "off_topic_decline": {
+      "n": 3,
+      "rate": 0.3333333333333333
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 2,
+    "on_topic_override_on_off_topic_items": 2,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 29,
+      "rate": 0.0
+    },
+    "answered": 0
+  }
+}

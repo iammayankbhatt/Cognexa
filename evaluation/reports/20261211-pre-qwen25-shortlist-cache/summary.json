@@ -1,0 +1,108 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 30,
+  "calls_with_reported_usage": 30,
+  "tokens_in": {
+    "n": 30,
+    "mean": 1307.5,
+    "median": 1306.5,
+    "p95": 1356.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 103.7,
+    "median": 83.0,
+    "p95": 188.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 1411.2,
+    "median": 1406.0,
+    "p95": 1499.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 1467.3666666666666,
+    "median": 1467.5,
+    "p95": 1517.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 6154.3,
+    "median": 5812.0,
+    "p95": 8375.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 6040.166666666667,
+    "median": 5710.5,
+    "p95": 8203.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 1411.2,
+    "median": 1406.0,
+    "p95": 1499.0
+  },
+  "by_role": {
+    "classifier": {
+      "calls": 30,
+      "tokens_in": {
+        "n": 30,
+        "mean": 1307.5,
+        "median": 1306.5,
+        "p95": 1356.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 103.7,
+        "median": 83.0,
+        "p95": 188.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.6296296296296297
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.7407407407407407
+    },
+    "prerequisite_hit_rate": {
+      "n": 9,
+      "rate": 0.8888888888888888
+    },
+    "off_topic_decline": {
+      "n": 3,
+      "rate": 0.3333333333333333
+    },
+    "shortlist_recall": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 5,
+    "on_topic_override_on_off_topic_items": 2,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 29,
+      "rate": 0.0
+    },
+    "answered": 0
+  }
+}

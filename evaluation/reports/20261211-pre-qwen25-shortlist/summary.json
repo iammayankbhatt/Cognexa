@@ -1,0 +1,108 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 30,
+  "calls_with_reported_usage": 30,
+  "tokens_in": {
+    "n": 30,
+    "mean": 1295.5,
+    "median": 1294.5,
+    "p95": 1344.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 89.86666666666666,
+    "median": 79.5,
+    "p95": 157.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 1385.3666666666666,
+    "median": 1389.0,
+    "p95": 1488.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 1454.3666666666666,
+    "median": 1454.5,
+    "p95": 1504.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 8061.033333333334,
+    "median": 8187.0,
+    "p95": 10390.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 6792.433333333333,
+    "median": 6695.0,
+    "p95": 8469.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 1385.3666666666666,
+    "median": 1389.0,
+    "p95": 1488.0
+  },
+  "by_role": {
+    "classifier": {
+      "calls": 30,
+      "tokens_in": {
+        "n": 30,
+        "mean": 1295.5,
+        "median": 1294.5,
+        "p95": 1344.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 89.86666666666666,
+        "median": 79.5,
+        "p95": 157.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.7407407407407407
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.8148148148148148
+    },
+    "prerequisite_hit_rate": {
+      "n": 9,
+      "rate": 0.7777777777777778
+    },
+    "off_topic_decline": {
+      "n": 3,
+      "rate": 1.0
+    },
+    "shortlist_recall": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "answered": 0
+  }
+}
