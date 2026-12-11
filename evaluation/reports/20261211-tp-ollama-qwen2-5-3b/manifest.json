@@ -1,0 +1,109 @@
+{
+  "run_id": "20261211-tp-ollama-qwen2-5-3b",
+  "kind": "token_profile",
+  "started": "2026-12-11T14:14:33+00:00",
+  "git_sha": "4fec96283d6f1a244711d1cd2102976e3590f629",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "retrieval_only": false,
+  "response_cache": false,
+  "student": "new (no mastery)",
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 1.0,
+    "skip_min_margin": 1.0,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false
+  },
+  "flags_on": [],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 0,
+    "rpm": 0
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 12
+  },
+  "cli": {
+    "force": false,
+    "label": "x",
+    "all": false,
+    "ids": [
+      "ts-001",
+      "ts-002",
+      "ts-029",
+      "ts-031",
+      "ts-051",
+      "ts-052",
+      "ts-066",
+      "ts-067",
+      "ts-079",
+      "ts-082"
+    ],
+    "baseline": true,
+    "opt": null,
+    "no_agentic": false,
+    "retrieval_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 0,
+    "rpm": 0
+  },
+  "finished": "2026-12-11T14:17:42+00:00",
+  "status": "complete",
+  "items_planned": 10,
+  "items_finished": 10,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 10
+}

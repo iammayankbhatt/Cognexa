@@ -25,6 +25,15 @@ What it does (Finish Mode F2, CLAUDE.md §10):
 - --tpm / --rpm throttle to the provider's per-minute limits, from the calls' reported tokens.
 - --history-turns K gives each item the K previous sample items as earlier turns of the chat
   (answers from --history-from <run-id>, else the reference answers), to measure history cost.
+- --classifier-only (= --no-agentic --retrieval-only): only the classifier is called; retrieval
+  without the controller, so prerequisite hit rate uses the plain traversal.
+- Quick checks follow the evaluation-learner rule (evaluation/learner.py, DEC-085): a new student
+  answers a quick check with a fixed reply and the continuation's answer is scored; both turns'
+  calls count. Every record says whether a quick check was asked (diagnostic rate per run).
+- Replay (evaluation/replay.py, DEC-086, on by default): a call identical to a saved one (same
+  provider, model, messages and parameters) reuses the saved reply instead of spending tokens.
+  Every reuse is listed in the manifest. --replay-only fails any call that has no saved reply
+  (an offline run); --no-replay turns replay off.
 Fake-provider runs are pipeline checks only and are labelled so in the manifest.
 """
 
@@ -36,6 +45,7 @@ import collections
 import dataclasses
 import datetime as dt
 import json
+import re
 import subprocess
 import sys
 import time
@@ -47,7 +57,9 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from evaluation.learner import LEARNER_PROFILE, QUICK_CHECK_REPLY, RULE, run_item  # noqa: E402
 from evaluation.ragas_eval import override_providers  # noqa: E402
+from evaluation.replay import Mode, ReplayEmbeddings, ReplayProvider, ReplayStore  # noqa: E402
 from evaluation.token_stats import latest_items, make_split, summarise_run  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
@@ -57,17 +69,18 @@ from app.graph.memory import InMemoryGraph  # noqa: E402
 from app.graph.repository import GraphRepository  # noqa: E402
 from app.llm.embeddings import get_embedding_provider  # noqa: E402
 from app.llm.errors import LLMError  # noqa: E402
-from app.llm.registry import PROVIDER_IDS, build_router  # noqa: E402
+from app.llm.registry import PROVIDER_IDS, build_router, router_for  # noqa: E402
 from app.llm.types import LLMResult, Message  # noqa: E402
 from app.tutor.catalogue import CatalogueCache  # noqa: E402
 from app.tutor.classify import CLASSIFIER_MAX_TOKENS  # noqa: E402
 from app.tutor.controller import CONTROLLER_MAX_TOKENS  # noqa: E402
 from app.tutor.options import TutorOptions  # noqa: E402
-from app.tutor.pipeline import DoneEvent, TurnInput, TutorPipeline  # noqa: E402
+from app.tutor.pipeline import TurnInput, TutorPipeline  # noqa: E402
 
 TESTSET = REPO / "data" / "subjects" / "dsa" / "eval" / "testset.jsonl"
 SPLIT = REPO / "evaluation" / "configs" / "f2_split.json"
 REPORTS = REPO / "evaluation" / "reports"
+REPLAY = REPO / "evaluation" / "replay"
 DEV_N, SAMPLE_N, SPLIT_SEED = 25, 30, 2026
 RETRIES = 3
 RETRY_WAIT_S = 65.0
@@ -109,8 +122,9 @@ def git_sha() -> str:
 def parse_opts(base: TutorOptions, pairs: list[str], baseline: bool) -> TutorOptions:
     """--baseline turns every flag off; --opt name=value then sets single options."""
     opts = base
-    if baseline:
-        opts = opts.with_(**{n: False for n in TutorOptions.flag_names()})
+    if baseline:  # every flag back to its declared default (off / not sent)
+        defaults = {f.name: f.default for f in dataclasses.fields(TutorOptions)}
+        opts = opts.with_(**{n: defaults[n] for n in TutorOptions.flag_names()})
     kinds = {f.name: type(getattr(base, f.name)) for f in dataclasses.fields(TutorOptions)}
     for pair in pairs:
         name, _, raw = pair.partition("=")
@@ -129,7 +143,10 @@ def parse_opts(base: TutorOptions, pairs: list[str], baseline: bool) -> TutorOpt
     return opts
 
 
-def call_record(run_id: str, item: dict[str, Any], attempt: int, n: int, r: LLMResult) -> dict:  # type: ignore[type-arg]
+def call_record(
+    run_id: str, item: dict[str, Any], attempt: int, n: int, r: LLMResult, store: ReplayStore | None
+) -> dict[str, Any]:
+    source = store.source(r.provider, r.model, r.replay_key) if (store and r.replayed) else None
     return {
         "run_id": run_id,
         "item_id": item["id"],
@@ -152,7 +169,76 @@ def call_record(run_id: str, item: dict[str, Any], attempt: int, n: int, r: LLMR
         "latency_ms": r.latency_ms,
         "attempts": r.attempts,
         "fallback_used": r.fallback_used,
+        "replayed": r.replayed,
+        "replay_key": r.replay_key,
+        "replay_source": source,
+        "provider_meta": r.provider_meta,
     }
+
+
+_TRY_AGAIN = re.compile(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?")
+MAX_DAILY_WAIT_S = 8 * 3600
+
+
+def daily_wait_s(error: str) -> float | None:
+    """Seconds to wait from a daily-limit message ("Please try again in 15m44.352s"), plus a
+    minute of margin; None when the message names no time or a wait over 8 hours."""
+    m = _TRY_AGAIN.search(error)
+    if m is None or not any(m.groups()):
+        return None
+    h, mi, sec = (float(g) if g else 0.0 for g in m.groups())
+    wait = h * 3600 + mi * 60 + sec + 60
+    return wait if wait <= MAX_DAILY_WAIT_S else None
+
+
+def now_iso() -> str:
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+
+def replay_log(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Every reused call of the run (all attempts), and real vs replayed totals."""
+    reused = [c for c in calls if c.get("replayed")]
+    real = [c for c in calls if not c.get("replayed")]
+    return {
+        "calls_real": len(real),
+        "calls_replayed": len(reused),
+        "tokens_real": sum(int(c["tokens_in"]) + int(c["tokens_out"]) for c in real),
+        "tokens_replayed": sum(int(c["tokens_in"]) + int(c["tokens_out"]) for c in reused),
+        "reuses": [
+            {
+                "item_id": c["item_id"],
+                "attempt": c["attempt"],
+                "call_index": c["call_index"],
+                "role": c["role"],
+                "provider": c["provider"],
+                "model": c["model"],
+                "key": c["replay_key"],
+                **(c.get("replay_source") or {}),
+            }
+            for c in reused
+        ],
+    }
+
+
+def reported_effort(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """What the provider's responses said about reasoning effort, if anything (any response
+    field whose name contains "reasoning_effort"), per role. Empty = not reported."""
+
+    def find(obj: Any) -> list[Any]:
+        if isinstance(obj, dict):
+            out = [v for k, v in obj.items() if "reasoning_effort" in str(k)]
+            for v in obj.values():
+                out += find(v)
+            return out
+        if isinstance(obj, list):
+            return [x for v in obj for x in find(v)]
+        return []
+
+    seen: dict[str, set[str]] = {}
+    for c in calls:
+        for value in find(c.get("provider_meta") or {}):
+            seen.setdefault(str(c.get("role")), set()).add(str(value))
+    return {role: sorted(v) for role, v in seen.items()}
 
 
 class Throttle:
@@ -226,8 +312,16 @@ async def run(args: argparse.Namespace) -> int:
     settings = override_providers(Settings(), args).model_copy(update=ROUTER_PATIENCE)
     base = TutorOptions.from_settings(settings)
     options = parse_opts(base, args.opt or [], args.baseline)
+    agentic = not (args.no_agentic or args.classifier_only)
+    answer_calls = not (args.retrieval_only or args.classifier_only)
     llm = build_router(settings)
-    embedder = get_embedding_provider(settings)
+    embedder: Any = get_embedding_provider(settings)
+    store: ReplayStore | None = None
+    if not args.no_replay:
+        store = ReplayStore(REPLAY, run_id)
+        mode: Mode = "replay-only" if args.replay_only else "record"
+        llm = router_for([ReplayProvider(p, store, mode) for p in llm.providers], settings)
+        embedder = ReplayEmbeddings(embedder, store, mode)
     by_id = {i["id"]: i for i in items_all}
     ids = split["report"] if args.all else split["sample"]
     if args.ids:
@@ -280,6 +374,11 @@ async def run(args: argparse.Namespace) -> int:
             "embeddings": f"{embedder.name}:{embedder.model} (dim {embedder.dim})",
         },
         "temperature": {"classifier": 0.0, "controller": 0.0, "answer": 0.2},
+        "reasoning_effort": {
+            "classifier": options.reasoning_effort or "provider default (not sent)",
+            "controller": options.reasoning_effort or "provider default (not sent)",
+            "answer": "provider default (not sent)",
+        },
         "seed": None,
         "max_tokens": {
             "classifier": CLASSIFIER_MAX_TOKENS,
@@ -287,10 +386,19 @@ async def run(args: argparse.Namespace) -> int:
             "answer": max_tokens,
         },
         "retrieval_mode": "graphrag",
-        "agentic": not args.no_agentic,
-        "retrieval_only": args.retrieval_only,
+        "agentic": agentic,
+        "retrieval_only": not answer_calls,
+        "classifier_only": args.classifier_only,
         "response_cache": False,
-        "student": "new (no mastery)",
+        "learner": {
+            "profile": LEARNER_PROFILE,
+            "quick_check_reply": QUICK_CHECK_REPLY,
+            "rule": RULE,
+        },
+        "replay": {
+            "store": rel(REPLAY) if store else None,
+            "mode": None if store is None else ("replay-only" if args.replay_only else "record"),
+        },
         "context_token_budget": settings.context_token_budget,
         "classify_threshold": settings.classify_threshold,
         "history_turns": args.history_turns,
@@ -312,6 +420,7 @@ async def run(args: argparse.Namespace) -> int:
     print(f"run {run_id}: {len(items)} items, {len(todo)} to do, flags on: "
           f"{manifest['flags_on'] or 'none'} ({source})")  # fmt: skip
     throttle = Throttle(args.tpm, args.rpm)
+    daily_waits: list[dict[str, Any]] = list(manifest.get("daily_waits") or [])
     status = "complete"
     order = [i["id"] for i in items]
     try:
@@ -326,17 +435,19 @@ async def run(args: argparse.Namespace) -> int:
                         answer = history_answers.get(prev["id"]) or prev.get("reference_answer", "")
                         history += [Message("user", prev["question"]), Message("assistant", answer)]
                 stop = False
-                for retry in range(1, RETRIES + 1):
+                retry = 0
+                while retry < RETRIES:
+                    retry += 1
                     await throttle.wait()
                     attempts[item["id"]] += 1
                     attempt = attempts[item["id"]]
                     turn = TurnInput(
                         question=item["question"],
                         history=history,
-                        agentic=not args.no_agentic,
+                        agentic=agentic,
                         use_cache=False,
                         max_tokens=max_tokens,
-                        answer=not args.retrieval_only,
+                        answer=answer_calls,
                     )
                     t0 = time.monotonic()
                     record: dict[str, Any] = {
@@ -350,27 +461,32 @@ async def run(args: argparse.Namespace) -> int:
                         "history_turns": args.history_turns,
                     }
                     error: str | None = None
-                    final: DoneEvent | None = None
+                    misses_before = getattr(embedder, "misses", 0)
+                    outcome = None
                     try:
-                        async for event in pipeline.run(turn):
-                            if isinstance(event, DoneEvent):
-                                final = event
+                        outcome = await run_item(pipeline, turn)
                     except LLMError as e:
                         error = str(e)[:500]
                     latency = int((time.monotonic() - t0) * 1000)
                     for k, call in enumerate(turn.calls):
-                        out_calls.write(
-                            json.dumps(call_record(run_id, item, attempt, k, call)) + "\n"
-                        )
+                        rec = call_record(run_id, item, attempt, k, call, store)
+                        out_calls.write(json.dumps(rec) + "\n")
                     out_calls.flush()
                     throttle.add(
-                        sum(c.tokens_in + c.tokens_out - c.cached_tokens for c in turn.calls),
-                        len(turn.calls),
+                        sum(
+                            c.tokens_in + c.tokens_out - c.cached_tokens
+                            for c in turn.calls
+                            if not c.replayed
+                        ),
+                        sum(1 for c in turn.calls if not c.replayed),
                     )
-                    if final is not None:
-                        t = final.trace
+                    first = outcome.first if outcome is not None else None
+                    final = outcome.final if outcome is not None else None
+                    if outcome is not None and first is not None and final is not None:
+                        t = first.trace
                         record.update(
                             latency_ms=latency,
+                            model_latency_ms=sum(c.latency_ms for c in turn.calls),
                             is_on_topic=t.is_on_topic,
                             intent=t.intent,
                             classification_path=t.classification_path,
@@ -394,16 +510,29 @@ async def run(args: argparse.Namespace) -> int:
                             context_tokens=t.used_tokens,
                             budget_tokens=t.budget_tokens,
                             controller=[s.action for s in t.controller],
-                            diagnostic=t.diagnostic,
+                            diagnostic=outcome.quick_check,
+                            turns=outcome.turns,
+                            quick_check_reply=QUICK_CHECK_REPLY if outcome.turns == 2 else None,
+                            final_contexts=[c.id for c in final.trace.chunks],
                             answered=final.answer is not None,
                             answer=final.content,
+                            replayed_calls=sum(1 for c in turn.calls if c.replayed),
                             trace=t.model_dump(mode="json"),
+                            final_trace=(
+                                final.trace.model_dump(mode="json") if outcome.turns == 2 else None
+                            ),
                         )
+                        # A degraded turn (a fallback answered for a failed model call) is not the
+                        # configuration being measured: the attempt counts as failed and is tried
+                        # again (BUG-069). In --replay-only, a missing saved reply is such a case.
+                        planner_down = any(s.reason == "planner unavailable" for s in t.controller)
                         if t.classifier_error:
-                            # The classifier failed (e.g. a 429 outlasting the retries) and the
-                            # hybrid fallback answered: that is not the configuration being
-                            # measured, so the attempt counts as failed and is tried again.
                             error = f"classifier failed: {t.classifier_error}"
+                        elif planner_down:
+                            error = "controller failed: planner unavailable"
+                        elif getattr(embedder, "misses", 0) > misses_before:
+                            error = "replay-only: an embedding had no saved vector"
+                        if error:
                             record["error"] = error
                             final = None
                     else:
@@ -413,8 +542,22 @@ async def run(args: argparse.Namespace) -> int:
                     if final is not None:
                         break
                     if error and any(m in error for m in DAILY_LIMIT_MARKERS):
-                        print(f"  daily limit reached at {item['id']}: stopping (resume later)")
-                        status, stop = "partial: provider daily limit", True
+                        wait = daily_wait_s(error) if args.wait_daily else None
+                        if wait is None:
+                            print(f"  daily limit reached at {item['id']}: stopping (resume later)")
+                            status, stop = "partial: provider daily limit", True
+                            break
+                        # Wait as long as the provider says, then try the item again; calls that
+                        # already succeeded are replayed, so a cut-off turn costs nothing twice.
+                        # This wait does not use up one of the item's RETRIES.
+                        daily_waits.append({"item_id": item["id"], "attempt": attempt,
+                                            "wait_s": round(wait), "at": now_iso()})  # fmt: skip
+                        print(f"  daily limit at {item['id']}: waiting {wait / 60:.0f} min")
+                        await asyncio.sleep(wait)
+                        retry -= 1
+                        continue
+                    if args.replay_only:  # nothing to wait for: the saved reply is missing
+                        print(f"  {item['id']} failed ({error})")
                         break
                     if retry < RETRIES:
                         print(f"  {item['id']} failed ({error}); waiting {RETRY_WAIT_S:.0f} s")
@@ -433,7 +576,8 @@ async def run(args: argparse.Namespace) -> int:
     finals = list(latest_items(read_jsonl(items_path)).values())
     final_ids = {str(r["item_id"]) for r in finals}
     missing = [i for i in ids if i not in final_ids]
-    summary = summarise_run(finals, read_jsonl(calls_path))
+    all_calls = read_jsonl(calls_path)
+    summary = summarise_run(finals, all_calls)
     if status == "complete" and (missing or summary["failed"]):
         status = "partial: some items failed"
     manifest.update(
@@ -444,6 +588,15 @@ async def run(args: argparse.Namespace) -> int:
         items_failed=summary["failed"],
         items_not_run=len(missing),
         attempts_total=sum(attempts.values()),
+        diagnostic_rate=summary["quality"]["diagnostic_rate"],
+        daily_waits=daily_waits,
+        replay={
+            **manifest["replay"],
+            **replay_log(all_calls),
+            "embeddings_reused_last_session": getattr(embedder, "reused", None),
+            "embeddings_new_last_session": getattr(embedder, "embedded", None),
+        },
+        reasoning_effort_reported=reported_effort(all_calls),
     )
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -472,6 +625,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--retrieval-only",
         action="store_true",
         help="classifier, retrieval and controller only: no answer call (quality checks)",
+    )
+    p.add_argument(
+        "--classifier-only",
+        action="store_true",
+        help="only the classifier is called (no controller, no answer)",
+    )
+    p.add_argument("--no-replay", action="store_true", help="never reuse saved replies")
+    p.add_argument(
+        "--wait-daily",
+        action="store_true",
+        help="on a provider daily limit, wait the time it names and continue instead of stopping",
+    )
+    p.add_argument(
+        "--replay-only",
+        action="store_true",
+        help="offline: every call must have a saved reply; a missing one fails the item",
     )
     p.add_argument("--history-turns", type=int, default=0)
     p.add_argument("--history-from", help="run id whose answers become earlier turns")

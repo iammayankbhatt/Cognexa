@@ -1,0 +1,122 @@
+{
+  "items": 10,
+  "failed": 0,
+  "calls": 26,
+  "calls_with_reported_usage": 26,
+  "tokens_in": {
+    "n": 10,
+    "mean": 8101.5,
+    "median": 9222.0,
+    "p95": 10148.0
+  },
+  "tokens_out": {
+    "n": 10,
+    "mean": 390.8,
+    "median": 494.0,
+    "p95": 677.0
+  },
+  "tokens_total": {
+    "n": 10,
+    "mean": 8492.3,
+    "median": 9719.0,
+    "p95": 10825.0
+  },
+  "est_tokens_in": {
+    "n": 10,
+    "mean": 9169.3,
+    "median": 10434.0,
+    "p95": 11300.0
+  },
+  "cached_tokens": {
+    "n": 10,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 10,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 10,
+    "mean": 113374.5,
+    "median": 136460.0,
+    "p95": 212155.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 7,
+      "tokens_in": {
+        "n": 10,
+        "mean": 2489.2,
+        "median": 3517.0,
+        "p95": 3686.0
+      },
+      "tokens_out": {
+        "n": 10,
+        "mean": 215.6,
+        "median": 281.0,
+        "p95": 411.0
+      }
+    },
+    "classifier": {
+      "calls": 10,
+      "tokens_in": {
+        "n": 10,
+        "mean": 4882.5,
+        "median": 4880.0,
+        "p95": 4904.0
+      },
+      "tokens_out": {
+        "n": 10,
+        "mean": 113.6,
+        "median": 116.0,
+        "p95": 277.0
+      }
+    },
+    "controller": {
+      "calls": 9,
+      "tokens_in": {
+        "n": 10,
+        "mean": 729.8,
+        "median": 801.0,
+        "p95": 1744.0
+      },
+      "tokens_out": {
+        "n": 10,
+        "mean": 61.6,
+        "median": 65.5,
+        "p95": 147.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 8,
+      "rate": 0.875
+    },
+    "concept_accuracy@3": {
+      "n": 8,
+      "rate": 0.875
+    },
+    "prerequisite_hit_rate": {
+      "n": 2,
+      "rate": 1.0
+    },
+    "off_topic_decline": {
+      "n": 2,
+      "rate": 1.0
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "answered": 7
+  }
+}

@@ -45,6 +45,7 @@ from app.llm.selection import NO_PROVIDER, Choice, current_choices, with_choices
 from app.tutor.catalogue import CatalogueCache  # noqa: E402
 from app.tutor.pipeline import DoneEvent, TurnInput, TutorPipeline  # noqa: E402
 from app.tutor.plain_rag import InMemoryVectorSearch, PgVectorSearch  # noqa: E402
+from evaluation.learner import run_item  # noqa: E402
 from evaluation.report import write_report  # noqa: E402
 
 TESTSET = REPO / "data" / "subjects" / "dsa" / "eval" / "testset.jsonl"
@@ -188,10 +189,9 @@ async def run(args: argparse.Namespace) -> int:
                     )
                     started = time.monotonic()
                     try:
-                        final: DoneEvent | None = None
-                        async for event in pipeline.run(turn):
-                            if isinstance(event, DoneEvent):
-                                final = event
+                        # the evaluation-learner rule (DEC-085), same as scripts/token_profile.py
+                        outcome = await run_item(pipeline, turn)
+                        final: DoneEvent | None = outcome.final
                         assert final is not None
                         break
                     except LLMError as e:
@@ -224,8 +224,10 @@ async def run(args: argparse.Namespace) -> int:
                         is_on_topic=trace.is_on_topic,
                         classification_path=trace.classification_path,
                         latency_ms=int((time.monotonic() - started) * 1000),
-                        tokens_in=sum(c.tokens_in for c in final.calls),
-                        tokens_out=sum(c.tokens_out for c in final.calls),
+                        tokens_in=sum(c.tokens_in for c in turn.calls),
+                        tokens_out=sum(c.tokens_out for c in turn.calls),
+                        diagnostic=outcome.quick_check,
+                        turns=outcome.turns,
                         trace=trace.model_dump(mode="json"),
                     )
                 out.write(json.dumps(record) + "\n")

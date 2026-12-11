@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "items": 10,
+    "concept_accuracy@1": 0.75,
+    "prerequisite_hit_rate": 1.0,
+    "context_tokens_mean": 2214.2,
+    "classifier_skipped": 0,
+    "shortlist_recall": null,
+    "prompt_tokens_est_mean": {
+      "classifier": 4726.6,
+      "controller": 444.4,
+      "answer": 2623.1
+    },
+    "prompt_tokens_est_total_mean": 7794.1
+  },
+  "candidate": {
+    "items": 10,
+    "concept_accuracy@1": 0.75,
+    "prerequisite_hit_rate": 1.0,
+    "context_tokens_mean": 2214.2,
+    "classifier_skipped": 0,
+    "shortlist_recall": null,
+    "prompt_tokens_est_mean": {
+      "classifier": 4726.6,
+      "controller": 444.4,
+      "answer": 2623.1
+    },
+    "prompt_tokens_est_total_mean": 7794.1
+  },
+  "delta_pp": {
+    "concept_accuracy@1": 0.0,
+    "prerequisite_hit_rate": 0.0
+  },
+  "quality_decided_offline": false,
+  "estimate_error_baseline_vs_reported": {
+    "classifier": {
+      "n": 10,
+      "mape": 0.030937546049559395
+    },
+    "controller": {
+      "n": 8,
+      "mape": 0.20869209807488642
+    },
+    "answer": {
+      "n": 8,
+      "mape": 0.02349982193485575
+    }
+  },
+  "acceptance": {
+    "accepted": null,
+    "note": "the classifier prompt changes: concept accuracy needs real classifier calls"
+  }
+}

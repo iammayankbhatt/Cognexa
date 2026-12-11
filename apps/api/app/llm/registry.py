@@ -67,6 +67,12 @@ def _router(providers: list[LLMProvider], settings: Settings) -> LLMRouter:
     )
 
 
+def router_for(providers: list[LLMProvider], settings: Settings) -> LLMRouter:
+    """A router over the given providers with the configured retry and breaker settings (used by
+    the evaluation scripts to route through wrapped providers, e.g. evaluation/replay.py)."""
+    return _router(providers, settings)
+
+
 def build_router(settings: Settings) -> LLMRouter:
     """Primary + fallback router used by the tutor and the classifier."""
     providers = [

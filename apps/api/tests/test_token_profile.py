@@ -168,6 +168,7 @@ async def test_token_profile_runs_offline_and_resumes(
 ) -> None:
     mod = load_script()
     monkeypatch.setattr(mod, "REPORTS", tmp_path)
+    monkeypatch.setattr(mod, "REPLAY", tmp_path / "replay")
     for key in ("LLM_PRIMARY_PROVIDER", "LLM_FALLBACK_PROVIDER", "EMBEDDING_PROVIDER"):
         monkeypatch.setenv(key, "fake")
     monkeypatch.setenv("LLM_PRIMARY_MODEL", "fake-model")
@@ -196,3 +197,102 @@ async def test_token_profile_runs_offline_and_resumes(
     resume = mod.build_parser().parse_args(["--run-id", "t1", "--resume"])
     assert await mod.run(resume) == 0
     assert len((run / "raw" / "items.jsonl").read_text("utf-8").splitlines()) == 3
+
+
+def offline_env(mod: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    monkeypatch.setattr(mod, "REPORTS", tmp_path)
+    monkeypatch.setattr(mod, "REPLAY", tmp_path / "replay")
+    for key in ("LLM_PRIMARY_PROVIDER", "LLM_FALLBACK_PROVIDER", "EMBEDDING_PROVIDER"):
+        monkeypatch.setenv(key, "fake")
+    monkeypatch.setenv("LLM_PRIMARY_MODEL", "fake-model")
+    monkeypatch.setenv("EMBEDDING_MODEL", "fake-embedding")
+    split = json.loads(mod.SPLIT.read_text("utf-8"))
+    return list(split["sample"][:3])
+
+
+def read(run: Path, name: str) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in (run / "raw" / name).read_text("utf-8").splitlines()]
+
+
+async def test_identical_rerun_is_replayed_and_every_reuse_is_logged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load_script()
+    ids = offline_env(mod, tmp_path, monkeypatch)
+    common = ["--offline", "--baseline", "--ids", *ids]
+    assert await mod.run(mod.build_parser().parse_args(["--run-id", "r1", *common])) == 0
+    assert await mod.run(mod.build_parser().parse_args(["--run-id", "r2", *common])) == 0
+    m1 = json.loads((tmp_path / "r1" / "manifest.json").read_text("utf-8"))
+    m2 = json.loads((tmp_path / "r2" / "manifest.json").read_text("utf-8"))
+    assert m1["replay"]["calls_replayed"] == 0 and m1["replay"]["calls_real"] > 0
+    assert m2["replay"]["calls_real"] == 0
+    assert m2["replay"]["calls_replayed"] == m1["replay"]["calls_real"]
+    assert len(m2["replay"]["reuses"]) == m2["replay"]["calls_replayed"]
+    assert {r["source_run"] for r in m2["replay"]["reuses"]} == {"r1"}
+    assert m2["replay"]["tokens_replayed"] == m1["replay"]["tokens_real"]
+    assert m2["learner"]["quick_check_reply"] == "I'm not sure."
+    calls = read(tmp_path / "r2", "calls.jsonl")
+    assert all(c["replayed"] and c["replay_source"]["source_run"] == "r1" for c in calls)
+    s2 = json.loads((tmp_path / "r2" / "summary.json").read_text("utf-8"))
+    s1 = json.loads((tmp_path / "r1" / "summary.json").read_text("utf-8"))
+    assert s2["tokens_in"] == s1["tokens_in"]  # what the configuration uses
+    assert s2["tokens_real"]["mean"] == 0  # what was spent now
+
+
+async def test_replay_only_spends_nothing_and_fails_items_whose_prompt_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load_script()
+    ids = offline_env(mod, tmp_path, monkeypatch)
+    common = ["--offline", "--baseline", "--ids", *ids]
+    assert await mod.run(mod.build_parser().parse_args(["--run-id", "r1", *common])) == 0
+    trimmed = ["--run-id", "r3", *common, "--replay-only", "--opt", "opt_prompt_trim=true"]
+    assert await mod.run(mod.build_parser().parse_args(trimmed)) == 3
+    m3 = json.loads((tmp_path / "r3" / "manifest.json").read_text("utf-8"))
+    assert m3["replay"]["calls_real"] == 0 and m3["status"].startswith("partial")
+    items = read(tmp_path / "r3", "items.jsonl")
+    # the classifier and the answer prompt both changed: whichever fails first names it
+    assert items and all("replay-only" in i["error"] for i in items)
+    assert len(items) == len(ids)  # replay-only does not retry
+
+
+async def test_classifier_only_calls_only_the_classifier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load_script()
+    ids = offline_env(mod, tmp_path, monkeypatch)
+    args = ["--run-id", "c1", "--offline", "--baseline", "--classifier-only", "--ids", *ids]
+    assert await mod.run(mod.build_parser().parse_args(args)) == 0
+    calls = read(tmp_path / "c1", "calls.jsonl")
+    assert calls and {c["role"] for c in calls} == {"classifier"}
+    m = json.loads((tmp_path / "c1" / "manifest.json").read_text("utf-8"))
+    assert m["classifier_only"] is True and m["agentic"] is False
+    assert all("contexts" in i for i in read(tmp_path / "c1", "items.jsonl"))
+
+
+def test_baseline_resets_the_reasoning_effort_flag() -> None:
+    from app.tutor.options import TutorOptions
+
+    mod = load_script()
+    opts = mod.parse_opts(TutorOptions(opt_reasoning_effort="low"), [], baseline=True)
+    assert opts.opt_reasoning_effort == "" and opts.reasoning_effort is None
+    low = mod.parse_opts(TutorOptions(), ["opt_reasoning_effort=low"], baseline=True)
+    assert low.reasoning_effort == "low"
+
+
+@pytest.mark.parametrize(
+    ("message", "seconds"),
+    [
+        (
+            "Rate limit reached ... (TPD) ... Please try again in 15m44.352s. Need more",
+            944.352 + 60,
+        ),
+        ("Please try again in 1h2m3s.", 3723 + 60),
+        ("Please try again in 21.8625s.", 21.8625 + 60),
+        ("Please try again in 9h0m0s.", None),  # longer than the 8-hour cap: stop instead
+        ("daily limit reached", None),  # no time named: stop instead
+    ],
+)
+def test_daily_wait_reads_the_providers_retry_time(message: str, seconds: float | None) -> None:
+    wait = load_script().daily_wait_s(message)
+    assert wait == (pytest.approx(seconds) if seconds is not None else None)

@@ -124,6 +124,14 @@ def summarise_run(
                 totals[(str(c["item_id"]), int(c.get("attempt", 1)))] += float(c.get(field) or 0)
         return list(totals.values())
 
+    def per_item_real() -> list[float]:
+        totals = {k: 0.0 for k in keys}
+        for c in used:
+            if not c.get("replayed"):
+                k = (str(c["item_id"]), int(c.get("attempt", 1)))
+                totals[k] += float(c.get("tokens_in") or 0) + float(c.get("tokens_out") or 0)
+        return list(totals.values())
+
     roles = sorted({str(c.get("role") or "") for c in used})
     reported = sum(1 for c in used if c.get("usage_reported"))
     out: dict[str, Any] = {
@@ -140,6 +148,9 @@ def summarise_run(
         "cached_tokens": describe(per_item("cached_tokens")),
         "reasoning_tokens": describe(per_item("reasoning_tokens")),
         "latency_ms": describe([float(r.get("latency_ms") or 0) for r in ok]),
+        # sum of the calls' own latencies (a replayed call keeps its original latency)
+        "model_latency_ms": describe([float(r.get("model_latency_ms") or 0) for r in ok]),
+        "tokens_real": describe(per_item_real()),
         "by_role": {
             role: {
                 "calls": sum(1 for c in used if (c.get("role") or "") == role),
@@ -181,6 +192,10 @@ def quality(items: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             1 for r in items if r.get("on_topic_override") and r.get("category") == "off_topic"
         ),
         "diagnostic_asked": sum(1 for r in items if r.get("diagnostic")),
+        # share of on-topic answered-or-asked items where the tutor asked a quick check (DEC-085)
+        "diagnostic_rate": rate(
+            (1.0 if r.get("diagnostic") else 0.0) for r in items if r.get("is_on_topic")
+        ),
         "answered": sum(1 for r in items if r.get("answered")),
     }
 
