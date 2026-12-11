@@ -48,7 +48,8 @@ class Settings(BaseSettings):
     jwks_cache_ttl_s: int = 600
     profile_cache_ttl_s: float = 30.0
 
-    # LLM providers (app/llm). Provider ids: fake | groq | gemini. Model ids come only from env.
+    # LLM providers (app/llm). Provider ids: fake | groq | gemini | ollama. Model ids come only
+    # from env (admins can pick another configured model at runtime, app/llm/runtime.py).
     llm_primary_provider: str = "fake"
     llm_primary_model: str = "fake-model"
     llm_fallback_provider: str | None = "fake"
@@ -66,6 +67,18 @@ class Settings(BaseSettings):
     llm_backoff_max_s: float = 8.0
     llm_breaker_threshold: int = 3  # consecutive failed calls before a provider is skipped
     llm_breaker_cooldown_s: float = 60.0
+
+    # Local models through Ollama (app/llm/ollama.py).
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_chat_model: str | None = None
+    ollama_embed_model: str | None = None
+    ollama_timeout_s: float = 600.0  # a cold model load can take minutes on a laptop
+    ollama_num_ctx: int = 8192  # Ollama's own default (4096) truncates our prompts
+    ollama_keep_alive: str = "30m"  # keep the model in memory between questions
+    ollama_thinking_budget: int = 2048  # extra output tokens for models that always "think"
+    # Task prefixes nomic-embed-text requires; set to empty for a model that needs none.
+    ollama_embed_doc_prefix: str = "search_document: "
+    ollama_embed_query_prefix: str = "search_query: "
 
     # Tutor pipeline (Phase 6).
     classify_threshold: float = 0.55  # below this the hybrid fallback also runs
@@ -106,6 +119,8 @@ class Settings(BaseSettings):
         "gemini_api_version",
         "llm_fallback_provider",
         "llm_fallback_model",
+        "ollama_chat_model",
+        "ollama_embed_model",
         mode="after",
     )
     @classmethod

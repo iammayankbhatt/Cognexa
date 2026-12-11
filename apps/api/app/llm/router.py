@@ -111,6 +111,11 @@ class LLMRouter:
     def _key(p: LLMProvider) -> str:
         return f"{p.name}:{p.model}"
 
+    @property
+    def signature(self) -> str:
+        """ "provider:model" of the primary: part of every cache key for this router's replies."""
+        return self._key(self.providers[0])
+
     def breaker(self, p: LLMProvider) -> CircuitBreaker:
         return self.breakers[self._key(p)]
 
@@ -202,7 +207,7 @@ class LLMRouter:
                 attempts=total_calls,
                 fallback_used=index > 0,
                 est_cost_usd=estimate_cost(
-                    result.model, result.tokens_in, result.tokens_out, pricing
+                    result.model, result.tokens_in, result.tokens_out, pricing, result.provider
                 ),
             )
         summary = "; ".join(f"{c.provider or '?'}: {c}" for c in causes[-4:])
@@ -277,7 +282,7 @@ class LLMRouter:
                                     attempts=total_calls,
                                     fallback_used=index > 0,
                                     est_cost_usd=estimate_cost(
-                                        r.model, r.tokens_in, r.tokens_out, pricing
+                                        r.model, r.tokens_in, r.tokens_out, pricing, r.provider
                                     ),
                                 )
                             )

@@ -178,6 +178,8 @@ class GeminiProvider(LLMProvider):
 class GeminiEmbeddingProvider(EmbeddingProvider):
     """Gemini embeddings, truncated to `dim` (output_dimensionality) and L2-normalised."""
 
+    name = "gemini"
+
     def __init__(
         self,
         model: str,
@@ -210,6 +212,9 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
         )
         clone._client = self._client
         return clone
+
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        return await self.for_queries().embed(texts)
 
     @property
     def client(self) -> genai.Client:

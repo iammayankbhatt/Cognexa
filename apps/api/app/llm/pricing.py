@@ -2,7 +2,7 @@
 
 Prices are US dollars per 1M tokens and live in app_settings under `llm.pricing` (editable by
 admins). No model ids are hard-coded: the table maps whatever model ids are configured in env to a
-price, and `default` covers every model without its own entry.
+price, and `default` covers every model without its own entry. Local providers cost nothing.
 """
 
 from __future__ import annotations
@@ -15,9 +15,18 @@ DEFAULT_PRICING: dict[str, Any] = {
 }
 
 
+LOCAL_PROVIDERS = frozenset({"ollama"})  # run on our own machine: no per-token price
+
+
 def estimate_cost(
-    model: str, tokens_in: int, tokens_out: int, pricing: dict[str, Any] | None = None
+    model: str,
+    tokens_in: int,
+    tokens_out: int,
+    pricing: dict[str, Any] | None = None,
+    provider: str | None = None,
 ) -> float:
+    if provider in LOCAL_PROVIDERS:
+        return 0.0
     table = pricing or DEFAULT_PRICING
     models = table.get("models") or {}
     rate = models.get(model) or table.get("default") or DEFAULT_PRICING["default"]

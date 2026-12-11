@@ -1,7 +1,9 @@
 """Embedding providers (part of the LLM provider layer, CLAUDE.md rule 1).
 
 FakeEmbeddingProvider (deterministic, offline) is the default so content can be embedded and plain
-RAG works locally without keys. The real provider is GeminiEmbeddingProvider (app/llm/gemini.py).
+RAG works locally without keys. The real providers are GeminiEmbeddingProvider (app/llm/gemini.py)
+and OllamaEmbeddingProvider (app/llm/ollama.py). Every model has its own vector space in the
+database: vectors from different models are never compared.
 """
 
 from __future__ import annotations
@@ -15,6 +17,9 @@ from app.core.config import Settings
 
 _TOKEN = re.compile(r"[a-z0-9_]+")
 
+EMBEDDING_PROVIDER_IDS = ("fake", "gemini", "ollama")
+FAKE_EMBEDDING_MODEL = "fake-embedding"
+
 
 class EmbeddingProviderUnavailableError(RuntimeError):
     pass
@@ -23,12 +28,20 @@ class EmbeddingProviderUnavailableError(RuntimeError):
 class EmbeddingProvider(ABC):
     """Turns texts into fixed-size vectors."""
 
+    name: str = "custom"  # provider id
     model: str
     dim: int
 
     @abstractmethod
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        """Return one vector of length `dim` per input text, in order."""
+        """Return one vector of length `dim` per input text (documents to be searched), in order."""
+
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        """Vectors for search queries. Providers that treat queries differently override this."""
+        return await self.embed(texts)
+
+    async def aclose(self) -> None:  # noqa: B027 - optional hook, default no-op
+        """Release network resources."""
 
 
 class FakeEmbeddingProvider(EmbeddingProvider):
@@ -38,7 +51,9 @@ class FakeEmbeddingProvider(EmbeddingProvider):
     sensibly in local development and tests. Not semantic: it knows nothing about synonyms.
     """
 
-    def __init__(self, dim: int = 768, model: str = "fake-embedding") -> None:
+    name = "fake"
+
+    def __init__(self, dim: int = 768, model: str = FAKE_EMBEDDING_MODEL) -> None:
         if dim < 8:
             raise ValueError("dim must be at least 8")
         self.dim = dim
@@ -61,8 +76,15 @@ class FakeEmbeddingProvider(EmbeddingProvider):
         return [self._vector(t) for t in texts]
 
 
+def ollama_embedding_model(settings: Settings) -> str:
+    """EMBEDDING_MODEL when it names a model, else OLLAMA_EMBED_MODEL."""
+    if settings.embedding_model not in ("", FAKE_EMBEDDING_MODEL):
+        return settings.embedding_model
+    return settings.ollama_embed_model or ""
+
+
 def get_embedding_provider(settings: Settings) -> EmbeddingProvider:
-    """EMBEDDING_PROVIDER=fake (default, offline) or gemini (needs GEMINI_API_KEY)."""
+    """EMBEDDING_PROVIDER = fake (default, offline), gemini (needs GEMINI_API_KEY) or ollama."""
     if settings.embedding_provider == "fake":
         return FakeEmbeddingProvider(settings.embedding_dim, settings.embedding_model)
     if settings.embedding_provider == "gemini":
@@ -79,6 +101,24 @@ def get_embedding_provider(settings: Settings) -> EmbeddingProvider:
             settings.llm_timeout_s,
             api_version=settings.gemini_api_version,
         )
+    if settings.embedding_provider == "ollama":
+        model = ollama_embedding_model(settings)
+        if not model:
+            raise EmbeddingProviderUnavailableError(
+                "EMBEDDING_PROVIDER=ollama needs OLLAMA_EMBED_MODEL"
+            )
+        from app.llm.ollama import OllamaEmbeddingProvider  # local import: avoids a cycle
+
+        return OllamaEmbeddingProvider(
+            model,
+            settings.embedding_dim,
+            settings.ollama_base_url,
+            settings.ollama_timeout_s,
+            settings.ollama_keep_alive,
+            settings.ollama_embed_doc_prefix,
+            settings.ollama_embed_query_prefix,
+        )
     raise EmbeddingProviderUnavailableError(
-        f"unknown embedding provider '{settings.embedding_provider}' (use fake or gemini)"
+        f"unknown embedding provider '{settings.embedding_provider}' "
+        f"(use one of {', '.join(EMBEDDING_PROVIDER_IDS)})"
     )

@@ -8,7 +8,16 @@ from app.llm.errors import ProviderUnavailableError
 from app.llm.fake import FakeProvider
 from app.llm.router import LLMRouter
 
-PROVIDER_IDS = ("fake", "groq", "gemini")
+PROVIDER_IDS = ("fake", "groq", "gemini", "ollama")
+_PLACEHOLDER_MODEL = "fake-model"
+
+
+def chat_model(provider_id: str, model: str | None, settings: Settings) -> str:
+    """The model id for a role. For Ollama a blank (or still-default) LLM_*_MODEL means
+    OLLAMA_CHAT_MODEL, so switching a role to Ollama needs only the provider variable."""
+    if provider_id == "ollama" and model in (None, "", _PLACEHOLDER_MODEL):
+        return settings.ollama_chat_model or ""
+    return model or ""
 
 
 def build_provider(provider_id: str, model: str, settings: Settings) -> LLMProvider:
@@ -31,6 +40,17 @@ def build_provider(provider_id: str, model: str, settings: Settings) -> LLMProvi
             settings.llm_timeout_s,
             api_version=settings.gemini_api_version,
         )
+    if provider_id == "ollama":
+        from app.llm.ollama import OllamaProvider
+
+        return OllamaProvider(
+            chat_model(provider_id, model, settings),
+            settings.ollama_base_url,
+            settings.ollama_timeout_s,
+            settings.ollama_num_ctx,
+            settings.ollama_keep_alive,
+            settings.ollama_thinking_budget,
+        )
     raise ProviderUnavailableError(
         f"unknown LLM provider '{provider_id}' (expected one of {', '.join(PROVIDER_IDS)})"
     )
@@ -52,17 +72,14 @@ def build_router(settings: Settings) -> LLMRouter:
     providers = [
         build_provider(settings.llm_primary_provider, settings.llm_primary_model, settings)
     ]
-    fb_id, fb_model = settings.llm_fallback_provider, settings.llm_fallback_model
-    if (
-        fb_id
-        and fb_model
-        and (fb_id, fb_model)
-        != (
-            settings.llm_primary_provider,
-            settings.llm_primary_model,
-        )
-    ):
-        providers.append(build_provider(fb_id, fb_model, settings))
+    fb_id = settings.llm_fallback_provider
+    if fb_id:
+        fb_model = chat_model(fb_id, settings.llm_fallback_model, settings)
+        primary = (providers[0].name, providers[0].model)
+        if fb_model:
+            fallback = build_provider(fb_id, fb_model, settings)
+            if (fallback.name, fallback.model) != primary:
+                providers.append(fallback)
     return _router(providers, settings)
 
 
