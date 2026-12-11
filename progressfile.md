@@ -237,19 +237,21 @@
 
 > Maintained by Claude Code in Finish Mode (started 2026-12-11, plan in `docs/FINISH_PLAN.md`). Read this first when resuming. Rules: CLAUDE.md §10 (research integrity), DEC-074. Tick a box only when there is evidence (commit, report, URL or test).
 
-**Current phase:** F0 done (2026-12-11). Next: **F1** (local LLM with Ollama). F1 needs Ollama installed and the two models pulled (see "Environment" below).
+**Current phase:** F1 done (2026-12-11). Next: **F2** (token optimisation). F2's primary-provider baseline needs working Groq or Gemini model ids in `apps/api/.env`.
 
 ### F1 — Local LLM (Ollama) and provider toggle
-- [ ] Installed Ollama version and current API docs checked and recorded
-- [ ] `app/llm/ollama.py` (complete, stream, JSON, embed, health check, token usage, env-only model ids)
-- [ ] `ollama` valid for primary, fallback, judge and embeddings; fallback and circuit breaker still work
-- [ ] Vectors stored per embedding model (migration, `seed_vectors.py --embedding-provider`, empty-space error)
-- [ ] `app_settings`-driven admin "AI providers" page, audit-logged, provider + model in every cache key
-- [ ] Evaluation harness provider/model CLI overrides
-- [ ] Provider + model in trace and usage log; "Local model" badge
-- [ ] `.env.example`, `check_env.py`, `llm_smoke.py`, README, ARCHITECTURE updated
-- [ ] Unit, router, migration, API and frontend tests
-- [ ] Real run on Ollama (canonical recursion question, smoke output in session log)
+- [x] Installed Ollama version and current API docs checked and recorded (below)
+- [x] `app/llm/ollama.py` (complete, stream, JSON, embed, health check, token usage, env-only model ids) — `c271826`
+- [x] `ollama` valid for primary, fallback, judge and embeddings; fallback and circuit breaker still work — `tests/test_llm_ollama.py`
+- [x] Vectors stored per embedding model (migration `20260101000016`, `seed_vectors.py --embedding-provider`, empty-space error) — `e83e6f2`
+- [x] `app_settings`-driven admin "AI providers" page, audit-logged, provider + model in every cache key — `e83e6f2`, `8765350`
+- [x] Evaluation harness provider/model CLI overrides — `a970d9f`
+- [x] Provider + model in trace and usage log; "Local model" badge — `e83e6f2`, `8765350`
+- [x] `.env.example`, `check_env.py`, `llm_smoke.py`, README, ARCHITECTURE updated
+- [x] Unit, router, migration, API and frontend tests (backend 588, frontend 226)
+- [x] Real run on Ollama (canonical recursion question, smoke output in Session 23)
+
+**Ollama as built against (checked 2026-12-11):** version **0.40.21**, models `qwen3:4b` (Q4_K_M, 4.0B) and `nomic-embed-text`. Endpoints used: `POST /api/chat` (NDJSON streaming; `format` takes a JSON schema; tokens from `prompt_eval_count` / `eval_count`), `POST /api/embed` (`input`, `dimensions`), `GET /api/tags` (this version also returns `capabilities`), `POST /api/show` (`thinking.values`), `GET /api/version`. Docs read: docs.ollama.com `/api/chat`, `/api/embed`, `/api/tags`, `/api/openai-compatibility`, `/api/errors`, `/capabilities/structured-outputs`, `/capabilities/thinking`, `/context-length`; the nomic-embed-text-v1.5 model card (task prefixes). Findings: `qwen3:4b` cannot switch thinking off (BUG-065); default context under 24 GiB VRAM is 4096, so we send `num_ctx=8192`; at 8192 about 2.3 GB of the model sits in GPU memory and the rest runs on the CPU.
 
 ### F2 — Token optimisation
 - [ ] Per-call provider-reported tokens beside the estimate; calibrated estimator documented
@@ -457,7 +459,7 @@ Notes for F1 to verify against the installed version: Ollama's default context i
 | Repository | https://github.com/iammayankbhatt/Cognexa |
 | Live web app | _TBD (Vercel)_ |
 | Live API | _TBD (Render)_ |
-| Current phase | Phases 1 to 14 and 16 complete; Phase 15 prepared (deploy runbook ready, live deploy pending the human). Remaining work is the Human Action Needed list. Workflow: single developer, `main` only (DEC-013), autopilot (DEC-019) |
+| Current phase | Finish Mode: F1 done, F2 next (see Finish Mode State). Phases 1 to 14 and 16 complete; Phase 15 prepared (deploy runbook ready, live deploy pending the human). Remaining work is the Human Action Needed list. Workflow: single developer, `main` only (DEC-013), autopilot (DEC-019) |
 | Overall status | 🟡 In progress |
 
 Status legend: 🔴 Not started · 🟡 In progress · 🟢 Done + verified · ⚠️ Done with known issues · ⏸️ Blocked
@@ -497,6 +499,7 @@ Update the **Status** and **Where in code** columns as phases complete. Examiner
 
 | Feature | Phase | Status | Where in code |
 |---|---|---|---|
+| Local models with Ollama; admin chooses provider and model per role at runtime | F1 | 🟢 locally | `app/llm/{ollama,selection,runtime,catalog}.py`, `app/api/admin_providers.py`, `components/admin/ai-providers.tsx` |
 | Email/password + Google login, verification, reset, roles (student/reviewer/admin) | 4 | 🟢 locally (Google: live check pending) | `apps/api/app/auth/`, `apps/api/app/api/me.py`, `apps/web/src/proxy.ts`, `src/components/auth/`, `src/app/(auth)/`, `src/app/auth/callback/`, `e2e/auth.spec.ts`, `tests/test_auth_*.py` |
 | Three themes (Neon Noir, Titanium Dark, Titanium Light) | 1, 4 | 🟢 incl. profile sync (`components/app/theme-sync.tsx`, e2e "theme follows the user") | `apps/web/src/app/globals.css`, `src/components/theme/`, `/design` route, `docs/screenshots/phase1/` |
 | Landing, How-it-works, About, Privacy, Terms pages | 4 | 🟢 | `src/app/(marketing)/`, `src/components/marketing/`, public `GET /graph` (`app/api/graph.py`), `docs/screenshots/phase4/` |
@@ -1163,6 +1166,50 @@ git tag -a v0.1 -m "Phase 1: Scaffold, design system, CI" && git push --tags   #
 - A 4 GB GPU limits local runs to roughly 3-4B models, so the local readings must be reported as small-model results.
 **Next step:** F1, after Ollama is installed and the models are pulled.
 
+### Session 23 — 2026-12-11 — Finish Mode F1: local LLM with Ollama and the provider toggle
+**Goal:** run Cognexa fully on a local model, selectable at runtime beside Groq and Gemini.
+**Built:** Ollama chat and embedding providers; `chunk_embeddings` (one vector space per model); `/admin/ai-providers` API and `/admin/providers` page; provider + model in cache keys and in the trace of every call; "Local model" badge; `GET /tutor/model`; evaluation CLI overrides; Ollama checks in `llm_smoke.py`; README "Run fully offline with Ollama" and ARCHITECTURE.
+**Files touched:** `apps/api/app/{llm,tutor,content,cache,api,db,admin,core}/`, `supabase/migrations/20260101000016_embedding_spaces.sql`, `apps/web/src/`, `evaluation/ragas_eval.py`, `scripts/{seed_vectors,llm_smoke,check_env}.py`, docs.
+**Commands run & results:**
+- Backend: `ruff check`, `ruff format --check`, `mypy app` clean; full `pytest` 556 passed (provider commit), then 585 passed (all F1 changes), then 132 passed in the affected files after the BUG-066 fix (588 collected).
+- Frontend: lint, typecheck, 226 tests, build, bundle check all pass. One run had a KaTeX lazy-load timeout while the backend suite was running beside it; it passed alone and in later full runs.
+- E2E: `a11y.spec.ts` (new page included) and `tutor.spec.ts`, 16/16.
+- `npx supabase migration up` (local); `seed_vectors.py --embedding-provider ollama`: 740/740 chunks in `nomic-embed-text`, the 740 existing `fake-embedding` vectors kept.
+- Real run in the browser: switched chat primary and embeddings to Ollama and the fallback off in the admin page, badge shown, asked the canonical recursion question; the agentic step asked a quick check about the call stack, then answered from the notes; trace showed `ollama / qwen3:4b` for every call; 0 browser console errors; roles reset to the environment defaults afterwards. Observed once, not a benchmark: quick check after 34 s, answer after about 400 s.
+- `llm_smoke.py` (real calls; first run failed `classify`, which became BUG-066):
+```
+primary: fake / fake-model
+  ok   complete
+  ok   json
+  ok   stream
+fallback: fake / fake-model
+  ok   complete
+  ok   json
+  ok   stream
+judge: fake / fake-model
+  ok   complete
+  ok   json
+  ok   stream
+embedding: fake / fake-embedding
+  ok   embed
+ollama: ollama / qwen3:4b
+  ok   complete
+  ok   json
+  ok   stream
+  ok   classify
+embedding: ollama / nomic-embed-text
+  ok   embed
+ALL CHECKS PASSED
+```
+**Bugs found this session:** BUG-063 to BUG-067.
+**Decisions:** DEC-075 to DEC-079.
+**What we learned:**
+- A model that "thinks" spends most of its time on text the student never sees; model choice matters more for speed than anything in our code.
+- Run the real classifier prompt against a new model, not just a "say pong" check: only that showed the self-contradicting answer.
+- Anything that changes an answer (provider, model) belongs in the cache key.
+- Vectors from two models are not comparable even at the same size, so store them side by side instead of overwriting.
+**Next step:** F2 (token optimisation).
+
 ## 7. Bug Log
 
 ### 7.1 Bug index
@@ -1217,6 +1264,11 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-039 | 2026-11-20 | 11 | S3 | frontend | Lint error in the graph editor (setState inside an effect); the cycle warning could also show the result of a previous edge choice | Fixed | `feat(phase-11)` | `npm run lint`; `e2e/admin.spec.ts` cycle explanation |
 | BUG-034 | 2026-11-20 | 12 (pre-existing since 4) | S3 | frontend | Dev server error "Could not validate that a segment in your UI has instant navigation" on admin pages | Fixed | `feat(phase-12)` | `e2e/study.spec.ts` admin test; the log check showed 0 occurrences after the fix |
 | BUG-018 | 2026-11-20 | 4 | S2 | ci / tests | GitHub Actions backend job failed at pytest after the Phase 4 push (run 44593254858); everything passed locally | Fixed | `fix(ci)` after `fbbdc49` | CI-identical local run: empty Neo4j container, fresh database, no Supabase env (161 passed) |
+| BUG-063 | 2026-12-11 | F1 (since 5) | S3 | backend / embeddings | Questions were embedded with Gemini's *document* task type: `for_queries()` existed but nothing called it | Fixed | `feat(providers)` | `tests/test_llm_ollama.py` (query vs document prefix), `app/tutor` calls `embed_queries` |
+| BUG-064 | 2026-12-11 | F1 (since 5) | S2 | backend / cache | Response cache keys did not name the model, so after a provider change an answer written by the old model would be served as the new one's | Fixed | `feat(providers)` | `tests/test_tutor_api.py::test_a_cached_answer_is_only_served_for_the_model_that_wrote_it` |
+| BUG-065 | 2026-12-11 | F1 | S2 | backend / ollama | A model that cannot switch thinking off wrote its reasoning into the answer when asked with `think: false` (found before shipping) | Fixed | `feat(llm)` | `tests/test_llm_ollama.py` (thinking modes) |
+| BUG-066 | 2026-12-11 | F1 (since 6) | S2 | backend / classifier | The local model answered `is_on_topic: false` while picking `call_stack` at 0.9, so the tutor would have declined the canonical recursion question | Fixed | `feat(providers)` | `tests/test_tutor_pipeline.py::test_off_topic_with_a_confident_course_concept_is_answered` |
+| BUG-067 | 2026-12-11 | F1 | S4 | frontend | The new "Local model" badge squeezed the tutor header, wrapping "Why this answer?" onto two lines | Fixed | `feat(web)` | Seen in the real-run screenshot; the button no longer shrinks or wraps |
 
 ### 7.2 Bug details
 
@@ -1918,6 +1970,61 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 - **Commit:** `feat(demo)`
 - **Lesson / pattern to avoid:** in a scripted demo, verify the state each scene depends on after the earlier scenes have changed it.
 
+#### BUG-063 — Gemini query embeddings used the document task type
+- **Found:** 2026-12-11, F1, while giving every embedding provider a separate query method
+- **Severity / Area:** S3 / backend embeddings
+- **Symptom:** none visible; similarity search ran, with weaker query-to-document matching than the model is built for.
+- **Root cause:** `GeminiEmbeddingProvider.for_queries()` returned a query-mode copy, but no caller used it.
+- **Fix:** `embed_queries()` on the provider interface; the classifier fallback, plain RAG and the query cache call it. Gemini maps it to the query task type, Ollama to the query prefix.
+- **Files changed:** `app/llm/embeddings.py`, `app/llm/gemini.py`, `app/cache/service.py`, `app/tutor/classify.py`, `app/tutor/pipeline.py`
+- **Regression test:** `tests/test_llm_ollama.py` checks documents and queries are sent differently.
+- **Commit:** `feat(providers)`
+- **Lesson / pattern to avoid:** a method that nothing calls is a feature that does not exist; search for callers when adding one.
+
+#### BUG-064 — Cached answers did not depend on the model
+- **Found:** 2026-12-11, F1, designing the runtime provider toggle
+- **Severity / Area:** S2 / backend cache
+- **Symptom:** after changing provider or model, a repeated question returned the previous model's answer, presented as current.
+- **Root cause:** the response cache key was built from the question and retrieval context only.
+- **Fix:** provider + model of the chat primary and the embedding model are part of the key; answers from the fallback are not stored.
+- **Files changed:** `app/tutor/pipeline.py`
+- **Regression test:** `tests/test_tutor_api.py::test_a_cached_answer_is_only_served_for_the_model_that_wrote_it`, `::test_an_answer_from_the_fallback_is_not_cached`
+- **Commit:** `feat(providers)`
+- **Lesson / pattern to avoid:** a cache key must contain everything that changes the value, including configuration.
+
+#### BUG-065 — Local model reasoning leaked into answers
+- **Found:** 2026-12-11, F1, first live calls to Ollama
+- **Severity / Area:** S2 / backend Ollama provider (caught before shipping)
+- **Symptom:** free-text answers began with the model's reasoning.
+- **Root cause:** `qwen3:4b` reports `thinking.values: [true]`: thinking cannot be disabled. With `think: false` the reasoning is not separated, so it lands in `message.content`.
+- **Fix:** the provider reads `/api/show` once; if thinking can be switched off it does so, otherwise it asks for `think: true` (reasoning arrives in `message.thinking` and is discarded) and adds `OLLAMA_THINKING_BUDGET` to the output limit.
+- **Files changed:** `app/llm/ollama.py`
+- **Regression test:** `tests/test_llm_ollama.py`
+- **Commit:** `feat(llm)`
+- **Lesson / pattern to avoid:** read a model's capabilities from the server instead of assuming a request flag is honoured.
+
+#### BUG-066 — A self-contradicting classification declined the canonical question
+- **Found:** 2026-12-11, F1, `scripts/llm_smoke.py` on the real classifier prompt
+- **Severity / Area:** S2 / tutor classifier
+- **Symptom:** for "Why does my recursive function crash?", `qwen3:4b` returned `is_on_topic: false` together with the pick `call_stack` (confidence 0.9, with a correct reason).
+- **Root cause:** the pipeline trusted `is_on_topic` alone and discarded every pick when it was false.
+- **Fix:** a pick of a real course concept at or above `CLASSIFY_THRESHOLD` counts as on topic. Truly off-topic questions probed on the same model returned no concepts, so they are still declined.
+- **Files changed:** `app/tutor/classify.py`, `scripts/llm_smoke.py`
+- **Regression test:** `tests/test_tutor_pipeline.py::test_off_topic_with_a_confident_course_concept_is_answered`
+- **Commit:** `feat(providers)`
+- **Lesson / pattern to avoid:** when a model returns two fields that can disagree, decide which one wins; small models will make them disagree.
+
+#### BUG-067 — Tutor header wrapped when the badge appeared
+- **Found:** 2026-12-11, F1, screenshot from the real browser run
+- **Severity / Area:** S4 / frontend
+- **Symptom:** "Why this answer?" broke onto two lines in the tutor header.
+- **Root cause:** the button could shrink, so the added badge took its width.
+- **Fix:** `shrink-0 whitespace-nowrap` on the button; the chat title truncates instead.
+- **Files changed:** `components/tutor/tutor-workspace.tsx`
+- **Regression test:** none (visual); `e2e/tutor.spec.ts` and `a11y.spec.ts` still pass.
+- **Commit:** `feat(web)`
+- **Lesson / pattern to avoid:** look at the real page after adding anything to a crowded row.
+
 ---
 
 ## 8. Decisions Log (lightweight ADRs)
@@ -1998,6 +2105,11 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-053 | 2026-11-20 | Study gating: the tutor pauses while a study test is open, open tests are resumed, tests are forced timed + exam mode | Trust students not to use AI during tests | "No AI" during the pre-test must hold for the comparison to be fair | A test left open blocks the tutor until it expires |
 | DEC-022 | 2026-11-19 | Content code samples are C++14 (not 17) and Python 3.12; every snippet is a complete program that asserts its own claims and is compiled/run by the test suite | C++17 | The only local compiler is MinGW GCC 6.3 (no `-std=c++17`); C++14 also works on every CI compiler | Notes avoid C++17 features (structured bindings, `std::optional`) |
 | DEC-074 | 2026-12-11 | Finish Mode: phases F1-F9 of `docs/FINISH_PLAN.md` finish the project; research-integrity rules are binding (CLAUDE.md §10): numbers only from repo scripts on real providers with raw output and a manifest, no selective re-runs, fake-provider results never in results tables, AI review recorded as AI review (`reviewed: true` is human-only), no synthetic study participants. DEC-019's commit-and-push permission applies to Finish Mode (still never tag) | Rely on convention; allow the fake-mode numbers as interim results | The results go into a report and a paper; they must be traceable and honest | Every evaluation script must write `raw/` and `manifest.json` (the current harness writes a gitignored `raw.jsonl` at the run root and must be changed in F2/F5); §13 and §15.2 fake-mode numbers are pipeline checks, not results |
+| DEC-075 | 2026-12-11 | Ollama is called through its native API (`/api/chat`, `/api/embed`, `/api/show`, `/api/tags`) | The OpenAI-compatible `/v1` endpoint (would reuse the Groq client) | Only the native API can set `num_ctx` per request; Ollama's default 4096-token context on a <24 GiB GPU is too small for the retrieved notes | A separate provider class to maintain |
+| DEC-076 | 2026-12-11 | Vectors are stored in `chunk_embeddings`, one row per (chunk, embedding model), searched exactly (no ANN index); the old `content_chunks.embedding*` columns are left unused | One column per model; one table per model; dropping the old columns | Models never mix and switching back is instant; a few hundred chunks need no index, and an HNSW index filtered by model can return too few rows; dropping columns is destructive and needs approval | Unused columns until a later cleanup |
+| DEC-077 | 2026-12-11 | The runtime provider choice is one row in the existing `app_settings` table (key `ai.providers`); each AI request compares it with what is running and rebuilds only changed roles | A new table (the F1 prompt suggested one, but it already existed); restart to apply; an in-process-only setting | Takes effect on the next request in every process, env stays the default | One small query per AI request |
+| DEC-078 | 2026-12-11 | Provider + model are part of every response and classification cache key; fallback answers are not cached | Clear the cache on every change | An answer is never attributed to a model that did not write it, and switching back reuses earlier entries | Fewer cache hits right after a switch |
+| DEC-079 | 2026-12-11 | An Ollama read timeout is fatal (no retry), a refused connection is retryable; default timeout 600 s | Treat both as retryable | A cold load took 291 s here; retrying a slow generation only starts it again | A hung server is noticed late |
 
 ---
 
@@ -2050,6 +2162,8 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-044 | 20 core concepts give 6 practice questions instead of 8 (2 are reserved for the study tests, DEC-068) | Shorter practice quizzes for those concepts | Content task: add 2 questions to each (Human Action 33) |
 | LIM-045 | Prompt wording, the web app (no subject picker) and the onboarding diagnostic's cluster list are DSA-specific | A second real subject needs those three generalised before students can use it in the web app | Documented in docs/ADDING_A_SUBJECT.md §10; data, seeds, graph, tutor pipeline, quizzes and recommender are already subject-agnostic |
 | LIM-046 | The demo video is recorded in offline mode (fake providers): answers are assembled from notes, not written by a model | The video shows retrieval, trace, quizzes and recommendations faithfully, but not real answer quality | Re-run `demo/make_video.py` after real keys (Human Action 38); the mode chip and narration switch automatically |
+| LIM-047 | A local model is slow on this laptop: `qwen3:4b` only partly fits in 4 GB of GPU memory and its thinking cannot be switched off. Observed once each: 291 s to load for the first chat, 146 s for the first embedding, and about 400 s for one full tutor answer (about 2,200 output tokens, mostly discarded thinking). Nothing is shown while it thinks | Fine for offline development and for short calls; too slow for a live demo or for students | Demo with a hosted provider, or pull a smaller model without thinking mode and select it on the AI providers page. F2 and F5 measure properly |
+| LIM-048 | `content_chunks.embedding`, `embedding_model` and `embedding_hash` are no longer read or written | Dead columns and index in the database | Drop them in a later migration, after production has run the new one |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
 ---
@@ -2085,6 +2199,8 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_MODEL` | api | Fallback model |
 | `LLM_JUDGE_PROVIDER`, `LLM_JUDGE_MODEL` | api, eval | Short-answer grading + RAGAs judge |
 | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`, `EMBEDDING_DIM` | api | Embeddings |
+| `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL` | api, eval | Local models (optional) |
+| `OLLAMA_TIMEOUT_S`, `OLLAMA_NUM_CTX`, `OLLAMA_KEEP_ALIVE`, `OLLAMA_THINKING_BUDGET`, `OLLAMA_EMBED_DOC_PREFIX`, `OLLAMA_EMBED_QUERY_PREFIX` | api, eval | Ollama tuning (optional; defaults in `.env.example`) |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | api | Provider keys |
 | `AGENTIC_MODE`, `STUDY_MODE` | api | Feature flags (defaults; admin can override) |
 | `CLASSIFY_THRESHOLD`, `CONTEXT_TOKEN_BUDGET`, `PLAIN_RAG_TOP_K`, `TUTOR_HISTORY_TURNS` | api | Tutor pipeline tuning (optional; defaults 0.55 / 3000 / 6 / 4) |
@@ -2220,6 +2336,10 @@ Run ID / date / models used: `fake-offline-full`, 2026-11-20, FakeProvider + fak
 | GraphRAG | Retrieval guided by relationships in a knowledge graph, not just text similarity | app/tutor |
 | Cypher variable-length path | `-[:PREREQUISITE_OF*1..2]->` matches chains of 1–2 edges | GraphRepository.get_prerequisites |
 | Reciprocal-rank fusion (RRF) | Merge several ranked lists by adding 1/(60 + rank) per list; works without comparable scores | classify.py hybrid fallback |
+| Vector space | Vectors from different embedding models are not comparable, even with the same size; store and search each model's separately | `chunk_embeddings`, `app/tutor/plain_rag.py` |
+| Task prefixes | Some embedding models expect the text to say whether it is a document or a search query | `OLLAMA_EMBED_*_PREFIX`, `embed_queries` |
+| Context window (`num_ctx`) | The most text a model reads in one call; anything beyond it is silently cut | `app/llm/ollama.py` |
+| Thinking models | Some models write reasoning before the answer; the server can return it separately so users never see it | `app/llm/ollama.py` (BUG-065) |
 | Server-Sent Events | One long HTTP response carrying `event:` / `data:` lines; simpler than WebSockets for one-way streaming | `POST /tutor/threads/{id}/messages` |
 | Shielded cancellation | A client disconnect cancels the request task; `anyio.CancelScope(shield=True)` lets cleanup writes finish | service.py `stream` (finally block) |
 | Bounded agent | An LLM picks the next action from a fixed list with a hard step limit, so it can never loop | controller.py (max 2 steps) |
