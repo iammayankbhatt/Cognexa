@@ -37,6 +37,7 @@ from app.study.service import open_test
 from app.tutor.answer import GRAPHRAG_SYSTEM, PLAIN_RAG_SYSTEM
 from app.tutor.catalogue import CatalogueCache
 from app.tutor.graph_source import TutorGraph
+from app.tutor.options import TutorOptions
 from app.tutor.pipeline import (
     CitationEvent,
     Continuation,
@@ -119,6 +120,7 @@ class TutorService:
             classify_threshold=settings.classify_threshold,
             context_budget=settings.context_token_budget,
             plain_top_k=settings.plain_rag_top_k,
+            options=TutorOptions.from_settings(settings),
         )
 
     # ---------------------------------------------------------------- permissions

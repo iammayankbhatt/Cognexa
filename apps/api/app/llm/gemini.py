@@ -29,7 +29,7 @@ from app.llm.types import (
     StreamDone,
     StreamEvent,
     TextDelta,
-    estimate_tokens,
+    measured,
 )
 
 EMBED_BATCH = 100  # the API accepts at most 100 texts per batch request
@@ -77,10 +77,30 @@ def _contents(messages: Sequence[Message]) -> tuple[str | None, list[types.Conte
     return system, contents
 
 
-def _usage(meta: Any, prompt: str, text: str) -> tuple[int, int]:
-    tokens_in = getattr(meta, "prompt_token_count", None) if meta else None
-    tokens_out = getattr(meta, "candidates_token_count", None) if meta else None
-    return int(tokens_in or estimate_tokens(prompt)), int(tokens_out or estimate_tokens(text))
+def _usage(
+    meta: Any, messages: Sequence[Message], text: str, model: str, started: float
+) -> LLMResult:
+    """Provider-reported usage beside the estimate. Thinking models report their reasoning as
+    `thoughts_token_count`, separate from `candidates_token_count`; both are billed as output, so
+    `tokens_out` is their sum. `cached_content_token_count` is the prompt-cache hit."""
+
+    def field(name: str) -> int | None:
+        value = getattr(meta, name, None) if meta else None
+        return int(value) if value is not None else None
+
+    candidates, thoughts = field("candidates_token_count"), field("thoughts_token_count")
+    out = None if candidates is None and thoughts is None else (candidates or 0) + (thoughts or 0)
+    return measured(
+        text=text,
+        provider="gemini",
+        model=model,
+        sent=[m.content for m in messages],
+        reported_in=field("prompt_token_count"),
+        reported_out=out,
+        latency_ms=int((time.monotonic() - started) * 1000),
+        cached_tokens=field("cached_content_token_count"),
+        reasoning_tokens=thoughts,
+    )
 
 
 class GeminiProvider(LLMProvider):
@@ -129,18 +149,7 @@ class GeminiProvider(LLMProvider):
             )
         except Exception as e:
             raise _translate(e) from e
-        text = response.text or ""
-        tokens_in, tokens_out = _usage(
-            response.usage_metadata, "".join(m.content for m in messages), text
-        )
-        return LLMResult(
-            text=text,
-            provider=self.name,
-            model=self.model,
-            tokens_in=tokens_in,
-            tokens_out=tokens_out,
-            latency_ms=int((time.monotonic() - started) * 1000),
-        )
+        return _usage(response.usage_metadata, messages, response.text or "", self.model, started)
 
     async def stream(
         self, messages: Sequence[Message], options: CallOptions
@@ -161,18 +170,7 @@ class GeminiProvider(LLMProvider):
                     yield TextDelta(piece)
         except Exception as e:
             raise _translate(e) from e
-        text = "".join(parts)
-        tokens_in, tokens_out = _usage(meta, "".join(m.content for m in messages), text)
-        yield StreamDone(
-            LLMResult(
-                text=text,
-                provider=self.name,
-                model=self.model,
-                tokens_in=tokens_in,
-                tokens_out=tokens_out,
-                latency_ms=int((time.monotonic() - started) * 1000),
-            )
-        )
+        yield StreamDone(_usage(meta, messages, "".join(parts), self.model, started))
 
 
 class GeminiEmbeddingProvider(EmbeddingProvider):

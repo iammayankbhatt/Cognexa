@@ -28,7 +28,7 @@ from app.llm.types import (
     StreamDone,
     StreamEvent,
     TextDelta,
-    estimate_tokens,
+    measured,
 )
 
 _CONTEXT = re.compile(r"<context>(.*?)</context>", re.DOTALL | re.IGNORECASE)
@@ -191,13 +191,14 @@ class FakeProvider(LLMProvider):
         return grounded_answer(messages)
 
     def _result(self, messages: Sequence[Message], text: str, started: float) -> LLMResult:
-        prompt = "".join(m.content for m in messages)
-        return LLMResult(
+        # No real usage: the estimate is all there is (usage_reported stays False).
+        return measured(
             text=text,
             provider=self.name,
             model=self.model,
-            tokens_in=estimate_tokens(prompt),
-            tokens_out=estimate_tokens(text),
+            sent=[m.content for m in messages],
+            reported_in=None,
+            reported_out=None,
             latency_ms=int((time.monotonic() - started) * 1000),
         )
 

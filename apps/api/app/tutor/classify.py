@@ -227,7 +227,7 @@ async def classify(
             temperature=0.0,
             max_tokens=300,
         )
-        llm_results.append(result)
+        llm_results.append(result.with_(role="classifier"))
         parsed = result.data if isinstance(result.data, Classification) else None
     except LLMError:
         parsed = None

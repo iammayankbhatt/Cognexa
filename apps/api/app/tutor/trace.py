@@ -73,6 +73,13 @@ class ModelCall(BaseModel):
     latency_ms: int = 0
     fallback: bool = False  # the primary failed and the fallback answered
     cached: bool = False  # served from the cache: this provider wrote it earlier
+    # Token accounting (F2): tokens_in/out are provider-reported when usage_reported is True;
+    # est_tokens_* is the 4-chars-per-token estimate of the same call, kept for calibration.
+    usage_reported: bool = False
+    est_tokens_in: int = 0
+    est_tokens_out: int = 0
+    cached_tokens: int = 0  # prompt tokens served from the provider's prompt cache
+    reasoning_tokens: int = 0  # hidden reasoning, already included in tokens_out
 
 
 class RetrievalTrace(BaseModel):

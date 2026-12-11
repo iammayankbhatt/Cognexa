@@ -40,7 +40,7 @@ from app.llm.types import (
     StreamDone,
     StreamEvent,
     TextDelta,
-    estimate_tokens,
+    measured,
 )
 
 EMBED_BATCH = 32
@@ -184,7 +184,7 @@ class OllamaProvider(LLMProvider):
         return payload
 
     def _result(
-        self, messages: Sequence[Message], text: str, final: dict[str, Any], started: float
+        self, payload: dict[str, Any], text: str, final: dict[str, Any], started: float
     ) -> LLMResult:
         if not text and final.get("done_reason") == "length":
             raise FatalLLMError(
@@ -192,13 +192,14 @@ class OllamaProvider(LLMProvider):
                 "(raise OLLAMA_THINKING_BUDGET)",
                 provider=self.name,
             )
-        prompt = "".join(m.content for m in messages)
-        return LLMResult(
+        # eval_count includes any thinking tokens; Ollama does not report them separately.
+        return measured(
             text=text,
             provider=self.name,
             model=self.model,
-            tokens_in=int(final.get("prompt_eval_count") or estimate_tokens(prompt)),
-            tokens_out=int(final.get("eval_count") or estimate_tokens(text)),
+            sent=[str(m["content"]) for m in payload["messages"]],
+            reported_in=final.get("prompt_eval_count"),
+            reported_out=final.get("eval_count"),
             latency_ms=int((time.monotonic() - started) * 1000),
         )
 
@@ -215,7 +216,7 @@ class OllamaProvider(LLMProvider):
             text = str(body["message"]["content"] or "")
         except (ValueError, KeyError, TypeError) as e:
             raise RetryableLLMError("Ollama returned an unexpected body", provider=self.name) from e
-        return self._result(messages, text, body, started)
+        return self._result(payload, text, body, started)
 
     async def stream(
         self, messages: Sequence[Message], options: CallOptions
@@ -257,7 +258,7 @@ class OllamaProvider(LLMProvider):
             raise _translate(e, self.base_url, self.timeout_s) from e
         if final is None:
             raise RetryableLLMError("Ollama stream ended early", provider=self.name)
-        yield StreamDone(self._result(messages, "".join(parts), final, started))
+        yield StreamDone(self._result(payload, "".join(parts), final, started))
 
     async def aclose(self) -> None:
         if self._owns_client:

@@ -154,6 +154,7 @@ async def judge_short_answer(
     result = await llm.complete(
         judge_messages(q, answer), schema=ShortAnswerGrade, temperature=0.0, max_tokens=400
     )
+    result = result.with_(role="judge")
     results.append(result)
     grade = result.data if isinstance(result.data, ShortAnswerGrade) else None
     if grade is None:  # router validated the schema; defensive

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from app.graph.repository import ChunkRecord
 from app.guardrails.prompts import ContextBlock
+from app.llm.tokens import TokenEstimator
 from app.tutor.graph_source import TutorGraph
 from app.tutor.trace import Intent, TraceChunk, TraceConcept
 
@@ -44,21 +45,27 @@ class Gathered:
     used_tokens: int
 
 
-def fill_budget(candidates: Sequence[tuple[ChunkRecord, float | None]], budget: int) -> Gathered:
+def fill_budget(
+    candidates: Sequence[tuple[ChunkRecord, float | None]],
+    budget: int,
+    estimator: TokenEstimator | None = None,
+) -> Gathered:
     """Add chunks in order until `budget` tokens are used. A chunk that does not fit is cut at a
-    paragraph boundary when enough of it fits, otherwise skipped (a later short one may fit)."""
+    paragraph boundary when enough of it fits, otherwise skipped (a later short one may fit).
+    Tokens are estimated with `estimator` (4 characters per token when None)."""
+    est = estimator or TokenEstimator()
     blocks: list[ContextBlock] = []
     traced: list[TraceChunk] = []
     used = 0
     for chunk, score in candidates:
         body = f"{chunk.heading}\n{chunk.text}".strip()
-        tokens = estimate_tokens(body)
+        tokens = est.tokens(body)
         if used + tokens > budget:
             room = budget - used
             if room < MIN_CHUNK_TOKENS:
                 continue
-            body = _cut(body, room)
-            tokens = estimate_tokens(body)
+            body = _cut(body, est.chars_for(room))
+            tokens = est.tokens(body)
             if tokens < MIN_CHUNK_TOKENS or used + tokens > budget:
                 continue
         blocks.append(ContextBlock(chunk.concept_id, f"{label(chunk)} {chunk.heading}", body))
@@ -72,8 +79,8 @@ def fill_budget(candidates: Sequence[tuple[ChunkRecord, float | None]], budget: 
     return Gathered(blocks, traced, used)
 
 
-def _cut(body: str, room_tokens: int) -> str:
-    limit = room_tokens * 4
+def _cut(body: str, limit: int) -> str:
+    """Whole paragraphs of `body` that fit in `limit` characters."""
     paras = body.split("\n\n")
     kept: list[str] = []
     size = 0
@@ -86,7 +93,11 @@ def _cut(body: str, room_tokens: int) -> str:
 
 
 async def gather(
-    graph: TutorGraph, concepts: Sequence[TraceConcept], intent: Intent, budget: int
+    graph: TutorGraph,
+    concepts: Sequence[TraceConcept],
+    intent: Intent,
+    budget: int,
+    estimator: TokenEstimator | None = None,
 ) -> Gathered:
     matched = [c.id for c in concepts if c.role == "matched"]
     support = [c.id for c in concepts if c.role != "matched"]
@@ -120,4 +131,4 @@ async def gather(
         kinds = want if c.role == "matched" else SUPPORT_KINDS
         rest.extend(ch for ch in ordered(c.id, kinds) if ch.id not in seen)
     candidates = [(c, None) for c in [*first_pass, *rest]]
-    return fill_budget(candidates, budget)
+    return fill_budget(candidates, budget, estimator)

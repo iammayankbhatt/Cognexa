@@ -21,6 +21,7 @@ from app.cache.service import LLMCache
 from app.graph.repository import GRAPH_UNAVAILABLE
 from app.llm.embeddings import EmbeddingProvider
 from app.llm.router import LLMRouter
+from app.llm.tokens import TokenEstimator, estimator_for
 from app.llm.types import LLMResult, Message, StreamDone, TextDelta
 from app.tutor.answer import (
     NO_CONTEXT_REPLY,
@@ -36,6 +37,7 @@ from app.tutor.classify import classify
 from app.tutor.controller import EXPANDED_DEPTH, MAX_STEPS, decide
 from app.tutor.gather import Gathered, fill_budget, gather
 from app.tutor.graph_source import TutorGraph
+from app.tutor.options import TutorOptions
 from app.tutor.plain_rag import VectorSearch
 from app.tutor.trace import Mode, ModelCall, RetrievalTrace
 from app.tutor.traverse import traverse
@@ -122,6 +124,11 @@ def record_calls(
             tokens_out=r.tokens_out,
             latency_ms=r.latency_ms,
             fallback=r.fallback_used,
+            usage_reported=r.usage_reported,
+            est_tokens_in=r.est_tokens_in,
+            est_tokens_out=r.est_tokens_out,
+            cached_tokens=r.cached_tokens,
+            reasoning_tokens=r.reasoning_tokens,
         )
         for r in results
     )
@@ -152,6 +159,7 @@ class TutorPipeline:
         classify_threshold: float = 0.55,
         context_budget: int = 3000,
         plain_top_k: int = 6,
+        options: TutorOptions | None = None,
     ) -> None:
         self.graph = graph
         self.llm = llm
@@ -162,6 +170,12 @@ class TutorPipeline:
         self.classify_threshold = classify_threshold
         self.context_budget = context_budget
         self.plain_top_k = plain_top_k
+        self.options = options or TutorOptions()
+
+    def estimator(self) -> TokenEstimator:
+        """Token estimator for the context budget, for the model that will read the context."""
+        primary = self.llm.providers[0]
+        return estimator_for(primary.name, primary.model, self.options.token_estimator)
 
     @property
     def embedding_signature(self) -> str | None:
@@ -249,7 +263,10 @@ class TutorPipeline:
         trace.concepts = await traverse(self.graph, trace.matched, turn.mastery, depth=trace.depth)
         trace.timings_ms["traverse"] = _ms(t1)
         t2 = time.monotonic()
-        gathered = await gather(self.graph, trace.concepts, trace.intent, self.context_budget)
+        estimator = self.estimator()
+        gathered = await gather(
+            self.graph, trace.concepts, trace.intent, self.context_budget, estimator
+        )
         trace.timings_ms["gather"] = _ms(t2)
 
         # Response cache: only for self-contained first questions (no history, no diagnostic).
@@ -294,7 +311,7 @@ class TutorPipeline:
                         self.graph, trace.matched, turn.mastery, depth=trace.depth
                     )
                     gathered = await gather(
-                        self.graph, trace.concepts, trace.intent, self.context_budget
+                        self.graph, trace.concepts, trace.intent, self.context_budget, estimator
                     )
                     continue  # decide once more with the bigger context (bounded by MAX_STEPS)
                 break
@@ -331,7 +348,7 @@ class TutorPipeline:
             turn.subject_id, vector, self.plain_top_k, self.embedder.model
         )
         trace.timings_ms["retrieve"] = _ms(t0)
-        gathered = fill_budget(hits, self.context_budget)
+        gathered = fill_budget(hits, self.context_budget, self.estimator())
         self._fill_chunks(trace, gathered)
         if not gathered.blocks:
             async for e in self._canned(trace, NO_CONTEXT_REPLY, calls):
@@ -437,7 +454,7 @@ class TutorPipeline:
                 if visible:
                     yield TokenEvent(visible)
             elif isinstance(event, StreamDone):
-                final = event.result
+                final = event.result.with_(role="answer")
         tail = filt.flush()
         if tail:
             yield TokenEvent(tail)

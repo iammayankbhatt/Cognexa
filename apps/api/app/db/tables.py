@@ -462,4 +462,12 @@ llm_calls = Table(
     Column("latency_ms", Integer, nullable=False, server_default="0"),
     Column("cached", Boolean, nullable=False, server_default="false"),
     Column("fallback_used", Boolean, nullable=False, server_default="false"),
+    Column("call_role", Text),
+    Column("usage_reported", Boolean, nullable=False, server_default="false"),
+    Column("est_tokens_in", Integer, nullable=False, server_default="0"),
+    Column("est_tokens_out", Integer, nullable=False, server_default="0"),
+    Column("prompt_chars", Integer, nullable=False, server_default="0"),
+    Column("completion_chars", Integer, nullable=False, server_default="0"),
+    Column("cached_tokens", Integer, nullable=False, server_default="0"),
+    Column("reasoning_tokens", Integer, nullable=False, server_default="0"),
 )

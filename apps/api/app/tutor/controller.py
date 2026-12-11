@@ -155,7 +155,7 @@ async def decide(
         )
     except LLMError:
         return ControllerStep(action="answer_now", reason="planner unavailable")
-    results.append(result)
+    results.append(result.with_(role="controller"))
     d = result.data if isinstance(result.data, ControllerDecision) else None
     if d is None:
         return ControllerStep(action="answer_now", reason="planner reply unusable")

@@ -136,6 +136,27 @@ async def test_admit_record_and_summary(g: G) -> None:
 
 
 @requires_postgres
+async def test_call_log_keeps_reported_usage_estimate_and_role(g: G) -> None:
+    u = await g.user()
+    call = LLMResult(
+        "a", "groq", "m", 410, 60, usage_reported=True, est_tokens_in=380, est_tokens_out=12,
+        prompt_chars=1520, completion_chars=48, cached_tokens=256, reasoning_tokens=40,
+        role="classifier",
+    )  # fmt: skip
+    async with g.guard.request(u, "q") as ticket:
+        await ticket.record(call)
+    row = await g.conn.fetchrow("select * from llm_calls where user_id = $1", u.id)
+    assert (row["tokens_in"], row["tokens_out"], row["usage_reported"]) == (410, 60, True)
+    assert (row["est_tokens_in"], row["est_tokens_out"], row["call_role"]) == (
+        380,
+        12,
+        "classifier",
+    )
+    assert (row["prompt_chars"], row["completion_chars"]) == (1520, 48)
+    assert (row["cached_tokens"], row["reasoning_tokens"]) == (256, 40)
+
+
+@requires_postgres
 async def test_daily_quota_exceeded_with_reset_at_midnight(g: G) -> None:
     u = await g.user(override={"daily_ai_requests": 2})
     for _ in range(2):

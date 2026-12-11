@@ -130,6 +130,14 @@ class Ticket:
                 latency_ms=result.latency_ms,
                 cached=result.cached,
                 fallback_used=result.fallback_used,
+                call_role=result.role or None,
+                usage_reported=result.usage_reported and not result.cached,
+                est_tokens_in=0 if result.cached else result.est_tokens_in,
+                est_tokens_out=0 if result.cached else result.est_tokens_out,
+                prompt_chars=0 if result.cached else result.prompt_chars,
+                completion_chars=0 if result.cached else result.completion_chars,
+                cached_tokens=0 if result.cached else result.cached_tokens,
+                reasoning_tokens=0 if result.cached else result.reasoning_tokens,
             )
 
     async def mark_cached(self, provider: str = "cache", model: str = "-") -> None:

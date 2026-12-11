@@ -24,7 +24,7 @@ from app.llm.types import (
     StreamDone,
     StreamEvent,
     TextDelta,
-    estimate_tokens,
+    measured,
 )
 
 
@@ -34,6 +34,26 @@ def _retry_after(response: httpx.Response) -> float | None:
         return float(value) if value is not None else None
     except ValueError:
         return None
+
+
+def _usage_result(
+    payload: dict[str, Any], text: str, model: str, usage: dict[str, Any], started: float
+) -> LLMResult:
+    """Provider-reported usage (`usage`, with prompt-cache and reasoning details) beside the
+    estimate. gpt-oss reasoning tokens are part of `completion_tokens`."""
+    prompt_details = usage.get("prompt_tokens_details") or {}
+    completion_details = usage.get("completion_tokens_details") or {}
+    return measured(
+        text=text,
+        provider="groq",
+        model=model,
+        sent=[str(m["content"]) for m in payload["messages"]],
+        reported_in=usage.get("prompt_tokens"),
+        reported_out=usage.get("completion_tokens"),
+        latency_ms=int((time.monotonic() - started) * 1000),
+        cached_tokens=prompt_details.get("cached_tokens"),
+        reasoning_tokens=completion_details.get("reasoning_tokens"),
+    )
 
 
 def _error_message(response: httpx.Response) -> str:
@@ -105,10 +125,9 @@ class GroqProvider(LLMProvider):
     async def complete(self, messages: Sequence[Message], options: CallOptions) -> LLMResult:
         headers = self._headers()
         started = time.monotonic()
+        payload = self._payload(messages, options, stream=False)
         try:
-            response = await self._client.post(
-                self._url, json=self._payload(messages, options, stream=False), headers=headers
-            )
+            response = await self._client.post(self._url, json=payload, headers=headers)
         except (httpx.TimeoutException, httpx.TransportError) as e:
             raise RetryableLLMError(f"Groq request failed: {e!r}", provider=self.name) from e
         self._raise_for(response)
@@ -117,16 +136,8 @@ class GroqProvider(LLMProvider):
             text = body["choices"][0]["message"]["content"] or ""
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise RetryableLLMError("Groq returned an unexpected body", provider=self.name) from e
-        usage = body.get("usage") or {}
-        prompt = "".join(m.content for m in messages)
-        return LLMResult(
-            text=text,
-            provider=self.name,
-            model=str(body.get("model") or self.model),
-            tokens_in=int(usage.get("prompt_tokens") or estimate_tokens(prompt)),
-            tokens_out=int(usage.get("completion_tokens") or estimate_tokens(text)),
-            latency_ms=int((time.monotonic() - started) * 1000),
-        )
+        model = str(body.get("model") or self.model)
+        return _usage_result(payload, text, model, body.get("usage") or {}, started)
 
     async def stream(
         self, messages: Sequence[Message], options: CallOptions
@@ -136,12 +147,10 @@ class GroqProvider(LLMProvider):
         parts: list[str] = []
         usage: dict[str, Any] = {}
         model = self.model
+        payload = self._payload(messages, options, stream=True)
         try:
             async with self._client.stream(
-                "POST",
-                self._url,
-                json=self._payload(messages, options, stream=True),
-                headers=headers,
+                "POST", self._url, json=payload, headers=headers
             ) as response:
                 if response.status_code >= 400:
                     await response.aread()
@@ -165,18 +174,7 @@ class GroqProvider(LLMProvider):
                             yield TextDelta(delta)
         except (httpx.TimeoutException, httpx.TransportError) as e:
             raise RetryableLLMError(f"Groq stream failed: {e!r}", provider=self.name) from e
-        text = "".join(parts)
-        prompt = "".join(m.content for m in messages)
-        yield StreamDone(
-            LLMResult(
-                text=text,
-                provider=self.name,
-                model=str(model),
-                tokens_in=int(usage.get("prompt_tokens") or estimate_tokens(prompt)),
-                tokens_out=int(usage.get("completion_tokens") or estimate_tokens(text)),
-                latency_ms=int((time.monotonic() - started) * 1000),
-            )
-        )
+        yield StreamDone(_usage_result(payload, "".join(parts), str(model), usage, started))
 
     async def aclose(self) -> None:
         if self._owns_client:

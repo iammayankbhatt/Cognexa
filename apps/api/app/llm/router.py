@@ -238,11 +238,7 @@ class LLMRouter:
                 raise LLMOutputError(
                     "invalid JSON and the repair call failed", provider=p.name
                 ) from first_error
-            merged = second.with_(
-                tokens_in=result.tokens_in + second.tokens_in,
-                tokens_out=result.tokens_out + second.tokens_out,
-                latency_ms=result.latency_ms + second.latency_ms,
-            )
+            merged = result.merged(second)
             try:
                 return merged.with_(data=parse_json_reply(second.text, schema)), calls
             except (ValidationError, ValueError) as second_error:

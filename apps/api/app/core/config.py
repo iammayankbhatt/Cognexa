@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     plain_rag_top_k: int = 6
     tutor_history_turns: int = 4
 
+    # Token optimisation (Finish Mode F2, app/tutor/options.py).
+    token_estimator: str = "chars4"  # "chars4" | "calibrated" (app/llm/tokens.py)
+
     # Mastery model (Phase 8, docs/ARCHITECTURE.md "Mastery model").
     mastery_learning_rate: float = 0.3
     mastery_weight_easy: float = 0.8  # difficulty 1

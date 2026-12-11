@@ -136,6 +136,14 @@ class UsageRepository:
         latency_ms: int,
         cached: bool,
         fallback_used: bool,
+        call_role: str | None = None,
+        usage_reported: bool = False,
+        est_tokens_in: int = 0,
+        est_tokens_out: int = 0,
+        prompt_chars: int = 0,
+        completion_chars: int = 0,
+        cached_tokens: int = 0,
+        reasoning_tokens: int = 0,
     ) -> None:
         await self._s.execute(
             llm_calls.insert().values(
@@ -149,6 +157,14 @@ class UsageRepository:
                 latency_ms=max(latency_ms, 0),
                 cached=cached,
                 fallback_used=fallback_used,
+                call_role=(call_role or None) and call_role[:20],
+                usage_reported=usage_reported,
+                est_tokens_in=max(est_tokens_in, 0),
+                est_tokens_out=max(est_tokens_out, 0),
+                prompt_chars=max(prompt_chars, 0),
+                completion_chars=max(completion_chars, 0),
+                cached_tokens=max(cached_tokens, 0),
+                reasoning_tokens=max(reasoning_tokens, 0),
             )
         )
 
