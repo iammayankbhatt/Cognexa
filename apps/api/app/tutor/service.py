@@ -47,7 +47,7 @@ from app.tutor.pipeline import (
     TurnInput,
     TutorPipeline,
 )
-from app.tutor.plain_rag import VectorSearch
+from app.tutor.plain_rag import EmbeddingSpaceEmptyError, VectorSearch
 from app.tutor.repository import ChatRepository
 from app.tutor.trace import Mode, RetrievalTrace
 from app.usage.guard import Ticket, UsageGuard
@@ -267,7 +267,11 @@ class TutorService:
                     yield "done", saved
         except Exception as e:
             finished = True
-            if isinstance(e, LLMError):
+            if isinstance(e, EmbeddingSpaceEmptyError):
+                logger.warning("tutor turn failed: %s", e)
+                code = "embedding_space_empty"
+                text = str(e)
+            elif isinstance(e, LLMError):
                 logger.warning("tutor turn failed: %s", e)
                 code = "llm_unavailable"
                 text = "The AI service is not responding right now. Please try again."
@@ -359,6 +363,7 @@ class TutorService:
             "cached": done.cached,
             "truncated": False,
             "diagnostic": trace.diagnostic is not None,
+            "calls": [c.model_dump(mode="json") for c in trace.calls],
             "usage": {
                 "provider": values["provider"],
                 "model": values["model"],
@@ -422,6 +427,10 @@ class TutorService:
                     for call in turn.calls:
                         await ticket.record(call)
                     raise AppError("llm_unavailable", f"The model call failed: {e}", 502) from e
+                except EmbeddingSpaceEmptyError as e:
+                    for call in turn.calls:
+                        await ticket.record(call)
+                    raise AppError("embedding_space_empty", str(e), 409) from e
                 for call in turn.calls:
                     await ticket.record(call)
                 assert done is not None

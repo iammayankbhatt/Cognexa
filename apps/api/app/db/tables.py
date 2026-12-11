@@ -112,12 +112,25 @@ content_chunks = Table(
     Column("heading", Text, nullable=False, server_default=""),
     Column("text", Text, nullable=False),
     Column("order", Integer, nullable=False, server_default="0"),
+    # embedding, embedding_hash and embedding_model are unused since migration 16: vectors live
+    # in chunk_embeddings, one space per model.
     Column("embedding", Vector(EMBEDDING_DIM)),
     Column("reviewed", Boolean, nullable=False, server_default="false"),
     Column("content_hash", Text),
     Column("embedding_hash", Text),
     Column("embedding_model", Text),
     Column("source", Text, nullable=False, server_default="notes"),  # notes | llm | admin
+    _now(),
+    _updated(),
+)
+
+chunk_embeddings = Table(
+    "chunk_embeddings",
+    metadata,
+    Column("chunk_id", Text, ForeignKey("content_chunks.id", ondelete="CASCADE"), primary_key=True),
+    Column("embedding_model", Text, primary_key=True),
+    Column("embedding", Vector(EMBEDDING_DIM), nullable=False),
+    Column("content_hash", Text),
     _now(),
     _updated(),
 )

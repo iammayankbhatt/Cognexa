@@ -52,6 +52,14 @@ def production_problems(settings: Settings) -> list[str]:
     )
     if uses_gemini and not settings.gemini_api_key:
         problems.append("GEMINI_API_KEY is not set but Gemini is configured")
+    roles = (
+        settings.llm_primary_provider,
+        settings.llm_fallback_provider,
+        settings.llm_judge_provider,
+        settings.embedding_provider,
+    )
+    if "ollama" in roles and _host(settings.ollama_base_url) in _LOCAL_HOSTS:
+        problems.append("Ollama is configured but OLLAMA_BASE_URL points at a local host")
     origins = settings.allowed_origins
     if not origins:
         problems.append("ALLOWED_ORIGINS is empty: the web app cannot call the API")

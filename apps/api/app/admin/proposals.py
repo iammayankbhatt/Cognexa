@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.admin.graph_editor import GraphEditor
 from app.content.notes import KIND_BY_HEADING
+from app.content.vectors import store_embedding
 from app.core.errors import AppError
 from app.db.tables import content_chunks, graph_proposals
 from app.graph.models import ConceptDef, GraphEdge
@@ -520,20 +521,23 @@ class ProposalService:
             "reviewed": True,
             "source": "llm",
             "content_hash": digest,
-            "embedding": vector,
-            "embedding_hash": digest,
-            "embedding_model": self.embedder.model if self.embedder else None,
         }
+        # not a content_chunks column: _write_chunk_row stores it in the model's vector space
+        row["vector"] = (self.embedder.model if self.embedder else "", vector)
         return row, {"chunk_id": chunk_id, "concept_id": concept_id, "kind": kind}
 
     async def _write_chunk_row(self, session: AsyncSession, row: dict[str, Any]) -> None:
-        stmt = pg_insert(content_chunks).values(**row)
+        values = {k: v for k, v in row.items() if k != "vector"}
+        stmt = pg_insert(content_chunks).values(**values)
         await session.execute(
             stmt.on_conflict_do_update(
                 index_elements=[content_chunks.c.id],
-                set_={k: stmt.excluded[k] for k in row if k != "id"} | {"updated_at": func.now()},
+                set_={k: stmt.excluded[k] for k in values if k != "id"}
+                | {"updated_at": func.now()},
             )
         )
+        model, vector = row["vector"]
+        await store_embedding(session, row["id"], model, vector, row["content_hash"])
 
     async def _apply_concept(
         self, proposal_id: uuid.UUID, p: ConceptPayload, reviewer: uuid.UUID

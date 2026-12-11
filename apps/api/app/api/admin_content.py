@@ -28,9 +28,12 @@ from app.admin.graph_editor import GraphEditor
 from app.auth.deps import CurrentUser, require_role
 from app.content.models import Question
 from app.content.notes import KIND_BY_HEADING
+from app.content.vectors import embedded_ids, store_embedding
 from app.core.errors import AppError
 from app.db.tables import content_chunks, questions, quiz_answers
 from app.graph.repository import ChunkRecord
+from app.llm.deps import get_embedder
+from app.llm.embeddings import EmbeddingProvider
 
 router = APIRouter(prefix="/admin/content", tags=["admin"])
 Reviewer = Annotated[CurrentUser, Depends(require_role("reviewer"))]
@@ -44,6 +47,7 @@ def editor(request: Request) -> GraphEditor:
 
 
 Editor = Annotated[GraphEditor, Depends(editor)]
+Embedder = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 
 
 class ChunkEdit(BaseModel):
@@ -78,7 +82,7 @@ class QuestionEdit(BaseModel):
     reviewed: bool | None = None
 
 
-def _chunk_view(r: Any) -> dict[str, Any]:
+def _chunk_view(r: Any, embedded: set[str]) -> dict[str, Any]:
     return {
         "id": r.id,
         "concept_id": r.concept_id,
@@ -88,7 +92,7 @@ def _chunk_view(r: Any) -> dict[str, Any]:
         "order": r.order,
         "reviewed": r.reviewed,
         "source": r.source,
-        "embedded": r.embedding_hash is not None and r.embedding_hash == r.content_hash,
+        "embedded": r.id in embedded,  # in the active embedding model's space
         "updated_at": r.updated_at,
     }
 
@@ -149,8 +153,19 @@ def item_stats(
     return out
 
 
+async def _embedded(
+    ed: GraphEditor, embedder: EmbeddingProvider | None, chunk_ids: list[str]
+) -> set[str]:
+    if embedder is None:
+        return set()
+    async with ed.db.sessions()() as session:
+        return await embedded_ids(session, embedder.model, chunk_ids)
+
+
 @router.get("/concepts/{concept_id}")
-async def concept_content(concept_id: str, _: Reviewer, ed: Editor) -> dict[str, Any]:
+async def concept_content(
+    concept_id: str, _: Reviewer, ed: Editor, embedder: Embedder
+) -> dict[str, Any]:
     concept = await ed.repo.get_concept(concept_id)
     if concept is None:
         raise AppError("not_found", "Concept not found.", 404)
@@ -195,6 +210,7 @@ async def concept_content(concept_id: str, _: Reviewer, ed: Editor) -> dict[str,
             else {}
         )
     stats = item_stats([(a.question_id, a.user_id, bool(a.is_correct)) for a in answers], accuracy)
+    embedded = await _embedded(ed, embedder, [r.id for r in chunk_rows])
     empty: dict[str, Any] = {
         "attempts": 0,
         "pct_correct": None,
@@ -203,7 +219,7 @@ async def concept_content(concept_id: str, _: Reviewer, ed: Editor) -> dict[str,
     }
     return {
         "concept": concept.model_dump(),
-        "chunks": [_chunk_view(r) for r in chunk_rows],
+        "chunks": [_chunk_view(r, embedded) for r in chunk_rows],
         "chunk_kinds": CHUNK_KINDS,
         "questions": [{**_question_view(r), "stats": stats.get(r.id, empty)} for r in q_rows],
     }
@@ -221,7 +237,7 @@ async def _load_chunk(ed: GraphEditor, chunk_id: str) -> Any:
 
 @router.put("/chunks/{chunk_id}")
 async def edit_chunk(
-    chunk_id: str, body: ChunkEdit, request: Request, user: Reviewer, ed: Editor
+    chunk_id: str, body: ChunkEdit, user: Reviewer, ed: Editor, embedder: Embedder
 ) -> dict[str, Any]:
     if body.kind not in CHUNK_KINDS:
         raise AppError("validation_error", f"Unknown chunk kind '{body.kind}'.", 422)
@@ -232,7 +248,6 @@ async def edit_chunk(
     source = "admin" if old.source == "notes" else old.source
     reviewed = old.reviewed if body.reviewed is None else body.reviewed
     digest = hashlib.sha256(f"{body.heading}\n{body.text}".encode()).hexdigest()
-    embedder = request.app.state.tutor.embedder
     vector: list[float] | None = None
     warning = None
     if embedder is not None:
@@ -266,12 +281,11 @@ async def edit_chunk(
                 reviewed=reviewed,
                 source=source,
                 content_hash=digest,
-                embedding=vector,
-                embedding_hash=digest if vector is not None else None,
-                embedding_model=embedder.model if vector is not None else None,
                 updated_at=func.now(),
             )
         )
+        if embedder is not None and vector is not None:
+            await store_embedding(session, chunk_id, embedder.model, vector, digest)
     await ed._after_change(
         user.id,
         old.subject_id,
@@ -281,11 +295,14 @@ async def edit_chunk(
          "after": {"heading": body.heading, "kind": body.kind, "chars": len(body.text)}},
         [old.concept_id],
     )  # fmt: skip
-    return {**_chunk_view(await _load_chunk(ed, chunk_id)), "warning": warning}
+    embedded = await _embedded(ed, embedder, [chunk_id])
+    return {**_chunk_view(await _load_chunk(ed, chunk_id), embedded), "warning": warning}
 
 
 @router.patch("/chunks/{chunk_id}")
-async def flag_chunk(chunk_id: str, body: Flags, user: Reviewer, ed: Editor) -> dict[str, Any]:
+async def flag_chunk(
+    chunk_id: str, body: Flags, user: Reviewer, ed: Editor, embedder: Embedder
+) -> dict[str, Any]:
     if body.reviewed is None or body.status is not None:
         raise AppError("validation_error", "Chunks only take a reviewed flag.", 422)
     old = await _load_chunk(ed, chunk_id)
@@ -301,7 +318,8 @@ async def flag_chunk(chunk_id: str, body: Flags, user: Reviewer, ed: Editor) -> 
     await ed._after_change(
         user.id, old.subject_id, "content.review_chunk", chunk_id, {"reviewed": body.reviewed}, []
     )
-    return _chunk_view(await _load_chunk(ed, chunk_id))
+    embedded = await _embedded(ed, embedder, [chunk_id])
+    return _chunk_view(await _load_chunk(ed, chunk_id), embedded)
 
 
 async def _load_question(ed: GraphEditor, question_id: str) -> Any:

@@ -24,7 +24,9 @@ from app.core.errors import AppError
 from app.db.session import Database, get_database
 from app.db.tables import content_chunks
 from app.graph.provider import GraphProvider, syllabus_of
-from app.llm.deps import get_usage_guard
+from app.llm.deps import get_llm, get_tutor_deps, get_usage_guard
+from app.llm.pricing import LOCAL_PROVIDERS
+from app.llm.router import LLMRouter
 from app.recommender.service import RecommenderService
 from app.tutor.plain_rag import PgVectorSearch
 from app.tutor.repository import ChatRepository
@@ -45,9 +47,9 @@ def get_tutor_service(
     db: Annotated[Database, Depends(get_database)],
     settings: Annotated[Settings, Depends(get_settings)],
     guard: Annotated[UsageGuard, Depends(get_usage_guard)],
+    deps: Annotated[TutorDeps, Depends(get_tutor_deps)],
 ) -> TutorService:
     graph: GraphProvider = request.app.state.graph
-    deps: TutorDeps = request.app.state.tutor
     return TutorService(
         db=db,
         settings=settings,
@@ -158,6 +160,22 @@ def sse_response(events: AsyncIterator[SSEEvent]) -> StreamingResponse:
         body(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+class ActiveModelOut(BaseModel):
+    """The chat model that answers right now (the UI marks local models)."""
+
+    provider: str
+    model: str
+    local: bool
+
+
+@router.get("/model")
+async def active_model(_: User, llm: Annotated[LLMRouter, Depends(get_llm)]) -> ActiveModelOut:
+    primary = llm.providers[0]
+    return ActiveModelOut(
+        provider=primary.name, model=primary.model, local=primary.name in LOCAL_PROVIDERS
     )
 
 

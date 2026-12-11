@@ -135,6 +135,48 @@ async def test_vector_column_dimension_and_hnsw_index(conn: asyncpg.Connection) 
     assert "hnsw" in index_def and "vector_cosine_ops" in index_def
 
 
+async def test_existing_vectors_move_into_their_models_space(
+    fresh_db_url: str, tmp_path: Path
+) -> None:
+    """Vectors made before per-model storage are copied, so nothing has to be embedded again."""
+    before = tmp_path / "migrations"
+    before.mkdir()
+    for path in list_migrations():
+        if path.stem < "20260101000016":
+            shutil.copy(path, before / path.name)
+    await apply_migrations(fresh_db_url, directory=before)
+    c = await asyncpg.connect(to_asyncpg_dsn(fresh_db_url), statement_cache_size=0)
+    try:
+        await seed_subject(c)
+        vector = "[" + ",".join(["1"] + ["0"] * (EMBEDDING_DIM - 1)) + "]"
+        await c.execute(
+            "insert into content_chunks (id, concept_id, subject_id, kind, text, content_hash, "
+            "embedding, embedding_model, embedding_hash) values "
+            "('with', 'c1', 's', 'overview', 't', 'h1', $1::text::vector, 'old-model', 'h1'), "
+            "('without', 'c1', 's', 'example', 't', 'h2', null, null, null)",
+            vector,
+        )
+    finally:
+        await c.close()
+
+    assert "20260101000016_embedding_spaces" in await apply_migrations(fresh_db_url)
+
+    c = await asyncpg.connect(to_asyncpg_dsn(fresh_db_url), statement_cache_size=0)
+    try:
+        rows = await c.fetch("select chunk_id, embedding_model, content_hash from chunk_embeddings")
+        assert [tuple(r) for r in rows] == [("with", "old-model", "h1")]
+        # one chunk can hold vectors of several models, and they go with the chunk
+        await c.execute(
+            "insert into chunk_embeddings (chunk_id, embedding_model, embedding) "
+            "select chunk_id, 'new-model', embedding from chunk_embeddings"
+        )
+        assert await c.fetchval("select count(*) from chunk_embeddings") == 2
+        await c.execute("delete from content_chunks where id = 'with'")
+        assert await c.fetchval("select count(*) from chunk_embeddings") == 0
+    finally:
+        await c.close()
+
+
 # ------------------------------------------------------------------ triggers
 async def test_profile_created_for_new_auth_user(conn: asyncpg.Connection) -> None:
     named = await make_user(conn, "ada@example.com", '{"full_name": "Ada Lovelace"}')
@@ -214,7 +256,8 @@ async def test_user_cannot_write_other_users_or_forbidden_tables(conn: asyncpg.C
             await conn.execute(
                 "insert into mastery (user_id, concept_id, subject_id) values ($1, 'c1', 's')", a
             )
-    for table in ("content_chunks", "questions", "app_settings", "response_cache", "audit_log"):
+    backend_only = ("content_chunks", "chunk_embeddings", "questions", "app_settings")
+    for table in (*backend_only, "response_cache", "audit_log"):
         async with as_user(conn, a):
             with pytest.raises(asyncpg.InsufficientPrivilegeError):
                 await conn.fetch(f"select * from {table}")

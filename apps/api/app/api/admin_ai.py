@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Integer, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -236,7 +236,9 @@ SECTION_KEYS = {
 }
 
 
-async def _settings_view(session: AsyncSession, settings: Settings) -> dict[str, Any]:
+async def _settings_view(
+    session: AsyncSession, settings: Settings, effective: Settings
+) -> dict[str, Any]:
     repo = AppSettingsRepository(session)
     view: dict[str, Any] = {}
     for section, key in SECTION_KEYS.items():
@@ -244,28 +246,44 @@ async def _settings_view(session: AsyncSession, settings: Settings) -> dict[str,
             view[section] = await get_flags(session, settings)
         else:
             view[section] = {**DEFAULT_APP_SETTINGS[key], **(await repo.get(key) or {})}
-    view["providers"] = {  # read-only: configured in env (model ids never hard-coded)
-        "primary": {"provider": settings.llm_primary_provider, "model": settings.llm_primary_model},
-        "fallback": {
-            "provider": settings.llm_fallback_provider,
-            "model": settings.llm_fallback_model,
+    view["providers"] = {  # read-only here; changed on the AI providers page
+        "primary": {
+            "provider": effective.llm_primary_provider,
+            "model": effective.llm_primary_model,
         },
-        "judge": {"provider": settings.llm_judge_provider, "model": settings.llm_judge_model},
+        "fallback": {
+            "provider": effective.llm_fallback_provider,
+            "model": effective.llm_fallback_model,
+        },
+        "judge": {"provider": effective.llm_judge_provider, "model": effective.llm_judge_model},
         "embedding": {
-            "provider": settings.embedding_provider,
-            "model": settings.embedding_model,
-            "dim": settings.embedding_dim,
+            "provider": effective.embedding_provider,
+            "model": effective.embedding_model,
+            "dim": effective.embedding_dim,
         },
         "keys": {"groq": bool(settings.groq_api_key), "gemini": bool(settings.gemini_api_key)},
     }
     return view
 
 
+async def _effective(request: Request) -> Settings:
+    """The environment plus the admin's provider choices."""
+    await request.app.state.ai.sync(request.app.state)
+    effective: Settings = request.app.state.ai.effective
+    return effective
+
+
+Effective = Annotated[Settings, Depends(_effective)]
+
+
 @router.get("/settings")
 async def get_admin_settings(
-    _: AdminUser, session: Session, settings: Annotated[Settings, Depends(get_settings)]
+    _: AdminUser,
+    session: Session,
+    settings: Annotated[Settings, Depends(get_settings)],
+    effective: Effective,
 ) -> dict[str, Any]:
-    return await _settings_view(session, settings)
+    return await _settings_view(session, settings, effective)
 
 
 @router.put("/settings")
@@ -274,6 +292,7 @@ async def put_admin_settings(
     admin: AdminUser,
     session: Session,
     settings: Annotated[Settings, Depends(get_settings)],
+    effective: Effective,
 ) -> dict[str, Any]:
     changed = body.model_dump(exclude_none=True)
     if not changed:
@@ -284,7 +303,7 @@ async def put_admin_settings(
     await ProfileRepository(session).audit(
         admin.id, "settings.update", ",".join(sorted(changed)), changed
     )
-    return await _settings_view(session, settings)
+    return await _settings_view(session, settings, effective)
 
 
 # ---------------------------------------------------------------- live LLM check

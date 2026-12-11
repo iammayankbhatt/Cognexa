@@ -6,7 +6,7 @@ from __future__ import annotations
 from contextvars import ContextVar, Token
 from typing import Any
 
-from sqlalchemy import case, delete, func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -213,8 +213,9 @@ class ContentRepository:
         return {cid for cid in concept_ids if stored.get(cid, set()) != wanted.get(cid, set())}
 
     async def upsert_chunks(self, chunks: list[Chunk]) -> int:
-        """Insert or update chunks. A chunk whose text changed loses its (now stale) embedding.
-        Chunks of the affected concepts that no longer exist in the notes are deleted."""
+        """Insert or update chunks. Changing a chunk's text changes its content_hash, which marks
+        its stored vectors as stale. Chunks of the affected concepts that no longer exist in the
+        notes are deleted (their vectors go with them)."""
         if not chunks:
             return 0
         rows = [
@@ -232,7 +233,6 @@ class ContentRepository:
             for c in chunks
         ]
         stmt = insert(content_chunks).values(rows)
-        changed = content_chunks.c.content_hash.is_distinct_from(stmt.excluded.content_hash)
         await self._s.execute(
             stmt.on_conflict_do_update(
                 index_elements=[content_chunks.c.id],
@@ -247,8 +247,6 @@ class ContentRepository:
                     "order": stmt.excluded.order,
                     "reviewed": stmt.excluded.reviewed,
                     "content_hash": stmt.excluded.content_hash,
-                    "embedding": case((changed, None), else_=content_chunks.c.embedding),
-                    "embedding_hash": case((changed, None), else_=content_chunks.c.embedding_hash),
                     "updated_at": func.now(),
                 },
             )

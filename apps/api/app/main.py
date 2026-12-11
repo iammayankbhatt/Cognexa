@@ -13,6 +13,7 @@ from app.api import (
     admin_eval,
     admin_graph,
     admin_proposals,
+    admin_providers,
     admin_users,
     concepts,
     dashboard,
@@ -29,7 +30,7 @@ from app.api import (
 )
 from app.auth.deps import ProfileCache
 from app.auth.jwks import JwksCache
-from app.cache.service import CachedQueryEmbedder, LLMCache
+from app.cache.service import LLMCache
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -37,8 +38,8 @@ from app.core.middleware import RequestIdMiddleware, UnhandledErrorMiddleware
 from app.core.prod_check import production_problems
 from app.db.session import Database
 from app.graph.provider import GraphProvider
-from app.llm.embeddings import EmbeddingProviderUnavailableError, get_embedding_provider
 from app.llm.registry import build_judge_router, build_router
+from app.llm.runtime import AIRuntime, build_embedder
 from app.tutor.catalogue import CatalogueCache
 from app.tutor.service import TutorDeps
 from app.usage.guard import UsageGuard
@@ -53,16 +54,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger.warning("production config: %s", problem)
     db = Database(settings)
     graph_provider = GraphProvider(settings)
-    llm = build_router(settings)
-    judge = build_judge_router(settings)
+    ai = AIRuntime(settings)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         await db.dispose()
         await graph_provider.close()
-        for provider in [*llm.providers, *judge.providers]:
-            await provider.aclose()
+        await ai.aclose(app.state)
 
     app = FastAPI(title="Cognexa API", version="0.1.0", lifespan=lifespan)
     app.dependency_overrides[get_settings] = lambda: settings
@@ -72,16 +71,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     jwks_url = settings.effective_jwks_url
     app.state.jwks = JwksCache(jwks_url, ttl_s=settings.jwks_cache_ttl_s) if jwks_url else None
     app.state.profile_cache = ProfileCache(settings.profile_cache_ttl_s)
-    app.state.llm = llm
-    app.state.judge_llm = judge
+    app.state.ai = ai
+    app.state.llm = build_router(settings)
+    app.state.judge_llm = build_judge_router(settings)
     app.state.usage_guard = UsageGuard(db)
-    try:
-        embedder = CachedQueryEmbedder(get_embedding_provider(settings), LLMCache(db))
-    except EmbeddingProviderUnavailableError:
-        logger.warning("embedding provider unavailable: hybrid fallback and plain_rag degraded")
-        embedder = None
     app.state.tutor = TutorDeps(
-        llm=llm, embedder=embedder, catalogues=CatalogueCache(), cache=LLMCache(db)
+        llm=app.state.llm,
+        embedder=build_embedder(settings, db),
+        catalogues=CatalogueCache(),
+        cache=LLMCache(db),
     )
     register_error_handlers(app)
 
@@ -108,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(graph.router)
     app.include_router(admin_users.router)
     app.include_router(admin_ai.router)
+    app.include_router(admin_providers.router)
     app.include_router(admin_eval.router)
     app.include_router(admin_graph.router)
     app.include_router(admin_content.router)

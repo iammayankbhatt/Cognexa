@@ -10,7 +10,7 @@ import asyncio
 import json
 import uuid
 from collections.abc import AsyncIterator, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -32,7 +32,7 @@ from app.llm.embeddings import FakeEmbeddingProvider
 from app.llm.errors import FatalLLMError, RetryableLLMError
 from app.llm.fake import FakeProvider
 from app.llm.router import LLMRouter
-from app.tutor.plain_rag import PgVectorSearch
+from app.tutor.plain_rag import EmbeddingSpaceEmptyError, PgVectorSearch
 from app.tutor.service import TutorDeps, TutorService, heuristic_title
 from tests.conftest import live_settings, requires_postgres
 from tests.test_auth_api import Env, env  # noqa: F401
@@ -377,8 +377,9 @@ async def test_pgvector_search_ranks_by_cosine(tenv: TEnv) -> None:
     assert len(hits) == 5
     scores = [s for _, s in hits]
     assert scores == sorted(scores, reverse=True)
-    # another embedding model's vectors are never mixed in
-    assert await search.search("dsa", vector, 5, "some-other-model") == []
+    # another model's vectors are never mixed in: its space is empty, and the error says so
+    with pytest.raises(EmbeddingSpaceEmptyError, match="some-other-model"):
+        await search.search("dsa", vector, 5, "some-other-model")
 
 
 async def test_regenerate_supersedes_latest_answer_only(tenv: TEnv) -> None:
@@ -761,3 +762,65 @@ async def test_chunks_endpoint_returns_note_text_in_order(tenv: TEnv) -> None:
     assert body[0]["concept_id"] == "call_stack" and body[0]["text"]
     assert (await tenv.client.get("/tutor/chunks", headers=h)).status_code == 422
     assert (await tenv.client.get("/tutor/chunks", params={"ids": ids})).status_code == 401
+
+
+# ------------------------------------------------------------------ provider and model of each call
+async def test_the_trace_names_the_provider_and_model_of_every_call(tenv: TEnv) -> None:
+    tenv.set_llm(FakeProvider(name="ollama", model="local-chat"))
+    _, h = await tenv.env.user("ada@example.com")
+    thread = await new_thread(tenv, h)
+    events = await ask(tenv, h, thread, CANONICAL)
+    calls = last(events, "done")["calls"]
+    assert {c["role"] for c in calls} >= {"classifier", "answer"}
+    assert {(c["provider"], c["model"]) for c in calls} == {("ollama", "local-chat")}
+    stored = (await tenv.client.get(f"/tutor/threads/{thread}", headers=h)).json()
+    assert stored["messages"][-1]["retrieval_trace"]["calls"] == calls
+    logged = await tenv.env.db.fetch("select distinct provider, model from llm_calls")
+    assert [tuple(r) for r in logged] == [("ollama", "local-chat")]
+
+
+async def test_a_cached_answer_is_only_served_for_the_model_that_wrote_it(tenv: TEnv) -> None:
+    _, h = await tenv.env.user("ada@example.com")
+
+    async def answer(provider: str, model: str) -> dict[str, Any]:
+        tenv.set_llm(FakeProvider(name=provider, model=model))
+        thread = await new_thread(tenv, h)
+        return last(await ask(tenv, h, thread, "explain binary search"), "done")
+
+    assert (await answer("groq", "big-model"))["cached"] is False
+    again = await answer("groq", "big-model")
+    assert again["cached"] is True
+    written = [c for c in again["calls"] if c["role"] == "answer"]
+    assert [(c["provider"], c["cached"]) for c in written] == [("groq", True)]
+    local = await answer("ollama", "local-chat")  # same question, other provider
+    assert local["cached"] is False
+    assert local["usage"]["provider"] == "ollama"
+    assert (await answer("groq", "other-model"))["cached"] is False  # same provider, other model
+
+
+async def test_an_answer_from_the_fallback_is_not_cached(tenv: TEnv) -> None:
+    class AnswerFails(FakeProvider):
+        async def stream(self, messages: Any, options: Any) -> Any:
+            raise FatalLLMError("down")
+            yield
+
+    _, h = await tenv.env.user("ada@example.com")
+    for _ in range(2):
+        tenv.set_llm(AnswerFails(name="ollama"), FakeProvider(name="groq", model="spare"))
+        thread = await new_thread(tenv, h)
+        done = last(await ask(tenv, h, thread, "explain merge sort"), "done")
+        assert done["cached"] is False
+        written = [c for c in done["calls"] if c["role"] == "answer"]
+        assert [(c["provider"], c["fallback"]) for c in written] == [("groq", True)]
+
+
+async def test_plain_rag_says_so_when_the_active_model_has_no_vectors(tenv: TEnv) -> None:
+    other = FakeEmbeddingProvider(EMBEDDING_DIM)
+    other.model = "never-seeded"
+    tenv.app.state.tutor = replace(tenv.app.state.tutor, embedder=other)
+    _, admin = await tenv.env.user("boss@example.com", role="admin")
+    thread = await new_thread(tenv, admin)
+    events = await ask(tenv, admin, thread, "what is a linked list", mode="plain_rag")
+    error = last(events, "error")
+    assert error["code"] == "embedding_space_empty"
+    assert "never-seeded" in error["message"] and "seed_vectors.py" in error["message"]

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import OrderedDict
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from app.cache.keys import cache_key
@@ -90,19 +90,22 @@ class LLMCache:
 
 
 class CachedQueryEmbedder(EmbeddingProvider):
-    """Wraps an embedding provider for *queries*: in-memory LRU first, then the database."""
+    """Wraps an embedding provider with a cache for the small texts embedded while serving
+    requests: in-memory LRU first, then the database. Documents and queries are cached apart,
+    because some models embed them differently."""
 
     def __init__(self, inner: EmbeddingProvider, cache: LLMCache, lru_size: int = 512) -> None:
         self.inner = inner
         self.cache = cache
+        self.name = inner.name
         self.model = inner.model
         self.dim = inner.dim
         self._lru: OrderedDict[str, list[float]] = OrderedDict()
         self._lru_size = lru_size
         self.misses = 0
 
-    def _key(self, text: str) -> str:
-        return cache_key("emb", text, model=f"{self.model}:{self.dim}")
+    def _key(self, text: str, kind: str) -> str:
+        return cache_key("emb", text, mode=kind, model=f"{self.name}:{self.model}:{self.dim}")
 
     def _remember(self, key: str, vector: list[float]) -> None:
         self._lru[key] = vector
@@ -111,7 +114,18 @@ class CachedQueryEmbedder(EmbeddingProvider):
             self._lru.popitem(last=False)
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        keys = [self._key(t) for t in texts]
+        return await self._cached(texts, "document", self.inner.embed)
+
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        return await self._cached(texts, "query", self.inner.embed_queries)
+
+    async def _cached(
+        self,
+        texts: list[str],
+        kind: str,
+        compute: Callable[[list[str]], Awaitable[list[list[float]]]],
+    ) -> list[list[float]]:
+        keys = [self._key(t, kind) for t in texts]
         found: dict[str, list[float]] = {}
         for key in keys:
             if key in self._lru:
@@ -124,9 +138,12 @@ class CachedQueryEmbedder(EmbeddingProvider):
         unique = list(dict.fromkeys(missing))
         if unique:
             self.misses += len(unique)
-            vectors = await self.inner.embed([t for _, t in unique])
+            vectors = await compute([t for _, t in unique])
             for (key, _), vector in zip(unique, vectors, strict=True):
                 found[key] = vector
                 self._remember(key, vector)
                 await self.cache._put(key, {"v": vector}, (), "embedding_ttl_days")
         return [found[k] for k in keys]
+
+    async def aclose(self) -> None:
+        await self.inner.aclose()

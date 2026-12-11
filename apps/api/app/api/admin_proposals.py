@@ -29,7 +29,8 @@ from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.db.session import Database
 from app.db.tables import ingest_documents
-from app.llm.deps import get_llm, get_usage_guard
+from app.llm.deps import get_embedder, get_llm, get_usage_guard
+from app.llm.embeddings import EmbeddingProvider
 from app.llm.router import LLMRouter
 from app.usage.guard import UsageGuard
 
@@ -40,8 +41,10 @@ CONCEPT = r"^[a-z][a-z0-9_]{1,63}$"
 Kind = Literal["add_edge", "remove_edge", "tag_chunk", "new_concept"]
 
 
-def service(request: Request) -> ProposalService:
-    return ProposalService(GraphEditor.from_request(request), request.app.state.tutor.embedder)
+def service(
+    request: Request, embedder: Annotated[EmbeddingProvider | None, Depends(get_embedder)]
+) -> ProposalService:
+    return ProposalService(GraphEditor.from_request(request), embedder)
 
 
 Service = Annotated[ProposalService, Depends(service)]

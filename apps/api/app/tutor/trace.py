@@ -62,6 +62,19 @@ class FallbackInfo(BaseModel):
     fused: list[str] = Field(default_factory=list)
 
 
+class ModelCall(BaseModel):
+    """One model call made for this answer: which provider and model did what."""
+
+    role: Literal["classifier", "controller", "answer"]
+    provider: str
+    model: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+    latency_ms: int = 0
+    fallback: bool = False  # the primary failed and the fallback answered
+    cached: bool = False  # served from the cache: this provider wrote it earlier
+
+
 class RetrievalTrace(BaseModel):
     version: int = 1
     mode: Mode = "graphrag"
@@ -85,6 +98,8 @@ class RetrievalTrace(BaseModel):
     citations: list[str] = Field(default_factory=list)
     followups: list[str] = Field(default_factory=list)
     cache_key: str | None = None  # response-cache entry this answer came from or went into
+    calls: list[ModelCall] = Field(default_factory=list)
+    embedding: str | None = None  # "provider:model" of the embeddings available to this turn
     # Set when the requested mode could not run, e.g. "graph_unavailable": the knowledge graph
     # was unreachable and this answer came from plain RAG instead (shown to the student).
     degraded: str | None = None

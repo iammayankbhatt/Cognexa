@@ -14,6 +14,7 @@ import logging
 import time
 from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Literal
 
 from app.cache.keys import cache_key
 from app.cache.service import LLMCache
@@ -36,7 +37,7 @@ from app.tutor.controller import EXPANDED_DEPTH, MAX_STEPS, decide
 from app.tutor.gather import Gathered, fill_budget, gather
 from app.tutor.graph_source import TutorGraph
 from app.tutor.plain_rag import VectorSearch
-from app.tutor.trace import Mode, RetrievalTrace
+from app.tutor.trace import Mode, ModelCall, RetrievalTrace
 from app.tutor.traverse import traverse
 
 log = logging.getLogger(__name__)
@@ -107,6 +108,25 @@ def _ms(start: float) -> int:
     return int((time.monotonic() - start) * 1000)
 
 
+def record_calls(
+    trace: RetrievalTrace,
+    role: Literal["classifier", "controller", "answer"],
+    results: Sequence[LLMResult],
+) -> None:
+    trace.calls.extend(
+        ModelCall(
+            role=role,
+            provider=r.provider,
+            model=r.model,
+            tokens_in=r.tokens_in,
+            tokens_out=r.tokens_out,
+            latency_ms=r.latency_ms,
+            fallback=r.fallback_used,
+        )
+        for r in results
+    )
+
+
 def personal_bucket(trace: RetrievalTrace) -> str:
     """Learners share a cached answer only if the same prerequisites are weak AND each was
     practised (or not) in the same way: a practised weak prerequisite makes the controller ask a
@@ -143,6 +163,16 @@ class TutorPipeline:
         self.context_budget = context_budget
         self.plain_top_k = plain_top_k
 
+    @property
+    def embedding_signature(self) -> str | None:
+        e = self.embedder
+        return f"{e.name}:{e.model}" if e is not None else None
+
+    def cache_models(self) -> str:
+        """Provider + model of everything that shapes an answer: part of every response key, so an
+        answer written by one model is never served as another's."""
+        return f"{self.llm.signature}|{self.embedding_signature or 'no-embeddings'}"
+
     # ------------------------------------------------------------------ entry point
     async def run(self, turn: TurnInput) -> AsyncIterator[Event]:
         if turn.mode == "plain_rag":
@@ -168,7 +198,10 @@ class TutorPipeline:
     async def _graphrag(self, turn: TurnInput) -> AsyncIterator[Event]:
         calls = turn.calls
         trace = RetrievalTrace(
-            mode="graphrag", question=turn.question, budget_tokens=self.context_budget
+            mode="graphrag",
+            question=turn.question,
+            budget_tokens=self.context_budget,
+            embedding=self.embedding_signature,
         )
         diagnostic: tuple[str, str] | None = None
         cont = turn.continuation
@@ -196,6 +229,7 @@ class TutorPipeline:
                 threshold=self.classify_threshold,
             )
             calls.extend(result.llm_results)
+            record_calls(trace, "classifier", result.llm_results)
             trace.is_on_topic = result.is_on_topic
             trace.intent = result.intent
             trace.classification_path = "llm" if result.path == "llm" else "hybrid"
@@ -227,6 +261,7 @@ class TutorPipeline:
                 mode="graphrag",
                 concept_ids=[m.id for m in trace.matched],
                 bucket=personal_bucket(trace),
+                model=self.cache_models(),
             )
             hit = await self.cache.get_response(key)
             if hit is not None:
@@ -239,6 +274,7 @@ class TutorPipeline:
             step_count = 0
             while step_count < MAX_STEPS:
                 step_count += 1
+                made = len(calls)
                 step = await decide(
                     self.llm,
                     question=turn.question,
@@ -250,6 +286,7 @@ class TutorPipeline:
                     allow_diagnostic=True,
                     results=calls,
                 )
+                record_calls(trace, "controller", calls[made:])
                 trace.controller.append(step)
                 if step.action == "expand_traversal":
                     trace.depth = EXPANDED_DEPTH
@@ -284,11 +321,12 @@ class TutorPipeline:
             classification_path="none",
             depth=0,
             degraded=degraded,
+            embedding=self.embedding_signature,
         )
         t0 = time.monotonic()
         if self.embedder is None or self.vectors is None:
             raise RuntimeError("plain_rag needs an embedding provider and a vector search")
-        vector = (await self.embedder.embed([turn.question]))[0]
+        vector = (await self.embedder.embed_queries([turn.question]))[0]
         hits = await self.vectors.search(
             turn.subject_id, vector, self.plain_top_k, self.embedder.model
         )
@@ -306,6 +344,7 @@ class TutorPipeline:
                 turn.question,
                 mode="plain_rag",
                 concept_ids=sorted({c.concept_id for c in trace.chunks}),
+                model=self.cache_models(),
             )
             hit = await self.cache.get_response(key)
             if hit is not None:
@@ -345,6 +384,15 @@ class TutorPipeline:
         self._fill_chunks(trace, gathered)
         trace.cached = True
         trace.cache_key = key
+        if hit.get("provider"):
+            trace.calls.append(
+                ModelCall(
+                    role="answer",
+                    provider=str(hit["provider"]),
+                    model=str(hit.get("model", "")),
+                    cached=True,
+                )
+            )
         content = str(hit.get("content", ""))
         raw_followups = hit.get("followups")
         followups = [str(f) for f in raw_followups] if isinstance(raw_followups, list) else []
@@ -404,11 +452,20 @@ class TutorPipeline:
             yield FollowupsEvent(trace.followups)
         if final is not None:
             calls.append(final)
-        if key is not None and self.cache is not None and content:
+            record_calls(trace, "answer", [final])
+        # The key names the primary model, so an answer from the fallback is not stored under it.
+        from_primary = final is not None and not final.fallback_used
+        if key is not None and self.cache is not None and content and from_primary:
+            assert final is not None
             trace.cache_key = key
             await self.cache.put_response(
                 key,
-                {"content": content, "followups": trace.followups},
+                {
+                    "content": content,
+                    "followups": trace.followups,
+                    "provider": final.provider,
+                    "model": final.model,
+                },
                 [c.id for c in trace.concepts] or [c.concept_id for c in trace.chunks],
             )
         yield DoneEvent(content=content, trace=trace, calls=calls, answer=final, cache_key=key)

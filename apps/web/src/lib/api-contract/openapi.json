@@ -1,6 +1,30 @@
 {
   "components": {
     "schemas": {
+      "ActiveModelOut": {
+        "description": "The chat model that answers right now (the UI marks local models).",
+        "properties": {
+          "local": {
+            "title": "Local",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "local"
+        ],
+        "title": "ActiveModelOut",
+        "type": "object"
+      },
       "AnswerIn": {
         "additionalProperties": false,
         "properties": {
@@ -853,6 +877,28 @@
         "title": "MessageIn",
         "type": "object"
       },
+      "ModelChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "title": "ModelChoice",
+        "type": "object"
+      },
       "NodeOut": {
         "properties": {
           "cluster": {
@@ -976,6 +1022,152 @@
           "default"
         ],
         "title": "Pricing",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "chat_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chat Models",
+            "type": "array"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "embedding_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Embedding Models",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local": {
+            "title": "Local",
+            "type": "boolean"
+          },
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "local",
+          "configured",
+          "reachable",
+          "reason",
+          "chat_models",
+          "embedding_models"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
+      "ProvidersIn": {
+        "additionalProperties": false,
+        "description": "Only the roles that are sent change. `null` puts a role back to the environment default;\n`{\"provider\": \"none\"}` switches the fallback off.",
+        "properties": {
+          "chat_fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chat_primary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "embedding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "judge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ProvidersIn",
+        "type": "object"
+      },
+      "ProvidersOut": {
+        "properties": {
+          "embedding_dim": {
+            "title": "Embedding Dim",
+            "type": "integer"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleOut"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "vector_spaces": {
+            "items": {
+              "$ref": "#/components/schemas/VectorSpaceOut"
+            },
+            "title": "Vector Spaces",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles",
+          "providers",
+          "vector_spaces",
+          "embedding_dim"
+        ],
+        "title": "ProvidersOut",
         "type": "object"
       },
       "QuestionEdit": {
@@ -1259,6 +1451,54 @@
           "admin"
         ],
         "title": "RoleMultipliers",
+        "type": "object"
+      },
+      "RoleOut": {
+        "properties": {
+          "default_model": {
+            "title": "Default Model",
+            "type": "string"
+          },
+          "default_provider": {
+            "title": "Default Provider",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "chat_primary",
+              "chat_fallback",
+              "judge",
+              "embedding"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "env",
+              "admin"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "provider",
+          "model",
+          "source",
+          "default_provider",
+          "default_model"
+        ],
+        "title": "RoleOut",
         "type": "object"
       },
       "SessionIn": {
@@ -2076,6 +2316,29 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VectorSpaceOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "current",
+          "total"
+        ],
+        "title": "VectorSpaceOut",
+        "type": "object"
       }
     }
   },
@@ -2085,6 +2348,66 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/ai-providers": {
+      "get": {
+        "operationId": "get_providers_admin_ai_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Providers",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "put_providers_admin_ai_providers_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvidersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Providers",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/content/chunks/{chunk_id}": {
       "patch": {
         "operationId": "flag_chunk_admin_content_chunks__chunk_id__patch",
@@ -5927,6 +6250,27 @@
           }
         },
         "summary": "Regenerate",
+        "tags": [
+          "tutor"
+        ]
+      }
+    },
+    "/tutor/model": {
+      "get": {
+        "operationId": "active_model_tutor_model_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveModelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Active Model",
         "tags": [
           "tutor"
         ]

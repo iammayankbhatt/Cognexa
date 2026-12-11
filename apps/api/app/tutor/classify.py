@@ -66,6 +66,15 @@ Concept catalogue:
 {GUARD_RULES}"""
 
 
+def on_topic(parsed: Classification, catalogue: Catalogue, threshold: float) -> bool:
+    """The model's `is_on_topic`, unless it contradicts itself by also picking a course concept
+    with confidence: small local models do that on symptom questions (BUG-066), and declining would
+    be wrong. A really off-topic question gets no confident pick."""
+    return parsed.is_on_topic or any(
+        p.id in catalogue.by_id and p.confidence >= threshold for p in parsed.concepts
+    )
+
+
 def classifier_messages(
     catalogue: Catalogue, question: str, history: Sequence[Message]
 ) -> list[Message]:
@@ -239,7 +248,7 @@ async def classify(
                     )
                 )
         picks.sort(key=lambda m: -m.confidence)
-        if not parsed.is_on_topic:
+        if not on_topic(parsed, catalogue, threshold):
             return ClassifyResult(False, parsed.intent, [], "llm", None, llm_results)
         if picks and picks[0].confidence >= threshold:
             # Keep picks close to the best one; a far weaker extra concept only adds noise.
@@ -257,7 +266,7 @@ async def classify(
     embedding: list[str] = []
     if embedder is not None and catalogue.concepts:
         try:
-            qvec = (await embedder.embed([question]))[0]
+            qvec = (await embedder.embed_queries([question]))[0]
             nearest = await catalogue.nearest(qvec, embedder, k=5)
             embedding = [cid for cid, sim in nearest if sim >= EMBEDDING_MIN_SIMILARITY]
         except Exception:  # embeddings down or misconfigured: fulltext alone still works

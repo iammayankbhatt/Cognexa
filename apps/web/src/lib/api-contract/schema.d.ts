@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/admin/ai-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Providers */
+        get: operations["get_providers_admin_ai_providers_get"];
+        /** Put Providers */
+        put: operations["put_providers_admin_ai_providers_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/content/chunks/{chunk_id}": {
         parameters: {
             query?: never;
@@ -1265,6 +1283,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tutor/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active Model */
+        get: operations["active_model_tutor_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tutor/suggestions": {
         parameters: {
             query?: never;
@@ -1343,6 +1378,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActiveModelOut
+         * @description The chat model that answers right now (the UI marks local models).
+         */
+        ActiveModelOut: {
+            /** Local */
+            local: boolean;
+            /** Model */
+            model: string;
+            /** Provider */
+            provider: string;
+        };
         /** AnswerIn */
         AnswerIn: {
             /** Question Id */
@@ -1595,6 +1642,16 @@ export interface components {
              */
             mode?: "graphrag" | "plain_rag";
         };
+        /** ModelChoice */
+        ModelChoice: {
+            /**
+             * Model
+             * @default
+             */
+            model?: string;
+            /** Provider */
+            provider: string;
+        };
         /** NodeOut */
         NodeOut: {
             /** Cluster */
@@ -1635,6 +1692,47 @@ export interface components {
             models?: {
                 [key: string]: components["schemas"]["Price"];
             };
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /** Chat Models */
+            chat_models: string[];
+            /** Configured */
+            configured: boolean;
+            /** Embedding Models */
+            embedding_models: string[];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Local */
+            local: boolean;
+            /** Reachable */
+            reachable: boolean;
+            /** Reason */
+            reason: string | null;
+        };
+        /**
+         * ProvidersIn
+         * @description Only the roles that are sent change. `null` puts a role back to the environment default;
+         *     `{"provider": "none"}` switches the fallback off.
+         */
+        ProvidersIn: {
+            chat_fallback?: components["schemas"]["ModelChoice"] | null;
+            chat_primary?: components["schemas"]["ModelChoice"] | null;
+            embedding?: components["schemas"]["ModelChoice"] | null;
+            judge?: components["schemas"]["ModelChoice"] | null;
+        };
+        /** ProvidersOut */
+        ProvidersOut: {
+            /** Embedding Dim */
+            embedding_dim: number;
+            /** Providers */
+            providers: components["schemas"]["ProviderOut"][];
+            /** Roles */
+            roles: components["schemas"]["RoleOut"][];
+            /** Vector Spaces */
+            vector_spaces: components["schemas"]["VectorSpaceOut"][];
         };
         /**
          * QuestionEdit
@@ -1723,6 +1821,27 @@ export interface components {
             reviewer: number;
             /** Student */
             student: number;
+        };
+        /** RoleOut */
+        RoleOut: {
+            /** Default Model */
+            default_model: string;
+            /** Default Provider */
+            default_provider: string;
+            /** Model */
+            model: string;
+            /** Provider */
+            provider: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "chat_primary" | "chat_fallback" | "judge" | "embedding";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "env" | "admin";
         };
         /** SessionIn */
         SessionIn: {
@@ -1985,6 +2104,15 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VectorSpaceOut */
+        VectorSpaceOut: {
+            /** Current */
+            current: number;
+            /** Model */
+            model: string;
+            /** Total */
+            total: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1994,6 +2122,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_providers_admin_ai_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvidersOut"];
+                };
+            };
+        };
+    };
+    put_providers_admin_ai_providers_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProvidersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvidersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     edit_chunk_admin_content_chunks__chunk_id__put: {
         parameters: {
             query?: never;
@@ -4566,6 +4747,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    active_model_tutor_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveModelOut"];
                 };
             };
         };

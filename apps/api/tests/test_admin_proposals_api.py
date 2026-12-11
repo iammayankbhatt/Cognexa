@@ -193,8 +193,10 @@ async def test_markdown_ingestion_tags_sections_and_approved_chunks_are_retrieva
         "heading": "Queues",
     }
     row = await g.env.db.fetchrow(
-        "select concept_id, kind, heading, reviewed, source, embedding is not null as has_vec, "
-        "embedding_hash = content_hash as fresh from content_chunks where id = $1",
+        "select c.concept_id, c.kind, c.heading, c.reviewed, c.source, "
+        "e.chunk_id is not null as has_vec, e.content_hash = c.content_hash as fresh "
+        "from content_chunks c left join chunk_embeddings e on e.chunk_id = c.id "
+        "where c.id = $1",
         chunk_id,
     )
     assert dict(row) == {"concept_id": ids["queue"], "kind": "mechanism", "heading": "Queues (lecture)",

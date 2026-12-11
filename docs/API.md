@@ -77,12 +77,14 @@ Behaviour worth knowing:
 
 ## Endpoint reference
 
-88 operations. **Access**: `public` needs no token, `signed in` needs a valid Supabase JWT, a role name means that role or higher (student < reviewer < admin). `?` marks an optional field.
+91 operations. **Access**: `public` needs no token, `signed in` needs a valid Supabase JWT, a role name means that role or higher (student < reviewer < admin). `?` marks an optional field.
 
 ### admin
 
 | Method | Path | Access | Summary |
 |---|---|---|---|
+| GET | `/admin/ai-providers` | admin | Get Providers |
+| PUT | `/admin/ai-providers` | admin | Put Providers |
 | PATCH | `/admin/content/chunks/{chunk_id}` | reviewer | Flag Chunk |
 | PUT | `/admin/content/chunks/{chunk_id}` | reviewer | Edit Chunk |
 | GET | `/admin/content/concepts/{concept_id}` | reviewer | Concept Content |
@@ -123,6 +125,12 @@ Behaviour worth knowing:
 | PATCH | `/admin/users/{user_id}` | admin | Update User |
 | GET | `/admin/users/{user_id}/usage` | admin | User Usage |
 
+- **PUT `/admin/ai-providers`**
+  - body `ProvidersIn`:
+    - `chat_primary`?: ModelChoice | null
+    - `chat_fallback`?: ModelChoice | null
+    - `judge`?: ModelChoice | null
+    - `embedding`?: ModelChoice | null
 - **PATCH `/admin/content/chunks/{chunk_id}`**
   - body `Flags`:
     - `reviewed`?: boolean | null
@@ -442,6 +450,7 @@ Behaviour worth knowing:
 | POST | `/tutor/messages/{message_id}/edit` | signed in | Edit And Resend |
 | POST | `/tutor/messages/{message_id}/feedback` | signed in | Feedback |
 | POST | `/tutor/messages/{message_id}/regenerate` | signed in | Regenerate |
+| GET | `/tutor/model` | signed in | Active Model |
 | GET | `/tutor/suggestions` | signed in | Suggestions |
 | GET | `/tutor/threads` | signed in | List Threads |
 | POST | `/tutor/threads` | signed in | Create Thread |

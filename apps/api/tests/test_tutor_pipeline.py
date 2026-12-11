@@ -180,6 +180,25 @@ async def test_off_topic_costs_no_further_calls(dsa: InMemoryGraph) -> None:
     assert len(d.calls) == 1
 
 
+@pytest.mark.parametrize(
+    ("pick", "answered"),
+    [
+        (("call_stack", 0.9), True),  # the model contradicts itself: believe the concrete pick
+        (("call_stack", 0.2), False),  # an unsure pick does not overrule "off topic"
+        (("made_up_concept", 0.9), False),  # nor does a concept the course does not have
+    ],
+)
+async def test_off_topic_with_a_confident_course_concept_is_answered(
+    dsa: InMemoryGraph, pick: tuple[str, float], answered: bool
+) -> None:
+    script = [classification(pick, on_topic=False, intent="debug")]
+    pipeline, _ = make_pipeline(dsa, FakeProvider(script=script))
+    question = "Why does my recursive function crash?"
+    trace = done(await run(pipeline, TurnInput(question=question, agentic=False))).trace
+    assert trace.is_on_topic is answered
+    assert [m.id for m in trace.matched] == (["call_stack"] if answered else [])
+
+
 async def test_fake_classifier_off_topic_and_follow_up(dsa: InMemoryGraph) -> None:
     pipeline, _provider = make_pipeline(dsa)
     d = done(await run(pipeline, TurnInput(question="what's the weather in Paris tomorrow?")))

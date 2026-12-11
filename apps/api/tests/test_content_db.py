@@ -7,20 +7,23 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.content.loader import load_chunks, load_questions
 from app.content.vectors import (
     DimensionMismatchError,
+    VectorSpace,
     _embed_with_retry,
     check_dimensions,
     embed_pending,
+    embedded_ids,
+    vector_spaces,
 )
 from app.db.engine import create_engine, session_factory
 from app.db.migrate import apply_migrations
 from app.db.repositories import ConceptMirrorRepository, ContentRepository
-from app.db.tables import EMBEDDING_DIM, content_chunks, questions
+from app.db.tables import EMBEDDING_DIM, chunk_embeddings, content_chunks, questions
 from app.graph.loader import load_subject
 from app.llm.embeddings import (
     EmbeddingProvider,
@@ -211,12 +214,31 @@ async def test_embedding_is_resumable_and_skips_unchanged_chunks(mini: AsyncSess
     assert rest.embedded == 20
     again = await embed_pending(mini, provider)
     assert again.embedded == 0 and again.skipped_unchanged == 30
-    done = (
+    assert await vector_spaces(mini) == [VectorSpace("fake-embedding", 30, 30)]
+
+
+@requires_postgres
+async def test_each_model_fills_its_own_space(mini: AsyncSession) -> None:
+    first = FakeEmbeddingProvider(EMBEDDING_DIM)
+    await embed_pending(mini, first)
+    other = FakeEmbeddingProvider(EMBEDDING_DIM)
+    other.model = "other-model"
+    assert (await embed_pending(mini, other, limit=5)).embedded == 5
+    assert await vector_spaces(mini) == [
+        VectorSpace("fake-embedding", 30, 30),
+        VectorSpace("other-model", 5, 30),
+    ]
+    # finishing the second model leaves the first one untouched
+    assert (await embed_pending(mini, other)).embedded == 25
+    assert (await embed_pending(mini, first)).embedded == 0
+    rows = (
         await mini.execute(
-            select(content_chunks.c.embedding_model).where(content_chunks.c.id == "mid#overview")
+            select(func.count())
+            .select_from(chunk_embeddings)
+            .where(chunk_embeddings.c.chunk_id == "mid#overview")
         )
     ).scalar_one()
-    assert done == "fake-embedding"
+    assert rows == 2
 
 
 @requires_postgres
@@ -232,18 +254,14 @@ async def test_only_changed_chunks_are_re_embedded(
     )
     async with mini.begin():
         await ContentRepository(mini).upsert_chunks(load_chunks("mini"))
-    stale = (
-        (
-            await mini.execute(
-                select(content_chunks.c.id).where(content_chunks.c.embedding.is_(None))
-            )
-        )
-        .scalars()
-        .all()
-    )
-    assert stale == ["mid#complexity"]
+    ids = list((await mini.execute(select(content_chunks.c.id))).scalars())
+    current = await embedded_ids(mini, provider.model, ids)
+    assert set(ids) - current == {"mid#complexity"}  # the old vector no longer matches the text
+    assert await vector_spaces(mini) == [VectorSpace(provider.model, 29, 30)]
+    await mini.commit()
     result = await embed_pending(mini, provider)
     assert result.embedded == 1
+    assert await vector_spaces(mini) == [VectorSpace(provider.model, 30, 30)]
 
 
 @requires_postgres
@@ -293,7 +311,8 @@ async def test_nearest_chunk_search_with_fake_embeddings(mini: AsyncSession) -> 
         (
             await mini.execute(
                 text(
-                    "select id from content_chunks order by embedding <=> cast(:v as vector) limit 3"
+                    "select chunk_id from chunk_embeddings "
+                    "order by embedding <=> cast(:v as vector) limit 3"
                 ),
                 {"v": "[" + ",".join(map(str, qvec)) + "]"},
             )
