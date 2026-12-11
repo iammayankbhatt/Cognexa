@@ -71,8 +71,8 @@ function ProviderStatusList({ providers }: { providers: Provider[] }) {
               </>
             ) : (
               <>
-                <Badge variant="destructive">
-                  <CircleAlert aria-hidden /> Unavailable
+                <Badge variant="outline" className="border-danger">
+                  <CircleAlert aria-hidden className="text-danger" /> Unavailable
                 </Badge>
                 <p className="text-xs text-muted">{p.reason}</p>
               </>
