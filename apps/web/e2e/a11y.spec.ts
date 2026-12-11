@@ -34,6 +34,7 @@ const ADMIN = [
   "/admin/usage",
   "/admin/settings",
   "/admin/study",
+  "/admin/providers",
 ];
 
 async function scan(page: Page, path: string, theme: Theme): Promise<string[]> {

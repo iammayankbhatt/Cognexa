@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookOpen,
   ClipboardCheck,
+  Cpu,
   FileText,
   Flag,
   FlaskConical,
@@ -47,6 +48,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/users", label: "Users", icon: Users, minRole: "admin" },
   { href: "/admin/usage", label: "AI usage", icon: BarChart3, minRole: "admin" },
   { href: "/admin/settings", label: "AI settings", icon: SlidersHorizontal, minRole: "admin" },
+  { href: "/admin/providers", label: "AI providers", icon: Cpu, minRole: "admin" },
   { href: "/admin/study", label: "User study", icon: Users, minRole: "admin" },
 ];
 

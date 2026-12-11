@@ -11,6 +11,7 @@ import { ChatEmpty } from "@/components/tutor/chat-empty";
 import { ChatError } from "@/components/tutor/chat-error";
 import { CompareView } from "@/components/tutor/compare-view";
 import { Composer, type ComposerHandle } from "@/components/tutor/composer";
+import { LocalModelBadge } from "@/components/tutor/local-model-badge";
 import { AssistantMessage, UserMessage } from "@/components/tutor/message-item";
 import { ReportDialog } from "@/components/tutor/report-dialog";
 import { ThreadList } from "@/components/tutor/thread-list";
@@ -192,6 +193,7 @@ export function TutorWorkspace() {
           <h1 className="min-w-0 truncate text-sm font-semibold">
             {chat.thread.data?.thread.title ?? (threadId ? "" : "New chat")}
           </h1>
+          <LocalModelBadge />
           <button
             type="button"
             onClick={() =>
@@ -200,7 +202,7 @@ export function TutorWorkspace() {
                 : setWhyMobile(true)
             }
             aria-pressed={whyOpen}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted outline-none hover:bg-surface-2 hover:text-text focus-visible:ring-2 focus-visible:ring-ring"
+            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs whitespace-nowrap text-muted outline-none hover:bg-surface-2 hover:text-text focus-visible:ring-2 focus-visible:ring-ring"
           >
             <PanelRight aria-hidden className="size-4" />
             Why this answer?

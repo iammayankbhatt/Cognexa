@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -383,8 +384,11 @@ function ProvidersPanel({ p }: { p: AdminSettings["providers"] }) {
     <section className="space-y-3 rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-lg font-semibold text-text">Providers</h2>
       <p className="text-sm text-muted">
-        Set in the backend environment (LLM_* and EMBEDDING_* variables), not here. Keys are never
-        shown, only whether they are set.
+        The providers in use now. Change them under{" "}
+        <Link href="/admin/providers" className="text-accent underline underline-offset-4">
+          AI providers
+        </Link>
+        . Keys are never shown, only whether they are set.
       </p>
       <dl className="space-y-1 text-sm">
         {rows.map(([k, v]) => (

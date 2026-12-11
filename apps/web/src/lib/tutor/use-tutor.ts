@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import type { Body } from "@/lib/api-contract";
+import type { Body, Schemas } from "@/lib/api-contract";
 import { api, apiStream, ApiError } from "@/lib/api";
 import { readSSE } from "@/lib/tutor/sse";
 import { stripTrailer } from "@/lib/tutor/text";
@@ -23,6 +23,16 @@ import type {
 
 export const THREADS_KEY = ["tutor", "threads"] as const;
 export const threadKey = (id: string) => ["tutor", "thread", id] as const;
+
+/** The chat model that answers right now. */
+export function useActiveModel() {
+  return useQuery({
+    queryKey: ["tutor", "model"],
+    queryFn: () => api<Schemas["ActiveModelOut"]>("/tutor/model"),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
 
 export function useThreads(q: string, archived = false) {
   return useQuery({
@@ -237,6 +247,8 @@ export function useTutorChat({ threadId, onThreadCreated }: Options) {
               ...m,
               id: d.message_id,
               content: d.content,
+              // The trace arrived before the answer was written; add the calls made since.
+              trace: m.trace && d.calls ? { ...m.trace, calls: d.calls } : m.trace,
               status: "done",
               diagnostic: d.diagnostic,
               cached: d.cached,

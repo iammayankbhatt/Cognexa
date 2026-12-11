@@ -9,7 +9,7 @@ import { Markdown } from "@/components/tutor/markdown";
 import { TraceGraph } from "@/components/tutor/trace-graph";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
-import type { ChatMessage, RetrievalTrace } from "@/lib/tutor/types";
+import type { ChatMessage, ModelCall, RetrievalTrace } from "@/lib/tutor/types";
 import { cn } from "@/lib/utils";
 
 const PATH_LABEL: Record<RetrievalTrace["classification_path"], string> = {
@@ -25,6 +25,35 @@ const ACTION_LABEL: Record<string, string> = {
   ask_diagnostic: "Ask a quick check",
   expand_traversal: "Expand the graph walk (depth 3)",
 };
+
+const CALL_LABEL: Record<ModelCall["role"], string> = {
+  classifier: "Understand the question",
+  controller: "Agentic step",
+  answer: "Write the answer",
+};
+
+function ModelCalls({ calls }: { calls: ModelCall[] }) {
+  return (
+    <ul aria-label="Model calls" className="space-y-1.5">
+      {calls.map((c, i) => (
+        <li key={i} className="rounded-lg border border-border bg-surface px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <span className="font-medium text-text">{CALL_LABEL[c.role]}</span>
+            <span className="text-muted">
+              {c.cached
+                ? "from cache"
+                : `${(c.latency_ms / 1000).toFixed(1)} s · ${c.tokens_in} / ${c.tokens_out} tok`}
+            </span>
+          </div>
+          <p className="font-mono break-all text-muted">
+            {c.provider} / {c.model}
+            {c.fallback && <span className="text-warning"> (fallback)</span>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -240,6 +269,7 @@ function WhyBody({ message, trace }: { message: ChatMessage; trace: RetrievalTra
         )}
       </Section>
       <Section title="Model">
+        {trace.calls && trace.calls.length > 0 && <ModelCalls calls={trace.calls} />}
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
           <dt className="text-muted">Provider</dt>
           <dd>{message.cached ? "cache" : (message.provider ?? "—")}</dd>

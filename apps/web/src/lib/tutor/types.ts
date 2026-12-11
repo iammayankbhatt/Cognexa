@@ -41,6 +41,20 @@ export interface ControllerStep {
   question: string | null;
 }
 
+/** One model call made for a turn: which provider and model did what. */
+export interface ModelCall {
+  role: "classifier" | "controller" | "answer";
+  provider: string;
+  model: string;
+  tokens_in: number;
+  tokens_out: number;
+  latency_ms: number;
+  /** The primary failed and the fallback answered. */
+  fallback: boolean;
+  /** Served from the cache: this model wrote it earlier. */
+  cached: boolean;
+}
+
 export interface RetrievalTrace {
   version: number;
   mode: Mode;
@@ -66,6 +80,10 @@ export interface RetrievalTrace {
   summary?: string;
   /** e.g. "graph_unavailable": the graph was down and plain RAG answered instead. */
   degraded?: string | null;
+  /** Absent on answers saved before provider tracking. */
+  calls?: ModelCall[];
+  /** "provider:model" of the embeddings available to this turn. */
+  embedding?: string | null;
 }
 
 export interface Thread {
@@ -122,6 +140,7 @@ export interface DoneData {
   cached: boolean;
   truncated: boolean;
   diagnostic: boolean;
+  calls?: ModelCall[];
   usage: {
     provider: string | null;
     model: string | null;
