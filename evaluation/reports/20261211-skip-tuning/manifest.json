@@ -1,0 +1,16 @@
+{
+  "run_id": "20261211-skip-tuning",
+  "kind": "skip_classifier_tuning",
+  "date": "2026-12-11T13:39:01+00:00",
+  "embeddings": "gemini:gemini-embedding-001",
+  "items": "dev split only",
+  "dev_items": 25,
+  "rule": "most skips with zero wrong skips on dev; ties to the stricter thresholds",
+  "chosen": {
+    "min_similarity": 0.71,
+    "min_margin": 0.02,
+    "skipped": 10,
+    "wrong": 0
+  },
+  "language_model_calls": 0
+}

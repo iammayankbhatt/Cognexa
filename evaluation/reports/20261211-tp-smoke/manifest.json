@@ -1,0 +1,77 @@
+{
+  "run_id": "20261211-tp-smoke",
+  "kind": "token_profile",
+  "started": "2026-12-11T13:13:46+00:00",
+  "git_sha": "9321b63e60ef99fb0923a55bb0be84b2afa62ad5+dirty",
+  "pipeline_check_only": true,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "groq:openai/gpt-oss-120b",
+    "controller": "groq:openai/gpt-oss-120b",
+    "generator": "groq:openai/gpt-oss-120b",
+    "fallback": [
+      "fake:fake-model"
+    ],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 300,
+    "controller": 200,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "response_cache": false,
+  "student": "new (no mastery)",
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4"
+  },
+  "flags_on": [],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 7000,
+    "rpm": 25
+  },
+  "cli": {
+    "force": false,
+    "label": "smoke",
+    "all": false,
+    "ids": [
+      "ts-001",
+      "ts-030"
+    ],
+    "baseline": true,
+    "opt": null,
+    "no_agentic": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": null,
+    "model": null,
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 7000,
+    "rpm": 25
+  },
+  "finished": "2026-12-11T13:14:03+00:00",
+  "status": "complete",
+  "items_planned": 1,
+  "items_finished": 1,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 1
+}

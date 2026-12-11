@@ -1,0 +1,120 @@
+{
+  "items": 1,
+  "failed": 0,
+  "calls": 3,
+  "calls_with_reported_usage": 3,
+  "tokens_in": {
+    "n": 1,
+    "mean": 8976.0,
+    "median": 8976.0,
+    "p95": 8976.0
+  },
+  "tokens_out": {
+    "n": 1,
+    "mean": 1015.0,
+    "median": 1015.0,
+    "p95": 1015.0
+  },
+  "tokens_total": {
+    "n": 1,
+    "mean": 9991.0,
+    "median": 9991.0,
+    "p95": 9991.0
+  },
+  "est_tokens_in": {
+    "n": 1,
+    "mean": 9908.0,
+    "median": 9908.0,
+    "p95": 9908.0
+  },
+  "cached_tokens": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 1,
+    "mean": 506.0,
+    "median": 506.0,
+    "p95": 506.0
+  },
+  "latency_ms": {
+    "n": 1,
+    "mean": 17125.0,
+    "median": 17125.0,
+    "p95": 17125.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 1,
+      "tokens_in": {
+        "n": 1,
+        "mean": 3238.0,
+        "median": 3238.0,
+        "p95": 3238.0
+      },
+      "tokens_out": {
+        "n": 1,
+        "mean": 573.0,
+        "median": 573.0,
+        "p95": 573.0
+      }
+    },
+    "classifier": {
+      "calls": 1,
+      "tokens_in": {
+        "n": 1,
+        "mean": 5000.0,
+        "median": 5000.0,
+        "p95": 5000.0
+      },
+      "tokens_out": {
+        "n": 1,
+        "mean": 264.0,
+        "median": 264.0,
+        "p95": 264.0
+      }
+    },
+    "controller": {
+      "calls": 1,
+      "tokens_in": {
+        "n": 1,
+        "mean": 738.0,
+        "median": 738.0,
+        "p95": 738.0
+      },
+      "tokens_out": {
+        "n": 1,
+        "mean": 178.0,
+        "median": 178.0,
+        "p95": 178.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 1,
+      "rate": 1.0
+    },
+    "concept_accuracy@3": {
+      "n": 1,
+      "rate": 1.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "diagnostic_asked": 0,
+    "answered": 1
+  }
+}

@@ -369,6 +369,7 @@ async def run(args: argparse.Namespace) -> int:
                             intent=t.intent,
                             classification_path=t.classification_path,
                             classifier_skipped=t.classifier_skipped,
+                            on_topic_override=t.on_topic_override,
                             shortlist=t.shortlist,
                             matched=[m.id for m in t.matched],
                             concepts=[

@@ -174,6 +174,12 @@ def quality(items: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "off_topic_decline": rate(metrics.off_topic_correct(r) for r in items),
         "shortlist_recall": rate(gold_in),
         "classifier_skipped": sum(1 for r in items if r.get("classifier_skipped")),
+        # BUG-066 rule: "off-topic" overridden by a confident concept pick, on off-topic items
+        # (would be a wrong acceptance) and on all items
+        "on_topic_override": sum(1 for r in items if r.get("on_topic_override")),
+        "on_topic_override_on_off_topic_items": sum(
+            1 for r in items if r.get("on_topic_override") and r.get("category") == "off_topic"
+        ),
         "diagnostic_asked": sum(1 for r in items if r.get("diagnostic")),
         "answered": sum(1 for r in items if r.get("answered")),
     }
