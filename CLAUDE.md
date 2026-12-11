@@ -154,6 +154,17 @@ A task is done only when **all** of these are true:
    - **Before each commit, run the full verification for the app you touched** (backend: `ruff check`, `ruff format --check`, `mypy`, `pytest`; frontend: `lint`, `typecheck`, `test`, `build`). Never commit a failing state.
    - Small Conventional Commits, one per logical step, using the per-phase commit lists in Appendix D; reference bug IDs in `fix:` commits; end the phase with `docs(progress): phase NN complete`.
    - At the end of each phase the human pushes, watches CI, and tags `v0.N` once it is green. **If CI is red, fixing it is the top priority before any new work.**
-   - **Never push or tag.** Give the human the exact commands instead. **Autopilot exception (DEC-019):** only when the human has pasted the AUTOPILOT prompt, commit once per phase (`feat(phase-NN): ...`) and `git push origin main`; still never tag.
+   - **Never push or tag.** Give the human the exact commands instead. **Autopilot exception (DEC-019):** only when the human has pasted the AUTOPILOT prompt, commit once per phase (`feat(phase-NN): ...`) and `git push origin main`; still never tag. **Finish Mode (DEC-074):** when the human has pasted a FINISH MODE prompt, the same push permission applies; follow that phase's commit instructions in `docs/FINISH_PLAN.md`; still never tag.
    - Note: run `git pull` first only if the human has ever committed from another machine or the GitHub web UI.
 4. Print a short summary: what's done, what's verified, anything the human must do manually (e.g., add an env var in a dashboard).
+
+## 10. Research integrity (Finish Mode)
+
+The plan is `docs/FINISH_PLAN.md`; progress is in progressfile.md "Finish Mode State". These rules are binding (DEC-074):
+
+1. Every number that may appear in the report, the paper or a slide must come from a script in this repo, run against real providers, and its raw per-item output must be saved under `evaluation/reports/<run-id>/raw/`. Never type, estimate, round up or "fill in" a result. If a run fails or is partial, report it as failed or partial.
+2. Every run writes a `manifest.json`: git SHA, date, provider and exact model ID for every role (classifier, generator, judge, embeddings), temperature, seed, max tokens, retrieval mode, every feature flag, item count, and how many items failed.
+3. Never re-run only the items that "look bad". If anything is re-run, keep every run and report all of them.
+4. Results from the fake/mock provider are pipeline checks only. They never go into a results table.
+5. Content checked by Claude is recorded as AI-reviewed, never as human-reviewed. `reviewed: true` stays reserved for human sign-off.
+6. The user study uses real participants only. Never generate, simulate or "augment" participant data. Test fixtures for the analysis code live under `tests/` and are labelled synthetic.

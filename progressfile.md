@@ -233,6 +233,217 @@
 
 ---
 
+## Finish Mode State
+
+> Maintained by Claude Code in Finish Mode (started 2026-12-11, plan in `docs/FINISH_PLAN.md`). Read this first when resuming. Rules: CLAUDE.md §10 (research integrity), DEC-074. Tick a box only when there is evidence (commit, report, URL or test).
+
+**Current phase:** F0 done (2026-12-11). Next: **F1** (local LLM with Ollama). F1 needs Ollama installed and the two models pulled (see "Environment" below).
+
+### F1 — Local LLM (Ollama) and provider toggle
+- [ ] Installed Ollama version and current API docs checked and recorded
+- [ ] `app/llm/ollama.py` (complete, stream, JSON, embed, health check, token usage, env-only model ids)
+- [ ] `ollama` valid for primary, fallback, judge and embeddings; fallback and circuit breaker still work
+- [ ] Vectors stored per embedding model (migration, `seed_vectors.py --embedding-provider`, empty-space error)
+- [ ] `app_settings`-driven admin "AI providers" page, audit-logged, provider + model in every cache key
+- [ ] Evaluation harness provider/model CLI overrides
+- [ ] Provider + model in trace and usage log; "Local model" badge
+- [ ] `.env.example`, `check_env.py`, `llm_smoke.py`, README, ARCHITECTURE updated
+- [ ] Unit, router, migration, API and frontend tests
+- [ ] Real run on Ollama (canonical recursion question, smoke output in session log)
+
+### F2 — Token optimisation
+- [ ] Per-call provider-reported tokens beside the estimate; calibrated estimator documented
+- [ ] `scripts/token_profile.py` (stratified sample, raw JSONL + manifest, resume, throttling)
+- [ ] BASELINE run (all flags off) on the primary provider
+- [ ] `OPT_CATALOGUE_SHORTLIST` (with shortlist recall)
+- [ ] `OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT` (dev split recorded)
+- [ ] `OPT_INTENT_BUDGET`
+- [ ] `OPT_HISTORY_COMPACT`
+- [ ] `OPT_PROMPT_TRIM` (prompt snapshot tests)
+- [ ] Provider prompt caching, only if current docs support it for the model in use
+- [ ] Each optimisation measured and accepted or rejected with numbers (tolerance 2 points)
+- [ ] Summary report; accepted defaults in `.env.example` and ARCHITECTURE; Ollama baseline vs final
+
+### F3 — Content review and gold-label check
+- [ ] `ai_review` recording format decided, logged and validated
+- [ ] 69 notes reviewed (cluster by cluster: 11, 5, 9, 8, 7, 13, 10, 6)
+- [ ] 552 questions + study forms reviewed
+- [ ] Graph edges judged; proposals written for human approval; item 32 settled
+- [ ] 2 new practice questions for each of the 20 study-form concepts
+- [ ] Independent LLM annotation of 85 items, kappa, adjudication, `testset.v1.jsonl` kept
+- [ ] `docs/review/HUMAN_SPOTCHECK.md` generated, completed by the team, applied
+- [ ] `docs/CONTENT_REVIEW.md`
+- [ ] Validators pass, databases re-seeded, test suites pass
+
+### F4 — Deployment
+- [ ] Pre-flight (CI green, env check, `db push --dry-run`) and schema pushed
+- [ ] Production data seeded (reviewed content, production embeddings)
+- [ ] API live on Render; `/health/deep` ok; Ollama shown as unavailable, no crash
+- [ ] Web live on Vercel (`main` only)
+- [ ] Supabase auth URLs, Google OAuth, custom SMTP, branded emails, `ALLOWED_ORIGINS`
+- [ ] First admin promoted
+- [ ] Keep-alive run green
+- [ ] Live verification (smoke, manual checklist, outside sign-up, reset, Google, quota, tutor, quiz, dashboard, Lighthouse)
+- [ ] Live URLs recorded; backup schedule per DEPLOYMENT §10
+
+### F5 — Real-model evaluation
+- [ ] Pre-flight; configs in `evaluation/configs/` committed before any run
+- [ ] Retrieval-only RO-1, RO-2, RO-3
+- [ ] G-0, G-1, G-2 on each available generator
+- [ ] Ablations G-3, G-4, G-5 on the primary provider
+- [ ] Classifier comparison per provider
+- [ ] G-1 and G-2 repeated three times
+- [ ] Injection suite, short-answer grading agreement, Phase 6 smoke on real models
+- [ ] `evaluation/stats.py` (paired tests, CIs, Holm)
+- [ ] Report generated from `results.json`, figures, threats to validity, `LATEST.md`
+- [ ] Fake-offline report labelled as a pipeline check; docs point to the real report
+
+### F6 — Remaining tasks, study kit and launch
+- [ ] LICENSE added and README updated
+- [ ] Admin content edits exportable back to git
+- [ ] Mermaid diagrams render on GitHub
+- [ ] Mobile Lighthouse raised or recorded
+- [ ] LIM-045 (second subject) done or documented as future work
+- [ ] Other open items assigned to F6 below
+- [ ] Study kit in `docs/study/`, analysis plan pre-registered before any data, dry run, notebook checked on a synthetic fixture under `tests/`
+- [ ] Ethics request drafted if the university needs one
+- [ ] README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT current; demo video regenerated
+- [ ] Final verification, Traceability Matrix, live app in study mode, recruitment message sent to the team
+
+### F7 — User-study analysis (after the study ends)
+- [ ] Anonymised export in `evaluation/study/<date>/raw/`
+- [ ] Notebook run; README with real n, dropouts, tests, effect size, baseline equivalence
+
+### F8 — Results pack for paper Part 2
+- [ ] `docs/research/PART2_RESULTS_PACK.md` (findings with raw-file links, tables, model ids, changes, limitations)
+- [ ] Figures in `docs/research/figures/` at 300 dpi
+- [ ] Missing readings listed with reasons
+
+### F9 — Final audit and handover
+- [ ] Completion checklist evidenced item by item
+- [ ] Traceability Matrix final; every LIM-* closed or explained; Human Action Needed cleared
+- [ ] Full suites, e2e, CI green; no TODO/placeholder/hardcoded model ids; secrets scan of history
+- [ ] Live check
+- [ ] Research numbers traced to raw files and manifests
+- [ ] `docs/HANDOVER.md`
+- [ ] CLAUDE.md and README final; tag commands given
+
+### The project is complete when
+- [ ] Ollama works as a selectable provider beside Groq and Gemini, locally, with the admin toggle.
+- [ ] Token optimisations are in, each measured before and after on real models.
+- [ ] All notes, questions, graph edges and gold labels are AI-reviewed, fixed and recorded, and the human spot-check is done.
+- [ ] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users, and the live smoke test passes.
+- [ ] Every research reading in F5 exists from real runs, with raw logs, manifests, statistics and figures.
+- [ ] The user study has run with real participants and is analysed, or its real status and n are documented.
+- [ ] Every LIM-* item and every "Human Action Needed" item is closed or documented with a reason.
+- [ ] LICENSE added; README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT, CONTENT_REVIEW and HANDOVER docs are current.
+- [ ] CI is green, the results pack for Part 2 exists, and v1.0 is tagged.
+
+### Environment (checked 2026-12-11)
+
+| Item | Value |
+|---|---|
+| Machine / OS | Acer Aspire A715-42G, Windows 11 Home Single Language 10.0.26300, 64-bit |
+| CPU | AMD Ryzen 5 5500U, 6 cores / 12 threads |
+| RAM | 15.3 GB (2 × 8 GB, 3200 MHz); 5.3 GB free at check time. WSL2/Docker capped at 6 GB, 4 CPUs, 4 GB swap (`~/.wslconfig`) |
+| GPU | NVIDIA GeForce GTX 1650, 4096 MiB VRAM (3935 MiB free), driver 591.74; plus integrated AMD Radeon |
+| Disk | C: 148 GB free of 470 GB |
+| Docker | CLI 29.9.3, Compose v5.7.0; **engine not running** at check time (start Docker Desktop) |
+| Node / npm | v22.14.0 / 11.2.0 |
+| uv / Python | uv 0.11.28; system Python 3.13.2; project Python 3.12.1 |
+| git / gh | git 2.42.0; gh 2.105.0, logged in (new since autopilot) |
+| Ollama | **not installed** (`ollama` not found, so no `ollama list`) |
+| Supabase CLI | not installed globally and not in the npx cache for the current version; `npx supabase ...` will download it on first use |
+
+`scripts/check_env.py` (dev files; names and status only):
+
+- **SET:** `DATABASE_URL`, `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `EMBEDDING_PROVIDER`, `EMBEDDING_DIM`, `EMBEDDING_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `LLM_PRIMARY_PROVIDER`, `LLM_PRIMARY_MODEL`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_MODEL`, `LLM_JUDGE_PROVIDER`, `LLM_JUDGE_MODEL`, `AGENTIC_MODE`, `STUDY_MODE`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- **PLACEHOLDER:** `GROQ_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_JWT_SECRET` (optional)
+- **MISSING (all optional):** `GEMINI_API_VERSION`, `GROQ_BASE_URL`, `LLM_TIMEOUT_S`
+- `apps/api/.env.production` does not exist yet (F4). No `LICENSE` file yet (F6).
+
+### Recommended local models (nothing pulled yet)
+
+| Role | Model | Download (Ollama library, searched 2026-12-11) | Why |
+|---|---|---|---|
+| Chat: answers + JSON classification | `qwen3:4b` | about 2.5 GB | Small enough to fit mostly or fully in 4 GB VRAM |
+| Embeddings | `nomic-embed-text` | about 274 MB | 768 dimensions, matching `EMBEDDING_DIM=768` |
+
+Speed and JSON reliability on this laptop are **not measured yet**; F1 measures them. Models of 7B and above (about 4.5 GB or more) would spill into system RAM and be too slow for 85-item runs. `qwen3.5:4b` (3.3–4.0 GB) is a newer alternative but leaves little or no VRAM for context.
+
+Notes for F1 to verify against the installed version: Ollama's default context is 4096 tokens on cards under 24 GiB, which is too tight for our 3000-token context budget plus prompts and history (set it explicitly, e.g. 8192, and record it in run manifests); Qwen3 has a "thinking" mode that should be turned off for classification and latency; `nomic-embed-text` may expect task prefixes for documents and queries.
+
+### Open items at F0, sorted
+
+`HA n` = row n of "Human Action Needed" (Autopilot State). `P0` = Phase-0 checklist (§5).
+
+**A. Claude will do it (phase named; some need a human input listed in B first)**
+
+| Item | What | Phase |
+|---|---|---|
+| HA 1 | Watch CI after each push (`gh` now works) | every phase |
+| HA 3, HA 32 | Graph edge review; the five removed related links (human approves proposals) | F3 |
+| HA 4 | Notes, questions, gold labels: AI review (human spot-check in B) | F3 |
+| HA 33, LIM-044 | 2 more practice questions per study-form concept | F3 |
+| HA 5 | Re-embed with a real embedding model | F1 (local), F4 (production), F5 (pre-flight) |
+| HA 13, LIM-017 | Real provider smoke calls | F1 (Ollama), F2 (Groq, Gemini) |
+| LIM-021 | Calibrated token estimate | F2 |
+| HA 21, HA 22, LIM-013, LIM-036 | Cloud schema, production seed, deploy | F4 |
+| HA 11, HA 31, LIM-015 | Lighthouse on the live site; fix if under 90 | F4 measure, F6 fix |
+| HA 14, HA 27 | Live quota message and production smoke test | F4 |
+| LIM-002 | Backup schedule | F4 |
+| LIM-035 | Confirm Vercel deploys `main` only | F4 |
+| LIM-042 | Measure endpoint latency on the deployment; optimise if still slow | F4 |
+| HA 15, HA 18, LIM-022, LIM-032, LIM-033 | Phase 6 smoke and full evaluation with real models | F5 |
+| HA 17, LIM-027 | Short-answer judge agreement (against the answer key, not human graders) | F5 |
+| HA 30, LIM-018 | Prompt-injection suite on real models | F5 |
+| HA 16, HA 34 | Tutor and exploratory pass with real models, screenshots | F6 |
+| HA 29, LIM-039 | Export admin content edits back to git | F6 |
+| HA 35 | Check diagrams render on GitHub | F6 |
+| HA 38, LIM-046 | Regenerate the demo video with real models | F6 |
+| LIM-025 | e2e test for Stop generating | F6 |
+| LIM-038 | Check ingestion tagging with a real model | F6 |
+| LIM-045 | Second-subject support, or document as future work | F6 |
+
+**B. Needs a human**
+
+| Item | What | Needed by |
+|---|---|---|
+| (new) | Install Ollama, pull `qwen3:4b` and `nomic-embed-text`, start Docker Desktop | F1 |
+| HA 13, P0 (Groq key, Gemini key) | Put `GROQ_API_KEY` and `GEMINI_API_KEY` in `apps/api/.env` and set real model ids | F2 |
+| HA 4 | 30-minute team spot-check of the sample | end of F3 |
+| P0 (`cognexa-prod`, AuraDB, Vercel + Render, secrets worksheet), HA 7 | Accounts and cloud values | F4 |
+| HA 8, HA 10, HA 25, P0 (Google OAuth) | Supabase auth URLs, Google OAuth client, CORS; try Google sign-in | F4 |
+| HA 9, P0 (custom SMTP) | Custom SMTP so outside students get sign-up emails | F4 |
+| HA 23, HA 24 | Render Blueprint and Vercel import clicks | F4 |
+| HA 2, HA 26 | Sign up on the live site (then Claude promotes the admin); add GitHub variable `API_URL` | F4 |
+| HA 36 | Choose a licence (ask the guide if the university has a rule) | F6 |
+| HA 28 | Upload your own lecture-notes PDF and review the proposals | F6 |
+| HA 20 | Recruit participants and run the user study (start recruiting during F3) | F6 → F7 |
+| HA 19 | Optional: GitHub secrets for the manual evaluation workflow (F5 runs locally without it) | optional |
+| HA 38 | Watch the demo video; optionally record the narration | optional |
+| F9 | Tag v1.0 | F9 |
+
+**C. Won't do (reason)**
+
+| Item | Reason |
+|---|---|
+| HA 37 | System ffmpeg is optional; the bundled build already works |
+| P0 (`cognexa-dev`) | The local Supabase stack replaces a cloud dev project |
+| LIM-001, LIM-004, LIM-037 | Inherent to free tiers (paid services are out of scope); already mitigated |
+| LIM-003, LIM-016, LIM-040 | Correct enough for one instance; a 30 s delay on role or disable changes is acceptable |
+| LIM-006, LIM-008, LIM-014 | Developer-process notes with no user impact; existing safeguards suffice |
+| LIM-009 | `/health/deep` stays public for keep-alive and smoke checks; it is rate-limited by IP |
+| LIM-012 | Race needs two admins editing at once; the validator and CI catch a cycle |
+| LIM-019 | Checking after streaming is the price of streaming; revisit only if the F5 injection run shows a leak |
+| LIM-020, LIM-023, LIM-041, LIM-043 | Rare edge cases with negligible effect |
+| LIM-029 | Changing recommender rules now would change the treatment the user study tests; future work |
+| LIM-030, LIM-031, LIM-034 | Acceptable as designed (labelled estimate, filter and zoom exist, study integrity) |
+
+**Already resolved, only needed recording:** HA 6 (Docker outage) and HA 12 (superseded by HA 26); LIM-005 (CI has since been green on GitHub); LIM-010 (one engine factory in `app/db/engine.py`); LIM-007, LIM-011, LIM-024, LIM-026, LIM-028 (closed earlier); P0 "GitHub repo created" and "Docker, Node, Python 3.12, uv, Claude Code installed" (verified today).
+
+---
+
 ## 0. Project Snapshot
 
 | Field | Value |
@@ -939,6 +1150,18 @@ git tag -a v0.1 -m "Phase 1: Scaffold, design system, CI" && git push --tags   #
 - A scripted demo must respect the product's own logic: the live quiz in the video changes mastery, so which answers are wrong decides what the recommender shows next. Checking the real output, not the script's intent, found it.
 - Seeding through the public API, not SQL, keeps demo data consistent with every derived table (mastery, review dates, recommendations), and it doubles as an end-to-end smoke test.
 **Next step:** Human Action 38; re-run `make_video.py` after real AI keys are configured.
+
+### Session 22 — 2026-12-11 — Finish Mode F0: kickoff, integrity rules, open-item triage
+**Goal:** set up Finish Mode (state tracking, research-integrity rules, environment check, triage of every open item). No application code.
+**Built:** "Finish Mode State" section (phase checklists, completion checklist, environment, local-model recommendation, open items sorted); CLAUDE.md §10 "Research integrity (Finish Mode)" and the §9 push rule updated; DEC-074.
+**Files touched:** `CLAUDE.md`, `progressfile.md`.
+**Commands run & results:** hardware and toolchain checks (recorded above); `scripts/check_env.py` (exit 2: `GROQ_API_KEY` and `GEMINI_API_KEY` are placeholders); `ollama` not found; Docker engine not running; `gh run list` (CI on `3b5815e` green). Docs only, so the backend and frontend suites were not run.
+**Bugs found this session:** none.
+**Decisions:** DEC-074.
+**What we learned:**
+- The evaluation harness's current raw-output location does not satisfy the new integrity rule; fix it before producing any number.
+- A 4 GB GPU limits local runs to roughly 3-4B models, so the local readings must be reported as small-model results.
+**Next step:** F1, after Ollama is installed and the models are pulled.
 
 ## 7. Bug Log
 
@@ -1774,6 +1997,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-072 | 2026-11-21 | docs/API.md = hand-written conventions above a marker + an endpoint reference generated from the app (Access from route dependencies), checked in CI | Fully hand-written; only `/docs` (Swagger) | The reference cannot drift from the code and the access column comes from the same walk the role tests use; the SSE and error notes need prose | Summaries are FastAPI's function-name titles; richer text needs docstrings |
 | DEC-053 | 2026-11-20 | Study gating: the tutor pauses while a study test is open, open tests are resumed, tests are forced timed + exam mode | Trust students not to use AI during tests | "No AI" during the pre-test must hold for the comparison to be fair | A test left open blocks the tutor until it expires |
 | DEC-022 | 2026-11-19 | Content code samples are C++14 (not 17) and Python 3.12; every snippet is a complete program that asserts its own claims and is compiled/run by the test suite | C++17 | The only local compiler is MinGW GCC 6.3 (no `-std=c++17`); C++14 also works on every CI compiler | Notes avoid C++17 features (structured bindings, `std::optional`) |
+| DEC-074 | 2026-12-11 | Finish Mode: phases F1-F9 of `docs/FINISH_PLAN.md` finish the project; research-integrity rules are binding (CLAUDE.md §10): numbers only from repo scripts on real providers with raw output and a manifest, no selective re-runs, fake-provider results never in results tables, AI review recorded as AI review (`reviewed: true` is human-only), no synthetic study participants. DEC-019's commit-and-push permission applies to Finish Mode (still never tag) | Rely on convention; allow the fake-mode numbers as interim results | The results go into a report and a paper; they must be traceable and honest | Every evaluation script must write `raw/` and `manifest.json` (the current harness writes a gitignored `raw.jsonl` at the run root and must be changed in F2/F5); §13 and §15.2 fake-mode numbers are pipeline checks, not results |
 
 ---
 
