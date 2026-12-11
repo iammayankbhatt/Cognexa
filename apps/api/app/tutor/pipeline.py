@@ -67,6 +67,9 @@ class TurnInput:
     continuation: Continuation | None = None
     use_cache: bool = True
     max_tokens: int = ANSWER_MAX_TOKENS
+    # Evaluation only (scripts/token_profile.py --retrieval-only): stop after retrieval and the
+    # controller, without the answer call. Never set by the API.
+    answer: bool = True
     # Every model call made for this turn is appended here as it completes, so a caller can meter
     # the calls even when the client disconnects before DoneEvent.
     calls: list[LLMResult] = field(default_factory=list)
@@ -325,6 +328,10 @@ class TutorPipeline:
                 return
 
         self._fill_chunks(trace, gathered)
+        if not turn.answer:
+            yield TraceEvent(trace)
+            yield DoneEvent(content="", trace=trace, calls=calls, answer=None)
+            return
         async for e in self._answer(turn, trace, gathered, calls, diagnostic, key):
             yield e
 

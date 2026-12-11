@@ -91,6 +91,10 @@ class RetrievalTrace(BaseModel):
     classification_path: Literal["llm", "hybrid", "continued", "cache", "none"] = "llm"
     matched: list[ConceptMatch] = Field(default_factory=list)
     fallback: FallbackInfo | None = None
+    # F2 token options: the candidate concepts the classifier was shown (None = the whole
+    # catalogue) and whether a decisive hybrid ranking made the classifier call unnecessary.
+    shortlist: list[str] | None = None
+    classifier_skipped: bool = False
     depth: int = 2
     concepts: list[TraceConcept] = Field(default_factory=list)
     controller: list[ControllerStep] = Field(default_factory=list)

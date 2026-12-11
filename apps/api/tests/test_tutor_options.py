@@ -84,3 +84,9 @@ async def test_default_options_keep_the_baseline_prompt(dsa: InMemoryGraph) -> N
     await final(b, TurnInput(question=CANONICAL, agentic=False))
     assert pa.calls == pb.calls
 
+
+async def test_retrieval_only_turn_makes_no_answer_call(dsa: InMemoryGraph) -> None:
+    pipeline, provider = make(dsa, FakeProvider(script=[classification(("recursion", 0.9))]))
+    done = await final(pipeline, TurnInput(question=CANONICAL, agentic=False, answer=False))
+    assert done.answer is None and done.content == "" and len(provider.calls) == 1
+    assert "call_stack" in {c.concept_id for c in done.trace.chunks}  # retrieval still ran
