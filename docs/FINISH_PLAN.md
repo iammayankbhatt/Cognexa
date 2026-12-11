@@ -1,6 +1,6 @@
-# Cognexa — Finish Plan (Phase II, Dec 2026 to May 2027)
+# Cognexa — Finish Plan (Phase II: finish as soon as possible)
 
-Put this file in the repo as `docs/FINISH_PLAN.md` and commit it. Then run the prompts below **in order**, each in a **fresh Claude Code session** opened in the repo root. Each prompt is one phase. A phase may take several sessions. If a session ends early, start a new one with the **Resume prompt** at the bottom.
+Put this file in the repo as `docs/FINISH_PLAN.md` and commit it. Then run the prompts below **in order, top to bottom**, each in a **fresh Claude Code session** opened in the repo root. Each prompt is one phase. A phase may take several sessions. If a session ends early, start a new one with the **Resume prompt** at the bottom. Run only one Claude Code session at a time, because everything is committed on `main`.
 
 | # | Phase | Needs you for |
 |---|---|---|
@@ -8,12 +8,32 @@ Put this file in the repo as `docs/FINISH_PLAN.md` and commit it. Then run the p
 | F1 | Local LLM (Ollama) + provider toggle | installing Ollama and pulling models |
 | F2 | Token optimisation, measured before/after | API keys in `apps/api/.env` |
 | F3 | AI-assisted content review + label check | a 30-minute human spot-check at the end |
-| F4 | Real-model evaluation (all research readings) | API keys; laptop left running for long runs |
-| F5 | Deployment | account logins, dashboard clicks, pasting keys into env files |
-| F6 | Remaining tasks, live checks, user-study kit | licence choice; recruiting participants |
-| F7 | Results pack for research paper Part 2 | nothing |
+| F4 | Deployment | account logins, dashboard clicks, pasting keys into env files |
+| F5 | Real-model evaluation (all research readings) | leaving the laptop running for long runs |
+| F6 | Remaining tasks, live checks, user-study kit and launch | licence choice; recruiting participants |
+| F7 | User-study analysis | running the study with real students |
+| F8 | Results pack for research paper Part 2 | nothing |
+| F9 | Final completion audit and handover | tagging v1.0 |
 
-Order matters: F1 comes before F4 so the local model is part of the evaluation. F2 builds its optimisations behind flags so F4 can measure both versions. F3 comes before F4 so the evaluation runs on reviewed content and checked gold labels.
+Why this order:
+- F1 comes before F5, so the local model is part of the evaluation.
+- F2 puts each optimisation behind a flag, so F5 can measure both versions.
+- F3 comes before F4 and F5, so production and the evaluation both use reviewed content and checked gold labels.
+- F4 comes before F5, because the user study needs the live site and recruitment can start while F5 runs on the laptop.
+
+Start these early, alongside the code phases: create every account and API key (needed from F2), install Ollama (F1), and begin recruiting study participants during F3. The study is the longest step.
+
+## The project is complete when
+
+- [ ] Ollama works as a selectable provider beside Groq and Gemini, locally, with the admin toggle.
+- [ ] Token optimisations are in, each measured before and after on real models.
+- [ ] All notes, questions, graph edges and gold labels are AI-reviewed, fixed and recorded, and the human spot-check is done.
+- [ ] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users, and the live smoke test passes.
+- [ ] Every research reading in F5 exists from real runs, with raw logs, manifests, statistics and figures.
+- [ ] The user study has run with real participants and is analysed, or its real status and n are documented.
+- [ ] Every LIM-* item and every "Human Action Needed" item is closed or documented with a reason.
+- [ ] LICENSE added; README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT, CONTENT_REVIEW and HANDOVER docs are current.
+- [ ] CI is green, the results pack for Part 2 exists, and v1.0 is tagged.
 
 ---
 
@@ -22,10 +42,10 @@ Order matters: F1 comes before F4 so the local model is part of the evaluation. 
 ```
 FINISH MODE — read CLAUDE.md, progressfile.md (Autopilot State, Human Action Needed, Known Limitations) and docs/FINISH_PLAN.md before doing anything.
 
-Context: Phase I of the B.Tech project is complete and assessed. Our mentor asked us to finish the whole project by May 2027: (1) a toggle to use a local LLM (Ollama) alongside Groq and Gemini, (2) token-usage optimisation, (3) review of all content that was waiting for human review, (4) real readings for research: GraphRAG vs plain RAG, with and without an LLM, across providers, (5) deployment, (6) every other pending item. docs/FINISH_PLAN.md lists phases F1–F7; this session is F0 only.
+Context: Phase I of the B.Tech project is complete and assessed. Our mentor asked us to finish the whole project, and we want it fully finished as soon as possible (the college's Phase II deadline is May 2027, but don't plan around it). Keep phases moving: don't wait on me for anything you can do now, batch the questions you need answered, and while a long evaluation run is going, work on another phase's tasks that don't depend on it. The scope is: (1) a toggle to use a local LLM (Ollama) alongside Groq and Gemini, (2) token-usage optimisation, (3) review of all content that was waiting for human review, (4) real readings for research: GraphRAG vs plain RAG, with and without an LLM, across providers, (5) deployment, (6) every other pending item. docs/FINISH_PLAN.md lists phases F1–F9 and a "project is complete when" checklist; this session is F0 only.
 
 Do this:
-1. Add a "Finish Mode State" section near the top of progressfile.md (below Autopilot State) with one checkbox list per phase F1–F7, copied from docs/FINISH_PLAN.md, and a "Current phase" line.
+1. Add a "Finish Mode State" section near the top of progressfile.md (below Autopilot State) with one checkbox list per phase F1–F9 plus the "project is complete when" checklist, copied from docs/FINISH_PLAN.md, and a "Current phase" line.
 2. Add these rules to CLAUDE.md as a new section "Research integrity (Finish Mode)", and log the decision in progressfile.md:
    - Every number that may appear in the report, the paper or a slide must come from a script in this repo, run against real providers, and its raw per-item output must be saved under evaluation/reports/<run-id>/raw/. Never type, estimate, round up or "fill in" a result. If a run fails or is partial, report it as failed or partial.
    - Every run writes a manifest.json: git SHA, date, provider and exact model ID for every role (classifier, generator, judge, embeddings), temperature, seed, max tokens, retrieval mode, every feature flag, item count, and how many items failed.
@@ -34,7 +54,7 @@ Do this:
    - Content checked by Claude is recorded as AI-reviewed, never as human-reviewed. `reviewed: true` stays reserved for human sign-off.
    - The user study uses real participants only. Never generate, simulate or "augment" participant data. Test fixtures for the analysis code live under tests/ and are labelled synthetic.
 3. Check the environment and record it in progressfile.md: OS, CPU, RAM, GPU/VRAM, free disk, Docker state, Node/uv/Python versions, whether `ollama` is installed (`ollama --version`, `ollama list`), and `scripts/check_env.py` output (SET/MISSING/PLACEHOLDER only, never values). From RAM/VRAM, recommend which local models are realistic (a chat model for answers and JSON classification, plus `nomic-embed-text` for embeddings), but don't pull anything.
-4. List every item still open from progressfile.md "Human Action Needed", "Known Limitations" (LIM-*) and the Phase-0 checklist, sorted into: done-by-Claude in F1–F7, needs-human, or won't-do (with a reason). Write it into the Finish Mode State section.
+4. List every item still open from progressfile.md "Human Action Needed", "Known Limitations" (LIM-*) and the Phase-0 checklist, sorted into: done-by-Claude in F1–F9 (name the phase), needs-human, or won't-do (with a reason). Write it into the Finish Mode State section.
 5. Commit: `docs(finish): F0 kickoff, integrity rules and finish plan`, push to main (DEC-019 autopilot rule applies to Finish Mode), and print what I must do before F1 (e.g. install Ollama, pull the recommended models).
 
 Do not change application code in F0.
@@ -72,7 +92,7 @@ Definition of Done and Standard Wrap-up from CLAUDE.md apply. Commit per logical
 ```
 FINISH MODE — Phase F2. Read CLAUDE.md, progressfile.md (Finish Mode State) and docs/FINISH_PLAN.md first.
 
-Goal: cut tokens per tutoring turn without losing retrieval quality, and prove it with real measurements. Every optimisation goes behind its own config flag (default ON once accepted), so F4 can measure the system with each one on and off.
+Goal: cut tokens per tutoring turn without losing retrieval quality, and prove it with real measurements. Every optimisation goes behind its own config flag (default ON once accepted), so F5 can measure the system with each one on and off.
 
 1. Measure honestly first. Add per-call token accounting that stores provider-reported prompt and completion tokens (ground truth) beside the current 4-chars-per-token estimate, per call role (classifier, controller, answer, judge). Add a calibrated estimator per provider for budgeting (fit chars-per-token from logged calls), and document how it was fitted.
 2. Write scripts/token_profile.py: runs a fixed sample of the 85-item test set (stratified by category; default 30 items, `--all` for 85) through GraphRAG with a chosen provider and a chosen flag set. Saves raw per-call JSONL (tokens, latency, concepts, retrieved chunk ids) plus a manifest, under evaluation/reports/<run-id>/. Supports --resume and rate-limit throttling.
@@ -116,10 +136,33 @@ Work cluster by cluster (11, 5, 9, 8, 7, 13, 10, 6 concepts), commit after each 
 
 ---
 
-## F4 — Real-model evaluation (all research readings)
+## F4 — Deployment
 
 ```
-FINISH MODE — Phase F4. Read CLAUDE.md (Research integrity section), progressfile.md (Finish Mode State) and docs/FINISH_PLAN.md first.
+FINISH MODE — Phase F4. Read CLAUDE.md, progressfile.md (Finish Mode State, Human Action Needed) and docs/DEPLOYMENT.md first.
+
+Goal: deploy Cognexa to Supabase (cognexa-prod), Neo4j AuraDB Free, Render (API) and Vercel (web), and verify it live. Follow docs/DEPLOYMENT.md exactly and update it wherever reality differs.
+
+Rules: never ask me to paste a secret into the chat. When a value is needed, tell me which file and variable to fill (apps/api/.env.production, Vercel or Render dashboard), wait, then confirm with check_env.py (SET/MISSING/PLACEHOLDER only). For anything that needs my login or a dashboard click, give me numbered steps with exact menu names, then wait for me to say "done". Ask before any destructive or remote-write command and show it first.
+
+Steps:
+1. Pre-flight: CI green on main; check_env.py for both env files; the F1 migrations exist; `supabase db push --dry-run` against cognexa-prod (after I run `npx supabase login` and you link the project) shows only expected migrations. Then push.
+2. Seed production (COGNEXA_ENV_FILE=apps/api/.env.production): seed_neo4j, seed_postgres, seed_vectors with --allow-remote, using the production embedding model and the content as reviewed in F3. Never scripts/migrate.py on Supabase.
+3. Render: guide me through New → Blueprint, then verify /health and /health/deep and read the start-up logs. Production providers are Groq + Gemini; Ollama must show as unavailable with its reason, not crash.
+4. Vercel: guide me through import, root apps/web, the three NEXT_PUBLIC_* variables, production branch main only. Verify the build.
+5. Supabase auth: Site URL, redirect URLs, Google provider + Google Cloud OAuth origins and redirect URI, custom SMTP (Brevo/Resend/Gmail app password), Cognexa-branded email templates. Then ALLOWED_ORIGINS on Render.
+6. First admin: I sign up on the live site, you run promote_admin.py --allow-remote.
+7. Keep-alive: I add the GitHub variable API_URL; we run the workflow once.
+8. Live verification: prod_smoke.py; the manual checklist in docs/DEPLOYMENT.md §4; email sign-up from an address outside our org, password reset, Google login landing on onboarding, the quota message, a real tutor answer with the trace, a quiz, the dashboard. Run Lighthouse (mobile + desktop) on the main live pages and save the reports under docs/lighthouse/. Fix what fails.
+9. Record the live URLs in README.md and progressfile.md, set up the backup script schedule if docs/DEPLOYMENT.md §10 says so, update Human Action Needed, commit and push. Tell me the live URL so we can start recruiting study participants.
+```
+
+---
+
+## F5 — Real-model evaluation (all research readings)
+
+```
+FINISH MODE — Phase F5. Read CLAUDE.md (Research integrity section), progressfile.md (Finish Mode State) and docs/FINISH_PLAN.md first.
 
 Goal: produce every reading the research needs, from real models, with raw logs and a manifest for every run.
 
@@ -153,66 +196,47 @@ Goal: produce every reading the research needs, from real models, with raw logs 
 
 6. Delete evaluation/reports/fake-offline-full from any place that could be mistaken for results (keep it labelled as a pipeline check), and make the docs point to the real report.
 
-If a run cannot be completed (keys missing, provider down, laptop too slow for a model), stop that run, write its status in the report as not run, with the reason, and tell me. Definition of Done and Standard Wrap-up apply; commit configs, raw data (unless it exceeds 50 MB, then store it compressed and say where) and reports.
+Evaluation runs locally against the laptop's own stack, never against the production databases. If a run cannot be completed (keys missing, provider down, laptop too slow for a model), stop that run, write its status in the report as not run, with the reason, and tell me. Definition of Done and Standard Wrap-up apply; commit configs, raw data (unless it exceeds 50 MB, then store it compressed and say where) and reports.
 ```
 
 ---
 
-## F5 — Deployment
-
-```
-FINISH MODE — Phase F5. Read CLAUDE.md, progressfile.md (Finish Mode State, Human Action Needed) and docs/DEPLOYMENT.md first.
-
-Goal: deploy Cognexa to Supabase (cognexa-prod), Neo4j AuraDB Free, Render (API) and Vercel (web), and verify it live. Follow docs/DEPLOYMENT.md exactly and update it wherever reality differs.
-
-Rules: never ask me to paste a secret into the chat. When a value is needed, tell me which file and variable to fill (apps/api/.env.production, Vercel or Render dashboard), wait, then confirm with check_env.py (SET/MISSING/PLACEHOLDER only). For anything that needs my login or a dashboard click, give me numbered steps with exact menu names, then wait for me to say "done". Ask before any destructive or remote-write command and show it first.
-
-Steps:
-1. Pre-flight: CI green on main; check_env.py for both env files; the F1 migrations exist; `supabase db push --dry-run` against cognexa-prod (after I run `npx supabase login` and you link the project) shows only expected migrations. Then push.
-2. Seed production (COGNEXA_ENV_FILE=apps/api/.env.production): seed_neo4j, seed_postgres, seed_vectors with --allow-remote, using the production embedding model. Never scripts/migrate.py on Supabase.
-3. Render: guide me through New → Blueprint, then verify /health and /health/deep and read the start-up logs. Production providers are Groq + Gemini; Ollama must show as unavailable with its reason, not crash.
-4. Vercel: guide me through import, root apps/web, the three NEXT_PUBLIC_* variables, production branch main only. Verify the build.
-5. Supabase auth: Site URL, redirect URLs, Google provider + Google Cloud OAuth origins and redirect URI, custom SMTP (Brevo/Resend/Gmail app password), Cognexa-branded email templates. Then ALLOWED_ORIGINS on Render.
-6. First admin: I sign up on the live site, you run promote_admin.py --allow-remote.
-7. Keep-alive: I add the GitHub variable API_URL; we run the workflow once.
-8. Live verification: prod_smoke.py; the manual checklist in docs/DEPLOYMENT.md §4; email sign-up from an address outside our org, password reset, Google login landing on onboarding, the quota message, a real tutor answer with the trace, a quiz, the dashboard. Run Lighthouse (mobile + desktop) on the main live pages and save the reports under docs/lighthouse/. Fix what fails.
-9. Record the live URLs in README.md and progressfile.md, set up the backup script schedule if docs/DEPLOYMENT.md §10 says so, update Human Action Needed, commit and push.
-```
-
----
-
-## F6 — Remaining tasks, live checks and user-study kit
+## F6 — Remaining tasks, live checks, user-study kit and launch
 
 ```
 FINISH MODE — Phase F6. Read CLAUDE.md, progressfile.md (Finish Mode State, Known Limitations, Human Action Needed) and docs/FINISH_PLAN.md first.
 
 Goal: close every remaining open item, or document why it stays open.
 
-1. Work through the list made in F0 (needs-Claude items). At minimum:
+1. Work through the list made in F0 (every needs-Claude item that F1–F5 did not close). At minimum:
    - LICENSE: ask me which licence the team chose, add it and update the README.
    - Copy any admin-console content edits made in production back into git (item 29), via a script that exports approved changes to the YAML/Markdown sources.
    - Mermaid diagrams render on GitHub; fix any that don't.
    - Mobile Lighthouse on the live site: raise performance where it's under 90 if possible without breaking design rules; record before/after scores.
    - LIM-045 (second subject): generalise prompt wording, add a subject picker and generalise the diagnostic cluster list, if it fits in reasonable time; otherwise document it as future work. Use the existing Number Systems pack to prove it.
    - Any other LIM-* item marked "Claude" in F0.
-2. User-study kit (docs/study/): participant information sheet and consent form, a recruitment message for WhatsApp/email, eligibility rules, the study timeline (pre-test → randomised group → learning period → post-test), an admin guide for running it in the deployed app, a data-handling note (anonymised export), and a dry run of the full flow on the live site with two test accounts we then delete. Check that study_analysis.ipynb runs end to end on a clearly labelled synthetic fixture under tests/ (never on made-up "results").
+2. User-study kit (docs/study/): participant information sheet and consent form, a recruitment message for WhatsApp/email, eligibility rules, the study timeline (pre-test → randomised group → learning period → post-test), an admin guide for running it in the deployed app, a data-handling note (anonymised export), and a dry run of the full flow on the live site with two test accounts we then delete. Pre-register the exclusion rules and the analysis plan in docs/study/ BEFORE any participant data exists. Check that study_analysis.ipynb runs end to end on a clearly labelled synthetic fixture under tests/ (never on made-up "results").
 3. Ethics: if the university needs approval for a student study, draft the request for our guide to sign.
-4. Docs: README (features, live URLs, offline mode, how to reproduce the evaluation), docs/ARCHITECTURE.md, docs/DEPLOYMENT.md, new docs/EVALUATION.md (how every reading in F4 is produced and reproduced), docs/DEMO_SCRIPT.md updated for real models. Regenerate the demo video if the pipeline still works.
-5. Final verification: full backend and frontend suites, e2e, CI green, the live smoke again. Update the Traceability Matrix so every report objective shows its final status. Print the exact tag command for me (I tag v1.0 myself).
-```
-
-When the study has run (you recruit; aim for ~64 completers per group), use this prompt:
-
-```
-FINISH MODE — user-study analysis. Export the study data from the live app (anonymised) into evaluation/study/<date>/raw/, then run study_analysis.ipynb on it: completion counts and dropouts per group, normalised gain per participant, Welch's t-test, Mann–Whitney U, Cohen's d with a 95% CI, and a check of baseline equivalence on the pre-test. Write evaluation/study/<date>/README.md with every number generated from the data. Report the real n even if it's below the target, and say what that does to statistical power. Never impute, simulate or drop participants beyond the pre-registered exclusion rules in docs/study/.
+4. Docs: README (features, live URLs, offline mode, how to reproduce the evaluation), docs/ARCHITECTURE.md, docs/DEPLOYMENT.md, new docs/EVALUATION.md (how every reading in F5 is produced and reproduced), docs/DEMO_SCRIPT.md updated for real models. Regenerate the demo video if the pipeline still works.
+5. Final verification: full backend and frontend suites, e2e, CI green, the live smoke again. Update the Traceability Matrix so every report objective shows its final status. Then switch the live app into study mode as docs/study/ describes, and give me the recruitment message and the study link so the study can start.
 ```
 
 ---
 
-## F7 — Results pack for research paper Part 2
+## F7 — User-study analysis
+
+Run this once the study has finished (target: about 64 completers per group).
 
 ```
-FINISH MODE — Phase F7. Read evaluation/reports/LATEST.md, docs/CONTENT_REVIEW.md, the token-optimisation report, the study README (if the study has run) and progressfile.md.
+FINISH MODE — Phase F7, user-study analysis. Read CLAUDE.md, progressfile.md (Finish Mode State) and docs/study/ first. Export the study data from the live app (anonymised) into evaluation/study/<date>/raw/, then run study_analysis.ipynb on it: completion counts and dropouts per group, normalised gain per participant, Welch's t-test, Mann–Whitney U, Cohen's d with a 95% CI, and a check of baseline equivalence on the pre-test. Write evaluation/study/<date>/README.md with every number generated from the data. Report the real n even if it's below the target, and say what that does to statistical power. Never impute, simulate or drop participants beyond the pre-registered exclusion rules in docs/study/. If the study could not reach a usable n, document what happened and the real numbers; the project can still be completed with the study reported as a limitation.
+```
+
+---
+
+## F8 — Results pack for research paper Part 2
+
+```
+FINISH MODE — Phase F8. Read evaluation/reports/LATEST.md, docs/CONTENT_REVIEW.md, the token-optimisation report, the study README (if the study has run) and progressfile.md.
 
 Write docs/research/PART2_RESULTS_PACK.md: one place with everything the Part 2 paper needs, and nothing invented.
 - Each finding as one sentence followed by its numbers, CI, test statistic, p-value (Holm-adjusted where relevant) and a link to the raw file it came from.
@@ -221,10 +245,28 @@ Write docs/research/PART2_RESULTS_PACK.md: one place with everything the Part 2 
 - Exact model IDs, dates, item counts and failures.
 - What changed since the Phase-1 paper (system changes, content review, label adjudication).
 - Threats to validity and limitations, exactly as found.
-Then list any reading the research still lacks, and why.
+Then list any reading the research still lacks, and why. Update progressfile.md, commit and push.
 ```
 
-Bring this pack (and the Phase-1 paper) to a writing session to draft Part 2.
+Bring this pack (and the Phase-1 paper) to a writing session to draft Part 2, then run F9.
+
+---
+
+## F9 — Final completion audit and handover
+
+```
+FINISH MODE — Phase F9, final audit. Read CLAUDE.md, progressfile.md, docs/FINISH_PLAN.md (the "project is complete when" checklist) and every report under evaluation/ and docs/.
+
+Goal: prove the project is finished, fix whatever isn't, and hand it over.
+
+1. Go through the "project is complete when" checklist and the Finish Mode State. For each item give evidence (file, commit, report, URL or test) or fix it now. Anything that can't be finished gets a written reason in progressfile.md and docs/HANDOVER.md, never a silent tick.
+2. Report objectives: every row of the Traceability Matrix shows its final status with evidence. Every LIM-* item is closed or explained as future work. "Human Action Needed" is empty or lists only things outside the project (e.g. renewing free-tier accounts).
+3. Code health: full backend and frontend suites, e2e, lint, type checks, build, CI green on main. Search shipped code for TODO, FIXME, placeholder text, mock data and hardcoded model IDs, and fix them. Run a secrets scan over the git history (gitleaks if installed, otherwise a careful grep for known key patterns) and tell me if anything leaked so I can rotate it.
+4. Live check: prod_smoke.py against the live URLs, sign-in, a real tutor answer with the trace, a quiz, the dashboard, and the admin provider page (Ollama shown as unavailable in production, with its reason).
+5. Research check: every number in docs/research/PART2_RESULTS_PACK.md traces to a raw file and a manifest; no mock-provider result appears in any results table; AI review is never described as human review anywhere in the docs.
+6. Write docs/HANDOVER.md: what Cognexa is, live URLs, how to run it locally (with Groq/Gemini or fully offline with Ollama), how to deploy, how to reproduce every evaluation reading, where the results are, accounts and free-tier limits to watch, known limitations and future work.
+7. Update CLAUDE.md and README to the final state, mark Finish Mode complete in progressfile.md, commit, push, and print the exact commands for me to tag v1.0 after CI is green.
+```
 
 ---
 
