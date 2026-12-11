@@ -1201,7 +1201,7 @@ embedding: ollama / nomic-embed-text
   ok   embed
 ALL CHECKS PASSED
 ```
-**Bugs found this session:** BUG-063 to BUG-067.
+**Bugs found this session:** BUG-063 to BUG-068 (BUG-068 was caught by CI after the push and fixed the same session).
 **Decisions:** DEC-075 to DEC-079.
 **What we learned:**
 - A model that "thinks" spends most of its time on text the student never sees; model choice matters more for speed than anything in our code.
@@ -1269,6 +1269,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-065 | 2026-12-11 | F1 | S2 | backend / ollama | A model that cannot switch thinking off wrote its reasoning into the answer when asked with `think: false` (found before shipping) | Fixed | `feat(llm)` | `tests/test_llm_ollama.py` (thinking modes) |
 | BUG-066 | 2026-12-11 | F1 (since 6) | S2 | backend / classifier | The local model answered `is_on_topic: false` while picking `call_stack` at 0.9, so the tutor would have declined the canonical recursion question | Fixed | `feat(providers)` | `tests/test_tutor_pipeline.py::test_off_topic_with_a_confident_course_concept_is_answered` |
 | BUG-067 | 2026-12-11 | F1 | S4 | frontend | The new "Local model" badge squeezed the tutor header, wrapping "Why this answer?" onto two lines | Fixed | `feat(web)` | Seen in the real-run screenshot; the button no longer shrinks or wraps |
+| BUG-068 | 2026-12-11 | F1 | S3 | frontend / a11y | CI e2e failed after the F1 push (run 48776417209): the "Unavailable" badge on the AI providers page had 3.9:1 contrast in Neon Noir. Local runs passed because every provider was available here | Fixed | `fix(web)` | `e2e/a11y.spec.ts` (CI has no providers, so the badge is always scanned there) |
 
 ### 7.2 Bug details
 
@@ -2025,6 +2026,17 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 - **Commit:** `feat(web)`
 - **Lesson / pattern to avoid:** look at the real page after adding anything to a crowded row.
 
+#### BUG-068 — Unavailable badge below WCAG AA contrast, seen only in CI
+- **Found:** 2026-12-11, F1, CI run 48776417209 (51 passed, 1 failed)
+- **Severity / Area:** S3 / accessibility
+- **Symptom:** axe reported `color-contrast` 3.9:1 for the three "Unavailable" badges on `/admin/providers`.
+- **Root cause:** the destructive badge variant puts `--danger` text on a tint of `--danger`. The local e2e run had real keys and Ollama, so no such badge was on screen.
+- **Fix:** outline badge with a danger border and icon, text in the normal colour. Re-run locally with every real provider unreachable: admin a11y 2/2.
+- **Files changed:** `components/admin/ai-providers.tsx`
+- **Regression test:** `e2e/a11y.spec.ts`
+- **Commit:** `fix(web)`
+- **Lesson / pattern to avoid:** before pushing UI that depends on configuration, run the browser tests in the configuration CI has (no keys, no local services).
+
 ---
 
 ## 8. Decisions Log (lightweight ADRs)
@@ -2164,6 +2176,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-046 | The demo video is recorded in offline mode (fake providers): answers are assembled from notes, not written by a model | The video shows retrieval, trace, quizzes and recommendations faithfully, but not real answer quality | Re-run `demo/make_video.py` after real keys (Human Action 38); the mode chip and narration switch automatically |
 | LIM-047 | A local model is slow on this laptop: `qwen3:4b` only partly fits in 4 GB of GPU memory and its thinking cannot be switched off. Observed once each: 291 s to load for the first chat, 146 s for the first embedding, and about 400 s for one full tutor answer (about 2,200 output tokens, mostly discarded thinking). Nothing is shown while it thinks | Fine for offline development and for short calls; too slow for a live demo or for students | Demo with a hosted provider, or pull a smaller model without thinking mode and select it on the AI providers page. F2 and F5 measure properly |
 | LIM-048 | `content_chunks.embedding`, `embedding_model` and `embedding_hash` are no longer read or written | Dead columns and index in the database | Drop them in a later migration, after production has run the new one |
+| LIM-049 | The `destructive` badge variant has low contrast in Neon Noir; it is still used for failed proposals (`proposals-review.tsx`), a state the accessibility run does not reach | That one label is harder to read | Fix the variant's colours in F6 |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
 ---
