@@ -13,6 +13,9 @@
 - RAGAs metrics run only when the judge model is real (LLM_JUDGE_PROVIDER is not "fake") or
   --ragas is given; custom metrics always run.
 - --push stores the summary in eval_runs / eval_results of DATABASE_URL (dev only).
+- --provider / --model, --judge-provider / --judge-model and --embedding-provider /
+  --embedding-model override the environment for this run only (the app's admin toggle is not
+  read). Naming a generator switches the fallback off, so every answer comes from that model.
 """
 
 from __future__ import annotations
@@ -37,7 +40,8 @@ from app.graph.memory import InMemoryGraph  # noqa: E402
 from app.graph.repository import GraphRepository  # noqa: E402
 from app.llm.embeddings import get_embedding_provider  # noqa: E402
 from app.llm.errors import LLMError  # noqa: E402
-from app.llm.registry import build_judge_router, build_router  # noqa: E402
+from app.llm.registry import PROVIDER_IDS, build_judge_router, build_router  # noqa: E402
+from app.llm.selection import NO_PROVIDER, Choice, current_choices, with_choices  # noqa: E402
 from app.tutor.catalogue import CatalogueCache  # noqa: E402
 from app.tutor.pipeline import DoneEvent, TurnInput, TutorPipeline  # noqa: E402
 from app.tutor.plain_rag import InMemoryVectorSearch, PgVectorSearch  # noqa: E402
@@ -48,6 +52,22 @@ REPORTS = REPO / "evaluation" / "reports"
 MODES = ("graphrag", "plain_rag")
 RETRIES = 3
 RETRY_WAIT_S = 30.0
+
+
+def override_providers(settings: Settings, args: argparse.Namespace) -> Settings:
+    """Settings with the providers and models named on the command line."""
+    current = current_choices(settings)
+    choices: dict[str, Choice] = {}
+    for role, provider, model in (
+        ("chat_primary", args.provider, args.model),
+        ("judge", args.judge_provider, args.judge_model),
+        ("embedding", args.embedding_provider, args.embedding_model),
+    ):
+        if provider or model:
+            choices[role] = Choice(provider or current[role].provider, model or "")
+    if "chat_primary" in choices:
+        choices["chat_fallback"] = Choice(NO_PROVIDER)
+    return with_choices(settings, choices)
 
 
 def load_items(
@@ -104,7 +124,11 @@ async def chunk_texts_db(db: Database, ids: list[str]) -> dict[str, dict[str, st
 
 
 async def run(args: argparse.Namespace) -> int:
-    settings = Settings()
+    try:
+        settings = override_providers(Settings(), args)
+    except ValueError as e:
+        print(f"ERROR: {e}")
+        return 2
     llm = build_router(settings)
     judge = build_judge_router(settings)
     embedder = get_embedding_provider(settings)
@@ -249,6 +273,7 @@ async def run(args: argparse.Namespace) -> int:
             await db.dispose()
         for p in [*llm.providers, *judge.providers]:
             await p.aclose()
+        await embedder.aclose()
     return 0
 
 
@@ -315,8 +340,14 @@ async def push(
         await db.dispose()
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--provider", choices=PROVIDER_IDS, help="generator and classifier")
+    parser.add_argument("--model", help="generator model id")
+    parser.add_argument("--judge-provider", choices=PROVIDER_IDS)
+    parser.add_argument("--judge-model")
+    parser.add_argument("--embedding-provider", choices=("fake", "gemini", "ollama"))
+    parser.add_argument("--embedding-model")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--limit", type=int, default=None, help="items, spread across categories")
     parser.add_argument("--ids", nargs="*", default=None)
@@ -327,7 +358,11 @@ def main() -> int:
     parser.add_argument(
         "--push", action="store_true", help="store the run in eval_runs/eval_results"
     )
-    return asyncio.run(run(parser.parse_args()))
+    return parser
+
+
+def main() -> int:
+    return asyncio.run(run(build_parser().parse_args()))
 
 
 if __name__ == "__main__":

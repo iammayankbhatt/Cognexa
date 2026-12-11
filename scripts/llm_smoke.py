@@ -2,11 +2,14 @@
 
 Calls each provider DIRECTLY (no fallback), so a broken primary is not hidden by a working fallback:
 - primary, fallback and judge: a short completion, a JSON-mode completion, and a stream;
-- embeddings: two texts, checking the vector size equals EMBEDDING_DIM.
+- embeddings: two texts, checking the vector size equals EMBEDDING_DIM;
+- ollama (when OLLAMA_CHAT_MODEL is set, whatever the roles use): the same chat checks, a real
+  JSON concept classification over the DSA catalogue, and an embedding.
 Prints provider, model, latency and token counts. Never prints API keys. Exit code 1 if any check
 fails. With the default fake providers it runs offline (useful to check the wiring).
 
-Usage: uv run --project apps/api python scripts/llm_smoke.py [--only primary|fallback|judge|embedding]
+Usage: uv run --project apps/api python scripts/llm_smoke.py
+           [--only primary|fallback|judge|embedding|ollama]
 """
 
 from __future__ import annotations
@@ -19,13 +22,17 @@ from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
+from app.graph.memory import InMemoryGraph
 from app.llm.base import LLMProvider
 from app.llm.embeddings import EmbeddingProviderUnavailableError, get_embedding_provider
 from app.llm.errors import LLMError
 from app.llm.registry import build_provider
 from app.llm.router import parse_json_reply
+from app.llm.selection import Choice, with_choices
 from app.llm.types import CallOptions, Message, StreamDone, TextDelta
+from app.tutor.catalogue import CatalogueCache
+from app.tutor.classify import Classification, classifier_messages, on_topic
 
 
 class Pong(BaseModel):
@@ -54,7 +61,25 @@ async def check(name: str, fn: Callable[[], Awaitable[str]]) -> bool:
     return True
 
 
-async def chat_checks(label: str, provider: LLMProvider) -> bool:
+async def classification_check(provider: LLMProvider) -> str:
+    """The tutor's real classifier prompt: the whole concept catalogue and one question."""
+    catalogue = await CatalogueCache().get(InMemoryGraph.from_subject("dsa"), "dsa")
+    r = await provider.complete(
+        classifier_messages(catalogue, "Why does my recursive function crash?", []),
+        CallOptions(temperature=0, max_tokens=300, json_schema=Classification.model_json_schema()),
+    )
+    try:
+        parsed = parse_json_reply(r.text, Classification)
+    except Exception as e:
+        raise ValueError(f"reply was not a valid classification: {r.text[:120]!r}") from e
+    picks = [c.id for c in parsed.concepts if c.id in catalogue.by_id]
+    threshold = get_settings().classify_threshold
+    if not on_topic(parsed, catalogue, threshold) or not picks:
+        raise ValueError(f"no course concept was picked: {r.text[:160]!r}")
+    return f"concepts={picks} intent={parsed.intent} tokens={r.tokens_in}/{r.tokens_out}"
+
+
+async def chat_checks(label: str, provider: LLMProvider, classify: bool = False) -> bool:
     print(f"{label}: {provider.name} / {provider.model}")
 
     async def complete() -> str:
@@ -88,6 +113,8 @@ async def chat_checks(label: str, provider: LLMProvider) -> bool:
         await check("json", json_mode),
         await check("stream", stream),
     ]
+    if classify:
+        results.append(await check("classify", lambda: classification_check(provider)))
     await provider.aclose()
     return all(results)
 
@@ -97,13 +124,30 @@ async def embedding_checks(settings: Settings) -> bool:
 
     async def embed() -> str:
         provider = get_embedding_provider(settings)
-        vectors = await provider.embed(["binary search tree", "call stack overflow"])
+        try:
+            vectors = await provider.embed(["binary search tree", "call stack overflow"])
+        finally:
+            await provider.aclose()
         sizes = {len(v) for v in vectors}
         if sizes != {settings.embedding_dim}:
             raise ValueError(f"vector sizes {sizes} != EMBEDDING_DIM={settings.embedding_dim}")
         return f"vectors=2 dim={settings.embedding_dim}"
 
     return await check("embed", embed)
+
+
+async def ollama_checks(settings: Settings) -> bool:
+    if not settings.ollama_chat_model:
+        print("ollama: OLLAMA_CHAT_MODEL is not set (skipped)")
+        return True
+    ok = await chat_checks(
+        "ollama", build_provider("ollama", settings.ollama_chat_model, settings), classify=True
+    )
+    if not settings.ollama_embed_model:
+        print("ollama embedding: OLLAMA_EMBED_MODEL is not set (skipped)")
+        return ok
+    choice = Choice("ollama", settings.ollama_embed_model)
+    return await embedding_checks(with_choices(settings, {"embedding": choice})) and ok
 
 
 async def run(only: str | None) -> int:
@@ -129,13 +173,15 @@ async def run(only: str | None) -> int:
         ok = await chat_checks(label, provider) and ok
     if not only or only == "embedding":
         ok = await embedding_checks(settings) and ok
+    if not only or only == "ollama":
+        ok = await ollama_checks(settings) and ok
     print("ALL CHECKS PASSED" if ok else "SOME CHECKS FAILED")
     return 0 if ok else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=["primary", "fallback", "judge", "embedding"])
+    parser.add_argument("--only", choices=["primary", "fallback", "judge", "embedding", "ollama"])
     return asyncio.run(run(parser.parse_args().only))
 
 
