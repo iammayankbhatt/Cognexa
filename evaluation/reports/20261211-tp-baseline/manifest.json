@@ -1,0 +1,72 @@
+{
+  "run_id": "20261211-tp-baseline",
+  "kind": "token_profile",
+  "started": "2026-12-11T13:28:54+00:00",
+  "git_sha": "c16fac7c1cf0ebd6e3c68416e5ed1f08b11dd77a",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "groq:openai/gpt-oss-120b",
+    "controller": "groq:openai/gpt-oss-120b",
+    "generator": "groq:openai/gpt-oss-120b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 300,
+    "controller": 200,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "retrieval_only": false,
+  "response_cache": false,
+  "student": "new (no mastery)",
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4"
+  },
+  "flags_on": [],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 7500,
+    "rpm": 25
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 12
+  },
+  "cli": {
+    "force": false,
+    "label": "baseline",
+    "all": false,
+    "ids": null,
+    "baseline": true,
+    "opt": null,
+    "no_agentic": false,
+    "retrieval_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 7500,
+    "rpm": 25
+  }
+}

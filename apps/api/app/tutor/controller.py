@@ -25,6 +25,10 @@ from app.llm.types import LLMResult, Message
 from app.tutor.trace import Action, ControllerStep, Intent, TraceConcept
 from app.tutor.trimmed_prompts import CONTROLLER_SYSTEM as TRIMMED_CONTROLLER_SYSTEM
 
+# Reasoning models (gpt-oss, qwen3, Gemini 2.5) spend output tokens on reasoning before the
+# JSON, and those count toward max_tokens: a tight cap cuts the JSON off and the call fails
+# (BUG-069). The cap only bounds a runaway reply; a model stops when the JSON ends.
+CONTROLLER_MAX_TOKENS = 800
 MAX_STEPS = 2
 EXPANDED_DEPTH = 3
 THIN_CONTEXT_TOKENS = 600  # less gathered context than this counts as thin
@@ -156,7 +160,7 @@ async def decide(
             ),
             schema=ControllerDecision,
             temperature=0.0,
-            max_tokens=200,
+            max_tokens=CONTROLLER_MAX_TOKENS,
         )
     except LLMError:
         return ControllerStep(action="answer_now", reason="planner unavailable")

@@ -60,6 +60,8 @@ from app.llm.errors import LLMError  # noqa: E402
 from app.llm.registry import PROVIDER_IDS, build_router  # noqa: E402
 from app.llm.types import LLMResult, Message  # noqa: E402
 from app.tutor.catalogue import CatalogueCache  # noqa: E402
+from app.tutor.classify import CLASSIFIER_MAX_TOKENS  # noqa: E402
+from app.tutor.controller import CONTROLLER_MAX_TOKENS  # noqa: E402
 from app.tutor.options import TutorOptions  # noqa: E402
 from app.tutor.pipeline import DoneEvent, TurnInput, TutorPipeline  # noqa: E402
 
@@ -279,7 +281,11 @@ async def run(args: argparse.Namespace) -> int:
         },
         "temperature": {"classifier": 0.0, "controller": 0.0, "answer": 0.2},
         "seed": None,
-        "max_tokens": {"classifier": 300, "controller": 200, "answer": max_tokens},
+        "max_tokens": {
+            "classifier": CLASSIFIER_MAX_TOKENS,
+            "controller": CONTROLLER_MAX_TOKENS,
+            "answer": max_tokens,
+        },
         "retrieval_mode": "graphrag",
         "agentic": not args.no_agentic,
         "retrieval_only": args.retrieval_only,
@@ -369,6 +375,7 @@ async def run(args: argparse.Namespace) -> int:
                             intent=t.intent,
                             classification_path=t.classification_path,
                             classifier_skipped=t.classifier_skipped,
+                            classifier_error=t.classifier_error,
                             on_topic_override=t.on_topic_override,
                             shortlist=t.shortlist,
                             matched=[m.id for m in t.matched],
@@ -392,6 +399,13 @@ async def run(args: argparse.Namespace) -> int:
                             answer=final.content,
                             trace=t.model_dump(mode="json"),
                         )
+                        if t.classifier_error:
+                            # The classifier failed (e.g. a 429 outlasting the retries) and the
+                            # hybrid fallback answered: that is not the configuration being
+                            # measured, so the attempt counts as failed and is tried again.
+                            error = f"classifier failed: {t.classifier_error}"
+                            record["error"] = error
+                            final = None
                     else:
                         record.update(latency_ms=latency, error=error or "no result")
                     out_items.write(json.dumps(record) + "\n")

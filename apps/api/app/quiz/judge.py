@@ -24,6 +24,11 @@ from app.llm.router import LLMRouter
 from app.llm.types import LLMResult, Message
 from app.quiz.grading import CORRECT_AT, Grade, QuestionData
 
+# Reasoning models (gpt-oss, qwen3, Gemini 2.5) spend output tokens on reasoning before the
+# JSON, and those count toward max_tokens: a tight cap cuts the JSON off and the call fails
+# (BUG-069). The cap only bounds a runaway reply; a model stops when the JSON ends.
+JUDGE_MAX_TOKENS = 1200
+
 
 class ShortAnswerGrade(BaseModel):
     score: float = Field(ge=0, le=1)
@@ -152,7 +157,10 @@ async def judge_short_answer(
         if hit is not None:
             return ShortAnswerGrade.model_validate(hit)
     result = await llm.complete(
-        judge_messages(q, answer), schema=ShortAnswerGrade, temperature=0.0, max_tokens=400
+        judge_messages(q, answer),
+        schema=ShortAnswerGrade,
+        temperature=0.0,
+        max_tokens=JUDGE_MAX_TOKENS,
     )
     result = result.with_(role="judge")
     results.append(result)

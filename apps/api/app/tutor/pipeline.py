@@ -264,6 +264,7 @@ class TutorPipeline:
             trace.shortlist = result.shortlist
             trace.classifier_skipped = result.skipped
             trace.on_topic_override = result.on_topic_override
+            trace.classifier_error = result.error
         trace.timings_ms["classify"] = _ms(t0)
         budget = self.options.budget_for(trace.intent, self.context_budget)
         trace.budget_tokens = budget

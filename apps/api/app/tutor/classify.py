@@ -32,6 +32,10 @@ from app.tutor.options import TutorOptions
 from app.tutor.trace import ConceptMatch, FallbackInfo, Intent
 from app.tutor.trimmed_prompts import CLASSIFIER_SYSTEM as TRIMMED_CLASSIFIER_SYSTEM
 
+# Reasoning models (gpt-oss, qwen3, Gemini 2.5) spend output tokens on reasoning before the
+# JSON, and those count toward max_tokens: a tight cap cuts the JSON off and the call fails
+# (BUG-069). The cap only bounds a runaway reply; a model stops when the JSON ends.
+CLASSIFIER_MAX_TOKENS = 1000
 logger = logging.getLogger(__name__)
 
 MAX_CONCEPTS = 3
@@ -223,6 +227,9 @@ class ClassifyResult:
     # The model said off-topic but also picked a course concept confidently, and the pick won
     # (BUG-066). Recorded so the evaluation can count how often this rule fires (F5).
     on_topic_override: bool = False
+    # Why the classifier call failed when it did (the hybrid fallback answered instead). Kept so a
+    # rate-limited or broken classifier is visible in the trace instead of silently degrading.
+    error: str | None = None
 
 
 def shortlist_text(catalogue: Catalogue, ids: Sequence[str]) -> str:
@@ -280,6 +287,7 @@ async def classify(
             )
     if opts.opt_catalogue_shortlist and ranking is not None:
         shortlist = ranking.shortlist(opts.shortlist_k) or None
+    classifier_error: str | None = None
     try:
         result = await llm.complete(
             classifier_messages(
@@ -292,12 +300,14 @@ async def classify(
             ),
             schema=Classification,
             temperature=0.0,
-            max_tokens=300,
+            max_tokens=CLASSIFIER_MAX_TOKENS,
         )
         llm_results.append(result.with_(role="classifier"))
         parsed = result.data if isinstance(result.data, Classification) else None
-    except LLMError:
+    except LLMError as e:
         parsed = None
+        classifier_error = f"{type(e).__name__}: {e}"[:500]
+        logger.warning("classifier call failed, using the hybrid fallback: %s", classifier_error)
 
     picks: list[ConceptMatch] = []
     if parsed is not None:
@@ -344,7 +354,9 @@ async def classify(
     info = FallbackInfo(fulltext=fulltext, embedding=embedding, fused=[cid for cid, _ in fused])
     intent: Intent = parsed.intent if parsed is not None else heuristic_intent(question)
     if not fused:
-        return ClassifyResult(False, intent, [], "hybrid", info, llm_results, shortlist)
+        return ClassifyResult(
+            False, intent, [], "hybrid", info, llm_results, shortlist, error=classifier_error
+        )
     by_pick = {m.id: m for m in picks}
     best = fused[0][1]
     matched: list[ConceptMatch] = []
@@ -362,7 +374,9 @@ async def classify(
                 source="fusion",
             )
         )
-    return ClassifyResult(True, intent, matched, "hybrid", info, llm_results, shortlist)
+    return ClassifyResult(
+        True, intent, matched, "hybrid", info, llm_results, shortlist, error=classifier_error
+    )
 
 
 async def _embedding_candidates(

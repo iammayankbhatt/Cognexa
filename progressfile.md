@@ -1270,6 +1270,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-066 | 2026-12-11 | F1 (since 6) | S2 | backend / classifier | The local model answered `is_on_topic: false` while picking `call_stack` at 0.9, so the tutor would have declined the canonical recursion question | Fixed | `feat(providers)` | `tests/test_tutor_pipeline.py::test_off_topic_with_a_confident_course_concept_is_answered` |
 | BUG-067 | 2026-12-11 | F1 | S4 | frontend | The new "Local model" badge squeezed the tutor header, wrapping "Why this answer?" onto two lines | Fixed | `feat(web)` | Seen in the real-run screenshot; the button no longer shrinks or wraps |
 | BUG-068 | 2026-12-11 | F1 | S3 | frontend / a11y | CI e2e failed after the F1 push (run 48776417209): the "Unavailable" badge on the AI providers page had 3.9:1 contrast in Neon Noir. Local runs passed because every provider was available here | Fixed | `fix(web)` | `e2e/a11y.spec.ts` (CI has no providers, so the badge is always scanned there) |
+| BUG-069 | 2026-12-11 | F2 (since 6) | S2 | backend / classifier | On `openai/gpt-oss-120b` the classifier failed on 6 of the first 11 baseline items and the tutor silently answered from the hybrid fallback; nothing recorded why | Fixed | `fix(tutor)` | `tests/test_classifier_failure.py` (failed call recorded in the trace; JSON caps leave room for reasoning) |
 
 ### 7.2 Bug details
 
@@ -2037,6 +2038,17 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 - **Commit:** `fix(web)`
 - **Lesson / pattern to avoid:** before pushing UI that depends on configuration, run the browser tests in the configuration CI has (no keys, no local services).
 
+#### BUG-069 — Classifier JSON cut off by reasoning tokens; fallback hid the failure
+- **Found:** 2026-12-11, F2, while checking the first Groq baseline run (`evaluation/reports/20261211-tp-baseline/NOTE.md`)
+- **Severity / Area:** S2 / backend, classifier (production: a weaker classification without any sign of it)
+- **Symptom:** from item ts-010 on, every item had `classification_path: hybrid` and no classifier call in its log, while the answer calls succeeded.
+- **Root cause:** `openai/gpt-oss-120b` is a reasoning model: it writes 200-330 reasoning tokens before the JSON, and they count toward `max_tokens`. The classifier allowed 300, the controller 200 and the judge 400. A cut-off JSON reply is rejected by Groq with HTTP 400 "Failed to validate JSON / Failed to generate JSON", a fatal error the router does not retry, and `classify()` swallowed the `LLMError` and used the hybrid fallback. Reproduced by hand: the same 400 on ts-029, ts-031 and ts-033; with room to finish, ts-031 and ts-033 needed 381 and 416 output tokens. "Unnamed prerequisite" questions make the model reason longer, so the failures clustered there.
+- **Fix:** caps `CLASSIFIER_MAX_TOKENS=1000`, `CONTROLLER_MAX_TOKENS=800`, `JUDGE_MAX_TOKENS=1200` (a cap is a ceiling, not a cost: a model stops when the JSON ends); the classifier error is logged and kept in the trace (`classifier_error`); `scripts/token_profile.py` counts such an attempt as failed instead of measuring the fallback. The aborted run is kept with a note; the baseline was re-run from scratch.
+- **Files changed:** `app/tutor/classify.py`, `app/tutor/controller.py`, `app/quiz/judge.py`, `app/tutor/trace.py`, `app/tutor/pipeline.py`, `scripts/token_profile.py`
+- **Regression test:** `tests/test_classifier_failure.py`
+- **Commit:** `fix(tutor)`
+- **Lesson / pattern to avoid:** a fallback that hides its cause hides bugs. Record why a fallback ran. With reasoning models, size `max_tokens` for reasoning plus output.
+
 ---
 
 ## 8. Decisions Log (lightweight ADRs)
@@ -2122,6 +2134,11 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-077 | 2026-12-11 | The runtime provider choice is one row in the existing `app_settings` table (key `ai.providers`); each AI request compares it with what is running and rebuilds only changed roles | A new table (the F1 prompt suggested one, but it already existed); restart to apply; an in-process-only setting | Takes effect on the next request in every process, env stays the default | One small query per AI request |
 | DEC-078 | 2026-12-11 | Provider + model are part of every response and classification cache key; fallback answers are not cached | Clear the cache on every change | An answer is never attributed to a model that did not write it, and switching back reuses earlier entries | Fewer cache hits right after a switch |
 | DEC-079 | 2026-12-11 | An Ollama read timeout is fatal (no retry), a refused connection is retryable; default timeout 600 s | Treat both as retryable | A cold load took 291 s here; retrying a slow generation only starts it again | A hung server is noticed late |
+| DEC-080 | 2026-12-11 | F2 item split, made once with seed 2026 and committed (`evaluation/configs/f2_split.json`): 25 dev items (stratified) used only to tune thresholds; the other 60 are reporting items, from which a stratified 30-item sample is the default token-profile set (`--all` = all 60) | Tune on the reporting items; random rather than stratified sample | Thresholds tuned on the items they are reported on overstate their effect; stratifying keeps every category (5 off-topic) in a 30-item sample | Dev items never appear in a results table |
+| DEC-081 | 2026-12-11 | `token_profile.py` waits out per-minute limits instead of failing turns (router patience: 6 attempts, backoff up to 30 s, breaker at 12; client-side TPM/RPM throttle), stops cleanly on a daily limit (`--resume` the next day), and counts an attempt whose classifier failed as failed (BUG-069); every attempt stays in `raw/` and the summary uses each item's final attempt | Fail fast and re-run failed items later | A turn (about 10K tokens) is more than Groq's 8K free TPM, so 429s are normal; re-running only "bad" items is forbidden (§10), retrying provider errors in place is not | Runs are slow (about 1.5 min a turn on Groq free) and can span days |
+| DEC-082 | 2026-12-11 | Per-optimisation quality checks are `--retrieval-only` runs (classifier + controller, no answer call) compared with the baseline's retrieval metrics on the same items; full turns only for the baseline, the final configuration and the history scenario | Full turns for every optimisation | Groq free allows 200K tokens a day, about 20 full turns; the acceptance metrics (acc@1, prerequisite hit rate) do not depend on the answer call | Answer-token savings of a retrieval-side flag show only in the final full run |
+| DEC-083 | 2026-12-11 | F2 runs use Gemini `gemini-embedding-001` for embeddings on every provider; the skip thresholds are stored with that model name and do nothing under another model | Each provider's own embeddings | Holds retrieval fixed so a generator comparison measures the generator; similarities from different models are not comparable | Re-tune the skip thresholds (dev split) before turning the flag on with another embedding model |
+| DEC-084 | 2026-12-11 | The six F2 flags are committed as one `feat(tutor)` commit (all default off, off = byte-identical baseline prompts, snapshot-tested); measurement and acceptance follow as one commit per optimisation | One code commit per flag, as the F2 prompt asks | The flags share `options.py`, `classify.py` and `pipeline.py`; splitting the code by flag would produce intermediate commits nobody ran | Per-flag history is in the measurement commits and the summary report |
 
 ---
 

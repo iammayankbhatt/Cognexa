@@ -97,6 +97,7 @@ class RetrievalTrace(BaseModel):
     classifier_skipped: bool = False
     # The classifier said off-topic but a confident course-concept pick overrode it (BUG-066).
     on_topic_override: bool = False
+    classifier_error: str | None = None  # the classifier call failed; the hybrid fallback answered
     depth: int = 2
     concepts: list[TraceConcept] = Field(default_factory=list)
     controller: list[ControllerStep] = Field(default_factory=list)
