@@ -86,8 +86,23 @@ class Settings(BaseSettings):
     plain_rag_top_k: int = 6
     tutor_history_turns: int = 4
 
-    # Token optimisation (Finish Mode F2, app/tutor/options.py).
+    # Token optimisation (Finish Mode F2, app/tutor/options.py). Each OPT_* flag is measured on
+    # and off in evaluation/reports/*-token-optimisation/summary.md.
     token_estimator: str = "chars4"  # "chars4" | "calibrated" (app/llm/tokens.py)
+    opt_catalogue_shortlist: bool = False
+    shortlist_k: int = 12
+    opt_skip_classifier_when_confident: bool = False
+    # Tuned on the dev split for one embedding model (scripts/tune_skip_classifier.py); skipping
+    # never happens with another embedding model.
+    skip_classifier_min_similarity: float = 1.0
+    skip_classifier_min_margin: float = 1.0
+    skip_classifier_embedding_model: str | None = None
+    opt_intent_budget: bool = False
+    intent_budgets: dict[str, int] = {}  # JSON, e.g. {"explain": 2000}; missing intents: defaults
+    opt_history_compact: bool = False
+    history_keep_turns: int = 2
+    opt_prompt_trim: bool = False
+    opt_prompt_cache_order: bool = False
 
     # Mastery model (Phase 8, docs/ARCHITECTURE.md "Mastery model").
     mastery_learning_rate: float = 0.3

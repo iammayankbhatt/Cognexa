@@ -197,6 +197,7 @@ async def test_off_topic_with_a_confident_course_concept_is_answered(
     trace = done(await run(pipeline, TurnInput(question=question, agentic=False))).trace
     assert trace.is_on_topic is answered
     assert [m.id for m in trace.matched] == (["call_stack"] if answered else [])
+    assert trace.on_topic_override is answered  # recorded, so F5 can count it
 
 
 async def test_fake_classifier_off_topic_and_follow_up(dsa: InMemoryGraph) -> None:

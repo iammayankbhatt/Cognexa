@@ -51,6 +51,8 @@ from app.tutor.pipeline import (
 from app.tutor.plain_rag import EmbeddingSpaceEmptyError, VectorSearch
 from app.tutor.repository import ChatRepository
 from app.tutor.trace import Mode, RetrievalTrace
+from app.tutor.trimmed_prompts import GRAPHRAG_SYSTEM as TRIMMED_GRAPHRAG_SYSTEM
+from app.tutor.trimmed_prompts import PLAIN_RAG_SYSTEM as TRIMMED_PLAIN_RAG_SYSTEM
 from app.usage.guard import Ticket, UsageGuard
 
 logger = logging.getLogger(__name__)
@@ -322,6 +324,9 @@ class TutorService:
         return len(calls)
 
     def _system_prompt(self, mode: Mode) -> str:
+        """The system prompt the answer saw, for the leak check on the output."""
+        if self.pipeline.options.opt_prompt_trim:
+            return TRIMMED_GRAPHRAG_SYSTEM if mode == "graphrag" else TRIMMED_PLAIN_RAG_SYSTEM
         return GRAPHRAG_SYSTEM if mode == "graphrag" else PLAIN_RAG_SYSTEM
 
     async def _save_answer(self, prep: PreparedTurn, done: DoneEvent) -> dict[str, Any]:

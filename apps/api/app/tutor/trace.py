@@ -95,6 +95,8 @@ class RetrievalTrace(BaseModel):
     # catalogue) and whether a decisive hybrid ranking made the classifier call unnecessary.
     shortlist: list[str] | None = None
     classifier_skipped: bool = False
+    # The classifier said off-topic but a confident course-concept pick overrode it (BUG-066).
+    on_topic_override: bool = False
     depth: int = 2
     concepts: list[TraceConcept] = Field(default_factory=list)
     controller: list[ControllerStep] = Field(default_factory=list)

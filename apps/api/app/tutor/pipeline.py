@@ -37,6 +37,7 @@ from app.tutor.classify import classify
 from app.tutor.controller import EXPANDED_DEPTH, MAX_STEPS, decide
 from app.tutor.gather import Gathered, fill_budget, gather
 from app.tutor.graph_source import TutorGraph
+from app.tutor.history import compact_history
 from app.tutor.options import TutorOptions
 from app.tutor.plain_rag import VectorSearch
 from app.tutor.trace import Mode, ModelCall, RetrievalTrace
@@ -212,8 +213,15 @@ class TutorPipeline:
                 yield e
 
     # ------------------------------------------------------------------ graphrag
+    def _history(self, turn: TurnInput) -> list[Message]:
+        """The earlier turns sent to the models (compacted with OPT_HISTORY_COMPACT)."""
+        if self.options.opt_history_compact:
+            return compact_history(turn.history, self.options.history_keep_turns)
+        return list(turn.history)
+
     async def _graphrag(self, turn: TurnInput) -> AsyncIterator[Event]:
         calls = turn.calls
+        history = self._history(turn)
         trace = RetrievalTrace(
             mode="graphrag",
             question=turn.question,
@@ -238,12 +246,13 @@ class TutorPipeline:
             catalogue = await self.catalogues.get(self.graph, turn.subject_id)
             result = await classify(
                 question=turn.question,
-                history=turn.history,
+                history=history,
                 catalogue=catalogue,
                 llm=self.llm,
                 repo=self.graph,
                 embedder=self.embedder,
                 threshold=self.classify_threshold,
+                options=self.options,
             )
             calls.extend(result.llm_results)
             record_calls(trace, "classifier", result.llm_results)
@@ -252,7 +261,12 @@ class TutorPipeline:
             trace.classification_path = "llm" if result.path == "llm" else "hybrid"
             trace.matched = result.matched
             trace.fallback = result.fallback
+            trace.shortlist = result.shortlist
+            trace.classifier_skipped = result.skipped
+            trace.on_topic_override = result.on_topic_override
         trace.timings_ms["classify"] = _ms(t0)
+        budget = self.options.budget_for(trace.intent, self.context_budget)
+        trace.budget_tokens = budget
 
         if not trace.is_on_topic or not trace.matched:
             if not trace.matched:
@@ -267,9 +281,7 @@ class TutorPipeline:
         trace.timings_ms["traverse"] = _ms(t1)
         t2 = time.monotonic()
         estimator = self.estimator()
-        gathered = await gather(
-            self.graph, trace.concepts, trace.intent, self.context_budget, estimator
-        )
+        gathered = await gather(self.graph, trace.concepts, trace.intent, budget, estimator)
         trace.timings_ms["gather"] = _ms(t2)
 
         # Response cache: only for self-contained first questions (no history, no diagnostic).
@@ -305,6 +317,7 @@ class TutorPipeline:
                     step=step_count,
                     allow_diagnostic=True,
                     results=calls,
+                    trim=self.options.opt_prompt_trim,
                 )
                 record_calls(trace, "controller", calls[made:])
                 trace.controller.append(step)
@@ -314,7 +327,7 @@ class TutorPipeline:
                         self.graph, trace.matched, turn.mastery, depth=trace.depth
                     )
                     gathered = await gather(
-                        self.graph, trace.concepts, trace.intent, self.context_budget, estimator
+                        self.graph, trace.concepts, trace.intent, budget, estimator
                     )
                     continue  # decide once more with the bigger context (bounded by MAX_STEPS)
                 break
@@ -449,8 +462,10 @@ class TutorPipeline:
             question=question,
             context=gathered.blocks,
             concepts=trace.concepts,
-            history=turn.history,
+            history=self._history(turn),
             diagnostic=diagnostic,
+            trim=self.options.opt_prompt_trim,
+            cache_order=self.options.opt_prompt_cache_order,
         )
         t0 = time.monotonic()
         filt = TrailerFilter()

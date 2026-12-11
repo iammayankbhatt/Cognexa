@@ -23,6 +23,7 @@ from app.llm.fake import register_fake_responder
 from app.llm.router import LLMRouter
 from app.llm.types import LLMResult, Message
 from app.tutor.trace import Action, ControllerStep, Intent, TraceConcept
+from app.tutor.trimmed_prompts import CONTROLLER_SYSTEM as TRIMMED_CONTROLLER_SYSTEM
 
 MAX_STEPS = 2
 EXPANDED_DEPTH = 3
@@ -59,6 +60,7 @@ def controller_messages(
     depth: int,
     step: int,
     allow_diagnostic: bool,
+    trim: bool = False,
 ) -> list[Message]:
     lines = [f"Intent: {intent}", f"Traversal depth: {depth} (max {EXPANDED_DEPTH})"]
     for c in concepts:
@@ -77,7 +79,8 @@ def controller_messages(
     if depth >= EXPANDED_DEPTH:
         lines.append("expand_traversal is not available (already at max depth).")
     user = "<plan_input>\n" + "\n".join(lines) + "\n</plan_input>\n\n" + wrap_question(question)
-    return [Message("system", CONTROLLER_SYSTEM), Message("user", user)]
+    system = TRIMMED_CONTROLLER_SYSTEM if trim else CONTROLLER_SYSTEM
+    return [Message("system", system), Message("user", user)]
 
 
 # ---------------------------------------------------------------- fake responder
@@ -136,6 +139,7 @@ async def decide(
     step: int,
     allow_diagnostic: bool,
     results: list[LLMResult],
+    trim: bool = False,
 ) -> ControllerStep:
     """One controller call, with its decision checked against what is allowed."""
     try:
@@ -148,6 +152,7 @@ async def decide(
                 depth=depth,
                 step=step,
                 allow_diagnostic=allow_diagnostic,
+                trim=trim,
             ),
             schema=ControllerDecision,
             temperature=0.0,

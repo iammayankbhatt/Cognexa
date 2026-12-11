@@ -25,13 +25,15 @@ from app.llm.errors import LLMError
 from app.llm.fake import register_fake_responder
 from app.llm.router import LLMRouter
 from app.llm.types import LLMResult, Message
-from app.tutor.catalogue import Catalogue
+from app.tutor.catalogue import CATALOGUE_HEADER, Catalogue, catalogue_line
 from app.tutor.graph_source import TutorGraph
+from app.tutor.hybrid import HybridRanking, hybrid_rank, query_text, rrf
+from app.tutor.options import TutorOptions
 from app.tutor.trace import ConceptMatch, FallbackInfo, Intent
+from app.tutor.trimmed_prompts import CLASSIFIER_SYSTEM as TRIMMED_CLASSIFIER_SYSTEM
 
 logger = logging.getLogger(__name__)
 
-RRF_K = 60
 MAX_CONCEPTS = 3
 EMBEDDING_MIN_SIMILARITY = 0.25  # below this an embedding "match" is noise
 RELATIVE_CUTOFF = 0.35  # LLM picks this far below the best pick are dropped
@@ -75,15 +77,33 @@ def on_topic(parsed: Classification, catalogue: Catalogue, threshold: float) -> 
     )
 
 
+_CATALOGUE_SECTION = "Concept catalogue:\n<catalogue>\n{catalogue}\n</catalogue>\n\n"
+_CATALOGUE_IN_USER = "The concept catalogue is inside <catalogue> tags in the user message.\n\n"
+
+
 def classifier_messages(
-    catalogue: Catalogue, question: str, history: Sequence[Message]
+    catalogue: Catalogue,
+    question: str,
+    history: Sequence[Message],
+    *,
+    catalogue_text: str | None = None,
+    trim: bool = False,
+    cache_order: bool = False,
 ) -> list[Message]:
+    """`catalogue_text` replaces the full catalogue (OPT_CATALOGUE_SHORTLIST); `trim` uses the
+    shorter wording (OPT_PROMPT_TRIM); `cache_order` moves a shortlist, which changes with every
+    question, from the system prompt into the user message so the system prompt stays the same
+    and a provider's prefix cache can reuse it (OPT_PROMPT_CACHE_ORDER)."""
+    template = TRIMMED_CLASSIFIER_SYSTEM if trim else CLASSIFIER_SYSTEM
+    text = catalogue_text if catalogue_text is not None else catalogue.text
     turns = "\n".join(f"{m.role}: {m.content[:400]}" for m in history)
     user = (f"<history>\n{turns}\n</history>\n\n" if turns else "") + wrap_question(question)
-    return [
-        Message("system", CLASSIFIER_SYSTEM.replace("{catalogue}", catalogue.text)),
-        Message("user", user),
-    ]
+    if cache_order and catalogue_text is not None:
+        system = template.replace(_CATALOGUE_SECTION, _CATALOGUE_IN_USER)
+        user = f"<catalogue>\n{text}\n</catalogue>\n\n" + user
+    else:
+        system = template.replace("{catalogue}", text)
+    return [Message("system", system), Message("user", user)]
 
 
 # ---------------------------------------------------------------- heuristics (fallback + fake)
@@ -158,7 +178,8 @@ _HISTORY_TAG = re.compile(r"<history>(.*?)</history>", re.DOTALL)
 
 def fake_classify(messages: Sequence[Message], _schema: dict[str, Any]) -> dict[str, Any]:
     """FakeProvider responder: keyword/alias matching against the catalogue in the prompt."""
-    system = next((m.content for m in messages if m.role == "system"), "")
+    # the catalogue is in the system prompt, or in the user message (OPT_PROMPT_CACHE_ORDER)
+    system = "\n".join(m.content for m in messages)
     user = "\n".join(m.content for m in messages if m.role == "user")
     rows = [
         (cid, name.strip(), [p.strip() for p in f"{aliases};{keywords}".split(";") if p.strip()])
@@ -186,15 +207,6 @@ def fake_classify(messages: Sequence[Message], _schema: dict[str, Any]) -> dict[
 register_fake_responder("Classification", fake_classify)
 
 
-def rrf(rankings: Sequence[Sequence[str]], k: int = RRF_K) -> list[tuple[str, float]]:
-    """Reciprocal-rank fusion: score(id) = sum over lists of 1 / (k + rank)."""
-    scores: dict[str, float] = {}
-    for ranking in rankings:
-        for rank, cid in enumerate(dict.fromkeys(ranking), start=1):
-            scores[cid] = scores.get(cid, 0.0) + 1.0 / (k + rank)
-    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
-
-
 # ---------------------------------------------------------------- the stage
 
 
@@ -206,6 +218,19 @@ class ClassifyResult:
     path: str  # "llm" | "hybrid"
     fallback: FallbackInfo | None = None
     llm_results: list[LLMResult] = field(default_factory=list)
+    shortlist: list[str] | None = None  # candidates shown to the classifier (None = all)
+    skipped: bool = False  # the classifier call was skipped (decisive hybrid ranking)
+    # The model said off-topic but also picked a course concept confidently, and the pick won
+    # (BUG-066). Recorded so the evaluation can count how often this rule fires (F5).
+    on_topic_override: bool = False
+
+
+def shortlist_text(catalogue: Catalogue, ids: Sequence[str]) -> str:
+    """The catalogue restricted to `ids`, in catalogue order (not rank order, so the list's order
+    does not hint at an answer)."""
+    keep = set(ids)
+    lines = [catalogue_line(c) for c in catalogue.concepts if c.id in keep]
+    return "\n".join([CATALOGUE_HEADER, *lines])
 
 
 async def classify(
@@ -217,12 +242,54 @@ async def classify(
     repo: TutorGraph | None,
     embedder: EmbeddingProvider | None,
     threshold: float,
+    options: TutorOptions | None = None,
 ) -> ClassifyResult:
+    opts = options or TutorOptions()
     llm_results: list[LLMResult] = []
     parsed: Classification | None = None
+    ranking: HybridRanking | None = None
+    shortlist: list[str] | None = None
+    skip = opts.skip_thresholds
+    if opts.opt_catalogue_shortlist or skip is not None:
+        ranking = await hybrid_rank(
+            query=query_text(question, history),
+            catalogue=catalogue,
+            repo=repo,
+            embedder=embedder,
+            k=max(opts.shortlist_k, 5),
+        )
+    if skip is not None and ranking is not None and not history and embedder is not None:
+        # A follow-up can depend on the conversation, so only first questions are skipped.
+        top = skip.decisive(ranking, f"{embedder.name}:{embedder.model}")
+        if top is not None:
+            sim = ranking.embedding[0][1]
+            match = ConceptMatch(
+                id=top,
+                name=catalogue.name(top),
+                confidence=round(max(0.0, min(1.0, sim)), 3),
+                reason="full-text and embedding search agree decisively",
+                source="fusion",
+            )
+            info = FallbackInfo(
+                fulltext=[c for c, _ in ranking.fulltext[:5]],
+                embedding=[c for c, _ in ranking.embedding[:5]],
+                fused=[top],
+            )
+            return ClassifyResult(
+                True, heuristic_intent(question), [match], "hybrid", info, [], None, True
+            )
+    if opts.opt_catalogue_shortlist and ranking is not None:
+        shortlist = ranking.shortlist(opts.shortlist_k) or None
     try:
         result = await llm.complete(
-            classifier_messages(catalogue, question, history),
+            classifier_messages(
+                catalogue,
+                question,
+                history,
+                catalogue_text=shortlist_text(catalogue, shortlist) if shortlist else None,
+                trim=opts.opt_prompt_trim,
+                cache_order=opts.opt_prompt_cache_order,
+            ),
             schema=Classification,
             temperature=0.0,
             max_tokens=300,
@@ -249,34 +316,35 @@ async def classify(
                 )
         picks.sort(key=lambda m: -m.confidence)
         if not on_topic(parsed, catalogue, threshold):
-            return ClassifyResult(False, parsed.intent, [], "llm", None, llm_results)
+            return ClassifyResult(False, parsed.intent, [], "llm", None, llm_results, shortlist)
+        overridden = not parsed.is_on_topic
         if picks and picks[0].confidence >= threshold:
             # Keep picks close to the best one; a far weaker extra concept only adds noise.
-            top = picks[0].confidence
-            close = [m for m in picks if m.confidence >= top - RELATIVE_CUTOFF]
+            best_conf = picks[0].confidence
+            close = [m for m in picks if m.confidence >= best_conf - RELATIVE_CUTOFF]
             return ClassifyResult(
-                True, parsed.intent, close[:MAX_CONCEPTS], "llm", None, llm_results
-            )
+                True, parsed.intent, close[:MAX_CONCEPTS], "llm", None, llm_results, shortlist,
+                on_topic_override=overridden,
+            )  # fmt: skip
 
     # ---- hybrid fallback: fulltext + description embeddings (+ weak LLM picks), fused by RRF
     fulltext: list[str] = []
-    if repo is not None:
+    embedding: list[str] = []
+    if ranking is not None and not history:
+        # same query as the fallback's: reuse the searches instead of running them again
+        fulltext = [cid for cid, _ in ranking.fulltext[:5]]
+        embedding = [cid for cid, sim in ranking.embedding[:5] if sim >= EMBEDDING_MIN_SIMILARITY]
+    elif repo is not None:
         fulltext = [cid for cid, _ in await repo.search_concepts(catalogue.subject_id, question, 5)]
         fulltext = [cid for cid in fulltext if cid in catalogue.by_id]
-    embedding: list[str] = []
-    if embedder is not None and catalogue.concepts:
-        try:
-            qvec = (await embedder.embed_queries([question]))[0]
-            nearest = await catalogue.nearest(qvec, embedder, k=5)
-            embedding = [cid for cid, sim in nearest if sim >= EMBEDDING_MIN_SIMILARITY]
-        except Exception:  # embeddings down or misconfigured: fulltext alone still works
-            logger.warning("classifier embedding fallback failed", exc_info=True)
+    if ranking is None or history:
+        embedding = await _embedding_candidates(question, catalogue, embedder)
     rankings = [r for r in ([m.id for m in picks], fulltext, embedding) if r]
     fused = rrf(rankings)[:MAX_CONCEPTS]
     info = FallbackInfo(fulltext=fulltext, embedding=embedding, fused=[cid for cid, _ in fused])
     intent: Intent = parsed.intent if parsed is not None else heuristic_intent(question)
     if not fused:
-        return ClassifyResult(False, intent, [], "hybrid", info, llm_results)
+        return ClassifyResult(False, intent, [], "hybrid", info, llm_results, shortlist)
     by_pick = {m.id: m for m in picks}
     best = fused[0][1]
     matched: list[ConceptMatch] = []
@@ -294,4 +362,18 @@ async def classify(
                 source="fusion",
             )
         )
-    return ClassifyResult(True, intent, matched, "hybrid", info, llm_results)
+    return ClassifyResult(True, intent, matched, "hybrid", info, llm_results, shortlist)
+
+
+async def _embedding_candidates(
+    question: str, catalogue: Catalogue, embedder: EmbeddingProvider | None
+) -> list[str]:
+    embedding: list[str] = []
+    if embedder is not None and catalogue.concepts:
+        try:
+            qvec = (await embedder.embed_queries([question]))[0]
+            nearest = await catalogue.nearest(qvec, embedder, k=5)
+            embedding = [cid for cid, sim in nearest if sim >= EMBEDDING_MIN_SIMILARITY]
+        except Exception:  # embeddings down or misconfigured: fulltext alone still works
+            logger.warning("classifier embedding fallback failed", exc_info=True)
+    return embedding

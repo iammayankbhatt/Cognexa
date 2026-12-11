@@ -21,6 +21,8 @@ from app.guardrails.prompts import (
 )
 from app.llm.types import Message
 from app.tutor.trace import TraceConcept
+from app.tutor.trimmed_prompts import GRAPHRAG_SYSTEM as TRIMMED_GRAPHRAG_SYSTEM
+from app.tutor.trimmed_prompts import PLAIN_RAG_SYSTEM as TRIMMED_PLAIN_RAG_SYSTEM
 
 TRAILER_OPEN = "<followups>"
 TRAILER_CLOSE = "</followups>"
@@ -91,13 +93,25 @@ def answer_messages(
     concepts: Sequence[TraceConcept] = (),
     history: Sequence[Message] = (),
     diagnostic: tuple[str, str] | None = None,
+    trim: bool = False,
+    cache_order: bool = False,
 ) -> list[Message]:
+    """`trim`: the shorter system prompts (OPT_PROMPT_TRIM). `cache_order`: the graph notes,
+    which change with every question, go to the user message instead of the end of the system
+    prompt, so the system prompt is identical across turns (OPT_PROMPT_CACHE_ORDER)."""
+    notes_block = ""
     if mode == "graphrag":
+        system = TRIMMED_GRAPHRAG_SYSTEM if trim else GRAPHRAG_SYSTEM
         notes = graph_notes(concepts)
-        system = GRAPHRAG_SYSTEM + (f"\n\nGraph notes:\n{notes}" if notes else "")
+        if notes:
+            notes_block = f"Graph notes:\n{notes}"
     else:
-        system = PLAIN_RAG_SYSTEM
+        system = TRIMMED_PLAIN_RAG_SYSTEM if trim else PLAIN_RAG_SYSTEM
     user = render_context(context) + "\n\n" + wrap_question(question)
+    if notes_block and cache_order:
+        user = notes_block + "\n\n" + user
+    elif notes_block:
+        system += "\n\n" + notes_block
     if diagnostic is not None:
         asked, reply = diagnostic
         user += (
