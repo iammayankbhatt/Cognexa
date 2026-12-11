@@ -47,7 +47,7 @@ The browser never talks to Neo4j or an LLM directly. Details, sequence diagrams,
 | Backend | Python 3.12 · FastAPI · Pydantic v2 · SQLAlchemy 2 Core (async) + asyncpg · official neo4j driver · uv |
 | Data | Neo4j 5 (AuraDB Free) · Postgres + pgvector (Supabase) |
 | Auth / AI | Supabase Auth (email + Google) · Groq · Google Gemini (model ids from env vars) |
-| Quality | ruff · mypy · pytest (512 tests) · Vitest (215) · Playwright (52 e2e, axe accessibility) · GitHub Actions |
+| Quality | ruff · mypy · pytest (588 tests) · Vitest (226) · Playwright (52 e2e, axe accessibility) · GitHub Actions |
 
 ## Quick start (local, no API keys needed)
 
@@ -85,6 +85,47 @@ cd apps/web && npm install && npm run dev                                    # h
 ```
 
 With `LLM_PRIMARY_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake` (the defaults in `.env.example`) everything works offline: retrieval, traces, quizzes and recommendations are real, and answers are assembled from the retrieved notes. Add Groq and Gemini keys for real model answers ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2). Sign-up confirmation e-mails appear in the Supabase mail UI at <http://127.0.0.1:54324>. The docker Postgres on port **5433** is used by the test suite (`TEST_DATABASE_URL`).
+
+## Run fully offline with Ollama
+
+The tutor can answer from a model on your own machine: no API keys, no rate limits, and no question leaves the computer.
+
+1. Install [Ollama](https://ollama.com/download), start it, and pull a chat model and an embedding model. The embedding model must produce **768** numbers per text. The setup this was built and tried with:
+
+   ```bash
+   ollama pull qwen3:4b
+   ollama pull nomic-embed-text
+   ```
+
+2. Add to `apps/api/.env`:
+
+   ```bash
+   OLLAMA_BASE_URL=http://127.0.0.1:11434   # 127.0.0.1 avoids a delay with "localhost" on Windows
+   OLLAMA_CHAT_MODEL=qwen3:4b
+   OLLAMA_EMBED_MODEL=nomic-embed-text
+   LLM_PRIMARY_PROVIDER=ollama
+   LLM_PRIMARY_MODEL=
+   LLM_FALLBACK_PROVIDER=
+   LLM_JUDGE_PROVIDER=ollama
+   LLM_JUDGE_MODEL=
+   EMBEDDING_PROVIDER=ollama
+   EMBEDDING_MODEL=
+   ```
+
+3. Embed the course notes with that model, then check that a real call works:
+
+   ```bash
+   uv run --project apps/api python scripts/seed_vectors.py --embedding-provider ollama
+   uv run --project apps/api python scripts/llm_smoke.py --only ollama
+   ```
+
+Instead of editing `LLM_*` and `EMBEDDING_*`, an admin can switch providers while the app is running under **Admin → AI providers**; the environment stays the default. Each embedding model keeps its own set of vectors, so switching back and forth never mixes them.
+
+What to expect:
+
+- **It is slow on a small GPU.** Loading the model the first time can take several minutes, and on a 4 GB card a full tutor answer from `qwen3:4b` took over six minutes in our test, mostly spent "thinking" before any text appears. A model without a thinking mode is much quicker. `OLLAMA_KEEP_ALIVE` controls how long a model stays loaded.
+- **Small models are weaker** than the hosted ones, both at matching a question to concepts and at writing the answer.
+- **It only works where the API can reach Ollama.** A deployed API (Render) cannot reach a model on your laptop; the admin page says so.
 
 ## Checks
 

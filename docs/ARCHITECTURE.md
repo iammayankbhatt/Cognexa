@@ -16,6 +16,7 @@ flowchart LR
   cognexa -->|sign-up, sign-in, JWT| supa[("Supabase Auth")]
   cognexa -->|chat completions| groq["Groq API"]
   cognexa -->|fallback completions + embeddings| gemini["Google Gemini API"]
+  cognexa -.->|optional: completions + embeddings on the same machine| ollama["Ollama (local)"]
   gh["GitHub Actions"] -->|CI on every push, daily keep-alive| cognexa
 ```
 
@@ -40,6 +41,7 @@ flowchart TB
   neo[("Neo4j AuraDB Free<br/>concept graph + content chunks")]
   groq["Groq"] 
   gemini["Gemini"]
+  ollama["Ollama<br/>local only"]
 
   web -->|sign-in, session refresh| supaauth
   web -->|HTTPS JSON + SSE, Bearer JWT| api
@@ -48,9 +50,22 @@ flowchart TB
   api -->|neo4j async driver| neo
   llm --> groq
   llm --> gemini
+  llm -.-> ollama
 ```
 
 Two retrieval modes run side by side over the **same chunks** (DEC-005): `graphrag` (the product) and `plain_rag` (pgvector similarity, the evaluation baseline).
+
+### Choosing providers
+
+Four roles each have a provider and a model: **chat primary**, **chat fallback**, **judge** and **embeddings**. Providers are Groq, Gemini, Ollama (local) and an offline fake for tests.
+
+- The environment gives the defaults (`LLM_*`, `EMBEDDING_*`). An admin can override any role under *Admin → AI providers*; only providers that are configured and reachable can be picked, and each change is written to the audit log.
+- The override is stored in `app_settings` (key `ai.providers`). Each AI request first compares it with what the process is running and rebuilds only the roles that changed (`app/llm/runtime.py`), so a change applies to the next request without a restart.
+- Response and classification cache keys include the provider and model, so an answer written by one model is never served as another's. Answers from the fallback are not cached.
+- Every model call is recorded with its provider and model, both in `llm_calls` (the usage dashboard) and in the answer's trace ("Why this answer?"). The tutor shows a *Local model* badge when the primary is Ollama.
+- Students cannot choose providers. The evaluation harness can, per run, with command-line flags.
+
+Ollama is called through its native API (`/api/chat`, `/api/embed`) because the context window (`num_ctx`) can only be set there.
 
 ## 3. The GraphRAG pipeline
 
@@ -126,12 +141,13 @@ R1 ties are broken by the most practised-but-weak concepts on the path, then the
 
 ## 5. Postgres data model
 
-Supabase Postgres holds users and everything they do, plus a mirror of concepts and the chunks with their embeddings (pgvector, `vector(768)`, DEC-014). Row-level security is on for every table; backend-only tables are also revoked from the `authenticated` role. Every content and learning row carries `subject_id`.
+Supabase Postgres holds users and everything they do, plus a mirror of concepts and the chunks with their embeddings (pgvector, `vector(768)`, DEC-014). Vectors live in `chunk_embeddings`, one row per chunk **and embedding model**; a search only reads the rows of the active model, because vectors from different models cannot be compared. If the active model has no rows yet, plain RAG says so and names the seeding command. Row-level security is on for every table; backend-only tables are also revoked from the `authenticated` role. Every content and learning row carries `subject_id`.
 
 ```mermaid
 erDiagram
   subjects ||--o{ concepts : has
   concepts ||--o{ content_chunks : "split into"
+  content_chunks ||--o{ chunk_embeddings : "embedded as"
   concepts ||--o{ questions : "assessed by"
   profiles ||--o{ quiz_sessions : takes
   quiz_sessions ||--o{ quiz_answers : contains
@@ -167,7 +183,13 @@ erDiagram
     text concept_id FK
     text kind
     text text
+    text content_hash
+  }
+  chunk_embeddings {
+    text chunk_id PK
+    text embedding_model PK
     vector embedding
+    text content_hash "stale when it differs from the chunk's"
   }
   questions {
     text id PK
@@ -251,7 +273,7 @@ flowchart LR
   md --> rs["run_content_snippets.py<br/>run every Python/C++ block,<br/>check code_output answers"]
   vg --> sn["seed_neo4j.py<br/>Subject, Concept, edges, Chunk"]
   vc --> sp["seed_postgres.py<br/>concept mirror, chunks, questions,<br/>cache invalidation"]
-  sp --> sv["seed_vectors.py<br/>embed new / changed chunks only"]
+  sp --> sv["seed_vectors.py<br/>embed new / changed chunks,<br/>per embedding model"]
   sn --> neo[("Neo4j")]
   sp --> pg[("Postgres")]
   sv --> pg
