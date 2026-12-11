@@ -200,3 +200,41 @@ def test_budget_follows_the_estimator() -> None:
     assert fill_budget([(chunk, None)], 150).used_tokens == 100
     two = TokenEstimator(Calibration(chars_per_token=2.0, n=1))
     assert fill_budget([(chunk, None)], 150, two).used_tokens == 0  # does not fit; too short to cut
+
+
+# ---------------------------------------------------------------- reasoning effort (F2 flag g)
+
+
+async def test_groq_sends_reasoning_effort_only_when_set_and_keeps_response_meta() -> None:
+    body = {
+        "id": "chatcmpl-1",
+        "service_tier": "on_demand",
+        "x_groq": {"id": "req_1"},
+        "choices": [{"message": {"content": "{}", "reasoning": "think think"}}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+    }
+    client, seen = mock(lambda r: httpx.Response(200, json=body))
+    p = GroqProvider("g", "k", "https://groq.test/openai/v1", client=client)
+    default = await p.complete(MSGS, CallOptions())
+    await p.complete(MSGS, CallOptions(reasoning_effort="low"))
+    sent = [json.loads(r.content) for r in seen]
+    assert "reasoning_effort" not in sent[0]  # provider default: not sent at all
+    assert sent[1]["reasoning_effort"] == "low"
+    meta = default.provider_meta
+    assert meta["service_tier"] == "on_demand" and meta["x_groq"] == {"id": "req_1"}
+    assert meta["reasoning_chars"] == len("think think") and "choices" not in meta
+    assert "reasoning" in meta["message_fields"] and "think" not in json.dumps(meta)
+
+
+async def test_router_passes_reasoning_effort_to_the_provider() -> None:
+    seen: list[CallOptions] = []
+
+    class Recorder(FakeProvider):
+        async def complete(self, messages, options):  # type: ignore[no-untyped-def]
+            seen.append(options)
+            return await super().complete(messages, options)
+
+    router = LLMRouter([Recorder()])
+    await router.complete(MSGS, reasoning_effort="low")
+    await router.complete(MSGS)
+    assert [o.reasoning_effort for o in seen] == ["low", None]

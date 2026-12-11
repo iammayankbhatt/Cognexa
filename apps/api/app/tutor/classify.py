@@ -301,6 +301,7 @@ async def classify(
             schema=Classification,
             temperature=0.0,
             max_tokens=CLASSIFIER_MAX_TOKENS,
+            reasoning_effort=opts.reasoning_effort,
         )
         llm_results.append(result.with_(role="classifier"))
         parsed = result.data if isinstance(result.data, Classification) else None

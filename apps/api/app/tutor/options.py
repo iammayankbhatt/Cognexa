@@ -51,6 +51,13 @@ class TutorOptions:
     # (f) Keep system prompts identical across turns (dynamic parts moved to the user message), so
     # a provider's automatic prefix cache can reuse them.
     opt_prompt_cache_order: bool = False
+    # (g) Reasoning effort sent with the classifier and controller calls ("low" | "medium" |
+    # "high", Groq gpt-oss only). Empty = not sent: the provider's default applies.
+    opt_reasoning_effort: str = ""
+
+    @property
+    def reasoning_effort(self) -> str | None:
+        return self.opt_reasoning_effort or None
 
     @classmethod
     def from_settings(cls, settings: Settings) -> TutorOptions:
@@ -68,6 +75,7 @@ class TutorOptions:
             history_keep_turns=settings.history_keep_turns,
             opt_prompt_trim=settings.opt_prompt_trim,
             opt_prompt_cache_order=settings.opt_prompt_cache_order,
+            opt_reasoning_effort=settings.opt_reasoning_effort,
         )
 
     @property

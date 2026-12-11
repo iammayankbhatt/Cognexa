@@ -36,8 +36,30 @@ def _retry_after(response: httpx.Response) -> float | None:
         return None
 
 
+def schema_instruction(schema: dict[str, Any]) -> str:
+    """The system message added to a JSON call (Groq's JSON mode does not take a schema)."""
+    return "Reply with a single JSON object that matches this JSON Schema: " + json.dumps(
+        schema, separators=(",", ":")
+    )
+
+
+def _meta(body: dict[str, Any], message: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The response's non-content fields (ids, service tier, x_groq, a reported reasoning effort)
+    plus which fields the message carried, for the evaluation logs. Reasoning text is not kept."""
+    meta = {k: v for k, v in body.items() if k not in ("choices", "usage")}
+    if message is not None:
+        meta["message_fields"] = sorted(message)
+        meta["reasoning_chars"] = len(str(message.get("reasoning") or ""))
+    return meta
+
+
 def _usage_result(
-    payload: dict[str, Any], text: str, model: str, usage: dict[str, Any], started: float
+    payload: dict[str, Any],
+    text: str,
+    model: str,
+    usage: dict[str, Any],
+    started: float,
+    meta: dict[str, Any] | None = None,
 ) -> LLMResult:
     """Provider-reported usage (`usage`, with prompt-cache and reasoning details) beside the
     estimate. gpt-oss reasoning tokens are part of `completion_tokens`."""
@@ -53,7 +75,7 @@ def _usage_result(
         latency_ms=int((time.monotonic() - started) * 1000),
         cached_tokens=prompt_details.get("cached_tokens"),
         reasoning_tokens=completion_details.get("reasoning_tokens"),
-    )
+    ).with_(provider_meta=meta or {})
 
 
 def _error_message(response: httpx.Response) -> str:
@@ -91,17 +113,11 @@ class GroqProvider(LLMProvider):
             "temperature": options.temperature,
             "max_completion_tokens": options.max_tokens,
         }
+        if options.reasoning_effort:
+            payload["reasoning_effort"] = options.reasoning_effort
         if options.json_schema is not None:
             payload["response_format"] = {"type": "json_object"}
-            schema = json.dumps(options.json_schema, separators=(",", ":"))
-            msgs.insert(
-                0,
-                {
-                    "role": "system",
-                    "content": "Reply with a single JSON object that matches this JSON Schema: "
-                    + schema,
-                },
-            )
+            msgs.insert(0, {"role": "system", "content": schema_instruction(options.json_schema)})
         if stream:
             payload["stream"] = True
         return payload
@@ -133,11 +149,13 @@ class GroqProvider(LLMProvider):
         self._raise_for(response)
         try:
             body = response.json()
-            text = body["choices"][0]["message"]["content"] or ""
+            message = body["choices"][0]["message"]
+            text = message["content"] or ""
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise RetryableLLMError("Groq returned an unexpected body", provider=self.name) from e
         model = str(body.get("model") or self.model)
-        return _usage_result(payload, text, model, body.get("usage") or {}, started)
+        usage = body.get("usage") or {}
+        return _usage_result(payload, text, model, usage, started, _meta(body, message))
 
     async def stream(
         self, messages: Sequence[Message], options: CallOptions
@@ -147,6 +165,7 @@ class GroqProvider(LLMProvider):
         parts: list[str] = []
         usage: dict[str, Any] = {}
         model = self.model
+        meta: dict[str, Any] = {}
         payload = self._payload(messages, options, stream=True)
         try:
             async with self._client.stream(
@@ -166,6 +185,8 @@ class GroqProvider(LLMProvider):
                     except ValueError:
                         continue
                     model = chunk.get("model") or model
+                    if chunk.get("x_groq") or chunk.get("usage"):
+                        meta = _meta(chunk)
                     usage = chunk.get("usage") or (chunk.get("x_groq") or {}).get("usage") or usage
                     for choice in chunk.get("choices") or []:
                         delta = (choice.get("delta") or {}).get("content")
@@ -174,7 +195,7 @@ class GroqProvider(LLMProvider):
                             yield TextDelta(delta)
         except (httpx.TimeoutException, httpx.TransportError) as e:
             raise RetryableLLMError(f"Groq stream failed: {e!r}", provider=self.name) from e
-        yield StreamDone(_usage_result(payload, "".join(parts), str(model), usage, started))
+        yield StreamDone(_usage_result(payload, "".join(parts), str(model), usage, started, meta))
 
     async def aclose(self) -> None:
         if self._owns_client:

@@ -50,6 +50,13 @@ class LLMResult:
     cached_tokens: int = 0
     reasoning_tokens: int = 0
     role: CallRole = ""  # what the call was for; set by the caller (pipeline, grader, judge)
+    # Evaluation replay (evaluation/replay.py): the reply was reused from an earlier identical call
+    # (same provider, model, messages and parameters), so no tokens were spent on it now.
+    replayed: bool = False
+    replay_key: str = ""
+    # Non-content fields of the provider's response (ids, service tier, anything it reports about
+    # the request such as a reasoning effort), kept for the evaluation logs.
+    provider_meta: dict[str, Any] = field(default_factory=dict)
 
     def with_(self, **changes: Any) -> LLMResult:
         return replace(self, **changes)
@@ -68,6 +75,7 @@ class LLMResult:
             prompt_messages=self.prompt_messages + later.prompt_messages,
             cached_tokens=self.cached_tokens + later.cached_tokens,
             reasoning_tokens=self.reasoning_tokens + later.reasoning_tokens,
+            replayed=self.replayed and later.replayed,
         )
 
 
@@ -131,6 +139,9 @@ class CallOptions:
     temperature: float = 0.2
     max_tokens: int = 900
     json_schema: dict[str, Any] | None = None  # JSON Schema the reply must follow
+    # Reasoning effort for models that take one (Groq gpt-oss: "low" | "medium" | "high").
+    # None = not sent, so the provider's default applies (OPT_REASONING_EFFORT sets it).
+    reasoning_effort: str | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
 

@@ -3,7 +3,7 @@
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -103,6 +103,7 @@ class Settings(BaseSettings):
     history_keep_turns: int = 2
     opt_prompt_trim: bool = False
     opt_prompt_cache_order: bool = False
+    opt_reasoning_effort: Literal["", "low", "medium", "high"] = ""
 
     # Mastery model (Phase 8, docs/ARCHITECTURE.md "Mastery model").
     mastery_learning_rate: float = 0.3

@@ -265,3 +265,35 @@ async def test_cache_order_keeps_system_prompts_identical_across_questions(
     assert "Graph notes" in provider.calls[-1][0][-1].content  # moved to the user message
     # and the classification still works with the catalogue in the user message
     assert "<catalogue>" in provider.calls[0][0][-1].content
+
+
+# ---------------------------------------------------------------- (g) reasoning effort
+
+
+class EffortRecorder(FakeProvider):
+    def __init__(self) -> None:
+        super().__init__()
+        self.efforts: list[tuple[str, str | None]] = []
+
+    async def complete(self, messages, options):  # type: ignore[no-untyped-def]
+        self.efforts.append(("complete", options.reasoning_effort))
+        return await super().complete(messages, options)
+
+    async def stream(self, messages, options):  # type: ignore[no-untyped-def]
+        self.efforts.append(("stream", options.reasoning_effort))
+        async for event in super().stream(messages, options):
+            yield event
+
+
+@pytest.mark.parametrize(("effort", "expected"), [("", None), ("low", "low")])
+async def test_reasoning_effort_goes_to_classifier_and_controller_only(
+    dsa: InMemoryGraph, effort: str, expected: str | None
+) -> None:
+    provider = EffortRecorder()
+    pipeline, _ = make(dsa, provider, TutorOptions(opt_reasoning_effort=effort))
+    done = await final(pipeline, TurnInput(question=CANONICAL, agentic=True))
+    assert roles(done)[0] == "classifier" and "controller" in roles(done)
+    json_calls = [e for kind, e in provider.efforts if kind == "complete"]
+    answer_calls = [e for kind, e in provider.efforts if kind == "stream"]
+    assert json_calls and set(json_calls) == {expected}
+    assert answer_calls == [None]  # the answer always uses the provider default

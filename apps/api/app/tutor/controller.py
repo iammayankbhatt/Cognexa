@@ -144,6 +144,7 @@ async def decide(
     allow_diagnostic: bool,
     results: list[LLMResult],
     trim: bool = False,
+    reasoning_effort: str | None = None,
 ) -> ControllerStep:
     """One controller call, with its decision checked against what is allowed."""
     try:
@@ -161,6 +162,7 @@ async def decide(
             schema=ControllerDecision,
             temperature=0.0,
             max_tokens=CONTROLLER_MAX_TOKENS,
+            reasoning_effort=reasoning_effort,
         )
     except LLMError:
         return ControllerStep(action="answer_now", reason="planner unavailable")

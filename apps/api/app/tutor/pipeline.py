@@ -319,6 +319,7 @@ class TutorPipeline:
                     allow_diagnostic=True,
                     results=calls,
                     trim=self.options.opt_prompt_trim,
+                    reasoning_effort=self.options.reasoning_effort,
                 )
                 record_calls(trace, "controller", calls[made:])
                 trace.controller.append(step)

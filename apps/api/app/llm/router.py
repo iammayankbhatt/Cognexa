@@ -177,11 +177,13 @@ class LLMRouter:
         temperature: float = 0.2,
         max_tokens: int = 900,
         pricing: dict[str, Any] | None = None,
+        reasoning_effort: str | None = None,
     ) -> LLMResult:
         options = CallOptions(
             temperature=temperature,
             max_tokens=max_tokens,
             json_schema=schema.model_json_schema() if schema else None,
+            reasoning_effort=reasoning_effort,
         )
         causes: list[LLMError] = []
         total_calls = 0
@@ -256,8 +258,11 @@ class LLMRouter:
         temperature: float = 0.2,
         max_tokens: int = 900,
         pricing: dict[str, Any] | None = None,
+        reasoning_effort: str | None = None,
     ) -> AsyncIterator[StreamEvent]:
-        options = CallOptions(temperature=temperature, max_tokens=max_tokens)
+        options = CallOptions(
+            temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort
+        )
         causes: list[LLMError] = []
         total_calls = 0
         for index, p in enumerate(self.providers):
