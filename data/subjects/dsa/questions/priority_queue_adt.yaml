@@ -1,4 +1,12 @@
 concept_id: priority_queue_adt
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q02 (heapq is a min-heap by default) and q04 (tie-breaker in (priority, item) tuples) tag diagnoses_prereq queue; both are Python heapq API knowledge, and a weak FIFO queue does not explain them; consider null"
 questions:
   - id: priority_queue_adt-q01
     type: mcq

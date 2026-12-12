@@ -4,8 +4,15 @@ name: "Dynamic Arrays"
 cluster: linear
 reviewed: false
 sources:
-  - "CLRS, Section 16.4 (Dynamic tables)"
+  - "CLRS 3rd ed., Section 17.4 (Dynamic tables)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Resizing arrays)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview

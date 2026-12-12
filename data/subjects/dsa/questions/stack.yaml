@@ -1,4 +1,13 @@
 concept_id: stack
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q01 (LIFO pop order), q03 (bracket checker must test for an empty stack at the end) and q08 (bracket balancing) tag diagnoses_prereq arrays, but these misconceptions are about the stack's own LIFO discipline, not about arrays; consider null"
+  ai_written: [stack-q09, stack-q10]
 questions:
   - id: stack-q01
     type: mcq
@@ -110,3 +119,39 @@ questions:
       partial_credit: true
     misconception_tag: bracket_matching
     diagnoses_prereq: arrays
+
+  - id: stack-q09
+    type: mcq
+    difficulty: 2
+    prompt: "1, 2, 3, 4 are pushed in that order, and pops may happen between pushes. Which pop order is impossible?"
+    options:
+      - {id: a, text: "3, 1, 4, 2"}
+      - {id: b, text: "1, 2, 3, 4", why_wrong: "Push and pop each item immediately."}
+      - {id: c, text: "4, 3, 2, 1", why_wrong: "Push all four, then pop all four."}
+      - {id: d, text: "2, 1, 4, 3", why_wrong: "Push 1 and 2, pop twice, then push 3 and 4 and pop twice."}
+    answer: a
+    explanation: "After 3 is popped, 2 is on top of 1, so 1 cannot come out before 2. Only the top item can be popped."
+    misconception_tag: stack_permutation
+    diagnoses_prereq: null
+
+  - id: stack-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      def balanced(s):
+          pairs = {")": "(", "]": "[", "}": "{"}
+          stack = []
+          for ch in s:
+              if ch in "([{":
+                  stack.append(ch)
+              elif ch in pairs:
+                  if not stack or stack.pop() != pairs[ch]:
+                      return False
+          return not stack
+
+      print(balanced("([]{})"), balanced("([)]"), balanced("(()"))
+    answer: "True False False"
+    explanation: "\"([]{})\" closes every bracket in reverse order of opening. In \"([)]\" the ) meets [ on top. \"(()\" ends with an unmatched ( on the stack."
+    misconception_tag: bracket_matching
+    diagnoses_prereq: null

@@ -1,4 +1,13 @@
 concept_id: queue
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q01 (dequeue returns the oldest item) and q02 (which structure is FIFO) tag diagnoses_prereq arrays, but confusing FIFO with LIFO is not explained by arrays; consider null (judgement call)"
+  ai_written: [queue-q09, queue-q10]
 questions:
   - id: queue-q01
     type: mcq
@@ -112,3 +121,43 @@ questions:
       partial_credit: true
     misconception_tag: queue_for_bfs
     diagnoses_prereq: arrays
+
+  - id: queue-q09
+    type: mcq
+    difficulty: 2
+    prompt: "A circular-array queue has capacity 5, front = 3 and size = 4. At which index is the next enqueued item stored?"
+    options:
+      - {id: a, text: "2"}
+      - {id: b, text: "7", why_wrong: "Index 7 is outside the array; the index must wrap around with modulo."}
+      - {id: c, text: "4", why_wrong: "Index 4 is already occupied; the queue holds indexes 3, 4, 0 and 1."}
+      - {id: d, text: "0", why_wrong: "Index 0 holds the third item of the queue."}
+    answer: a
+    explanation: "The next free slot is (front + size) % capacity = (3 + 4) % 5 = 2, after the occupied indexes 3, 4, 0 and 1."
+    misconception_tag: circular_index
+    diagnoses_prereq: arrays
+
+  - id: queue-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      inbox, outbox = [], []
+
+      def enqueue(x):
+          inbox.append(x)
+
+      def dequeue():
+          if not outbox:
+              while inbox:
+                  outbox.append(inbox.pop())
+          return outbox.pop()
+
+      for x in [1, 2, 3]:
+          enqueue(x)
+      first = dequeue()
+      enqueue(4)
+      print(first, dequeue(), dequeue(), dequeue())
+    answer: "1 2 3 4"
+    explanation: "Moving the inbox into the outbox reverses it, so the oldest item is popped first. 4 waits in the inbox until the outbox is empty, so the output keeps first-in first-out order."
+    misconception_tag: queue_from_two_stacks
+    diagnoses_prereq: null

@@ -4,8 +4,15 @@ name: "Doubly & Circular Linked Lists"
 cluster: linear
 reviewed: false
 sources:
-  - "CLRS, Section 10.2 (Linked lists: doubly linked lists and sentinels)"
+  - "CLRS 3rd ed., Section 10.2 (Linked lists: doubly linked lists and sentinels)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Doubly linked lists)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

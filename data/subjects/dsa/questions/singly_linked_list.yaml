@@ -1,4 +1,12 @@
 concept_id: singly_linked_list
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [singly_linked_list-q09, singly_linked_list-q10]
 questions:
   - id: singly_linked_list-q01
     type: mcq
@@ -124,4 +132,40 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: array_vs_list_insertion
+    diagnoses_prereq: pointers_references
+
+  - id: singly_linked_list-q09
+    type: mcq
+    difficulty: 2
+    prompt: "To reverse a singly linked list in place you walk it with prev, curr and nxt. Which order of steps inside the loop is correct?"
+    options:
+      - {id: a, text: "nxt = curr.next, then curr.next = prev, then prev = curr, then curr = nxt"}
+      - {id: b, text: "curr.next = prev, then nxt = curr.next, then prev = curr, then curr = nxt", why_wrong: "Overwriting curr.next first loses the rest of the list, and nxt becomes prev."}
+      - {id: c, text: "nxt = curr.next, then prev = curr, then curr.next = prev, then curr = nxt", why_wrong: "prev is already curr, so curr.next ends up pointing to the node itself."}
+      - {id: d, text: "nxt = curr.next, then curr = nxt, then curr.next = prev, then prev = curr", why_wrong: "curr moves before its link is reversed, so the wrong node is relinked."}
+    answer: a
+    explanation: "Save the next node before overwriting the link, reverse the link, then advance both pointers. Saving nxt first is what keeps the rest of the list reachable."
+    misconception_tag: reverse_pointer_order
+    diagnoses_prereq: pointers_references
+
+  - id: singly_linked_list-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      class Node:
+          def __init__(self, val, nxt=None):
+              self.val, self.next = val, nxt
+
+      head = None
+      for v in [5, 4, 3, 2, 1]:
+          head = Node(v, head)
+      slow = fast = head
+      while fast and fast.next:
+          slow = slow.next
+          fast = fast.next.next
+      print(head.val, slow.val)
+    answer: "1 3"
+    explanation: "Inserting at the head reverses the input, so the list is 1, 2, 3, 4, 5 and head.val is 1. fast moves two nodes per step, so when it reaches the end slow is at the middle node, 3."
+    misconception_tag: head_insert_reverses
     diagnoses_prereq: pointers_references

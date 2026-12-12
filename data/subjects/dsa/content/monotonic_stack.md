@@ -4,8 +4,16 @@ name: "Monotonic Stack"
 cluster: linear
 reviewed: false
 sources:
-  - "Competitive Programmer's Handbook (Laaksonen), Section 8.2 (Nearest smaller values)"
-  - "CLRS, Chapter 10 (stacks) with the classic 'next greater element' and 'largest rectangle in a histogram' exercises"
+  - "Competitive Programmer's Handbook (Laaksonen), Section 8.2 (Nearest smaller elements)"
+  - "CLRS 3rd ed., Chapter 10 (stacks) with the classic 'next greater element' and 'largest rectangle in a histogram' exercises"
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags:
+    - "CLRS 3rd ed. Chapter 10 covers stacks, but 'next greater element' and 'largest rectangle in a histogram' could not be confirmed as CLRS exercises. Consider dropping the CLRS clause"
 ---
 
 ## Overview

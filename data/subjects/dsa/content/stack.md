@@ -4,8 +4,15 @@ name: "Stack (ADT & implementations)"
 cluster: linear
 reviewed: false
 sources:
-  - "CLRS, Section 10.1 (Stacks and queues)"
+  - "CLRS 3rd ed., Section 10.1 (Stacks and queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Bags, Queues, and Stacks)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

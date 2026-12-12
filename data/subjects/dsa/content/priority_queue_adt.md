@@ -4,8 +4,15 @@ name: "Priority Queue (ADT)"
 cluster: linear
 reviewed: false
 sources:
-  - "CLRS, Section 6.5 (Priority queues)"
+  - "CLRS 3rd ed., Section 6.5 (Priority queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.4 (Priority queues)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview
