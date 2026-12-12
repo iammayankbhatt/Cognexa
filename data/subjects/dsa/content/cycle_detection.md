@@ -4,8 +4,15 @@ name: "Cycle Detection"
 cluster: graphs
 reviewed: false
 sources:
-  - "CLRS, Section 22.3 (Depth-first search, classification of edges, Lemma 22.11)"
+  - "CLRS 3rd ed., Section 22.3 (Depth-first search, classification of edges, Lemma 22.11)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Cycle detection) and Section 4.2 (Directed cycle detection)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

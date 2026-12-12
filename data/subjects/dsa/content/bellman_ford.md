@@ -4,8 +4,15 @@ name: "Bellman-Ford"
 cluster: graphs
 reviewed: false
 sources:
-  - "CLRS, Section 24.1 (The Bellman-Ford algorithm)"
+  - "CLRS 3rd ed., Section 24.1 (The Bellman-Ford algorithm)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.4 (Negative weights, Bellman-Ford)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

@@ -1,4 +1,12 @@
 concept_id: bfs
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [bfs-q09, bfs-q10]
 questions:
   - id: bfs-q01
     type: mcq
@@ -115,4 +123,40 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: bfs_shortest_path_reason
+    diagnoses_prereq: queue
+
+  - id: bfs-q09
+    type: mcq
+    difficulty: 2
+    prompt: "BFS on an unweighted maze grid from cell S first reaches cell T with dist[T] = 7. What does this guarantee?"
+    options:
+      - {id: a, text: "No path from S to T uses fewer than 7 moves"}
+      - {id: b, text: "T is 7 cells from S in a straight line", why_wrong: "Walls can force a detour, so the shortest route need not be straight."}
+      - {id: c, text: "There is exactly one path of 7 moves", why_wrong: "Several different shortest paths can exist; BFS records only the first one found."}
+      - {id: d, text: "The route is the cheapest even if moves have different costs", why_wrong: "BFS counts moves; with different costs you need Dijkstra's algorithm."}
+    answer: a
+    explanation: "BFS reaches vertices in order of the number of edges from the start, so the first time T is discovered its distance is the minimum number of moves."
+    misconception_tag: bfs_shortest_guarantee
+    diagnoses_prereq: null
+
+  - id: bfs-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      from collections import deque
+
+      adj = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": []}
+      dist = {"A": 0}
+      q = deque(["A"])
+      while q:
+          u = q.popleft()
+          for v in adj[u]:
+              if v not in dist:
+                  dist[v] = dist[u] + 1
+                  q.append(v)
+      print(dist["F"], list(dist))
+    answer: "3 ['A', 'B', 'C', 'D', 'E', 'F']"
+    explanation: "B and C are found at distance 1, D (from B) and E (from C) at distance 2, and F (from D) at distance 3. The dictionary keeps insertion order, which is the order of discovery."
+    misconception_tag: bfs_trace
     diagnoses_prereq: queue

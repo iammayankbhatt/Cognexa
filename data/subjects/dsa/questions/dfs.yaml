@@ -1,4 +1,12 @@
 concept_id: dfs
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [dfs-q09, dfs-q10]
 questions:
   - id: dfs-q01
     type: mcq
@@ -117,3 +125,26 @@ questions:
       partial_credit: true
     misconception_tag: dfs_vs_bfs
     diagnoses_prereq: stack
+
+  - id: dfs-q09
+    type: mcq
+    difficulty: 2
+    prompt: "Recursive DFS starts at vertex 0 with adjacency lists 0: [2, 1], 1: [3], 2: [4], 3: [], 4: [1], taking neighbours in list order. In which order are the vertices first visited?"
+    options:
+      - {id: a, text: "0, 2, 4, 1, 3"}
+      - {id: b, text: "0, 2, 1, 4, 3", why_wrong: "That is BFS order, which visits all neighbours of 0 first."}
+      - {id: c, text: "0, 1, 3, 2, 4", why_wrong: "That takes neighbours in sorted order instead of list order."}
+      - {id: d, text: "3, 1, 4, 2, 0", why_wrong: "That is the finish order, not the visiting order."}
+    answer: a
+    explanation: "From 0 the first neighbour is 2, then 4, then 4's neighbour 1, then 1's neighbour 3. DFS goes as deep as possible before backtracking."
+    misconception_tag: dfs_visit_order
+    diagnoses_prereq: stack
+
+  - id: dfs-q10
+    type: true_false
+    difficulty: 2
+    prompt: "True or false: in an undirected graph, if DFS from s reaches t, the path from s to t in the DFS tree is a shortest path."
+    answer: false
+    explanation: "DFS follows the first unvisited neighbour as deep as it can, so it may reach t along a long detour. In a triangle s-a-t with edges s-a, a-t and s-t, DFS can go s, a, t although the edge s-t is shorter. BFS gives fewest-edge paths."
+    misconception_tag: dfs_not_shortest
+    diagnoses_prereq: null

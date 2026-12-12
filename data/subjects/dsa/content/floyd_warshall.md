@@ -4,8 +4,15 @@ name: "Floyd-Warshall"
 cluster: graphs
 reviewed: false
 sources:
-  - "CLRS, Section 25.2 (The Floyd-Warshall algorithm)"
+  - "CLRS 3rd ed., Section 25.2 (The Floyd-Warshall algorithm)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.4 (All-pairs shortest paths, exercises)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

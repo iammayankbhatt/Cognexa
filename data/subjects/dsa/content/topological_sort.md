@@ -4,8 +4,15 @@ name: "Topological Sort"
 cluster: graphs
 reviewed: false
 sources:
-  - "CLRS, Section 22.4 (Topological sort)"
+  - "CLRS 3rd ed., Section 22.4 (Topological sort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.2 (Directed acyclic graphs and topological order)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

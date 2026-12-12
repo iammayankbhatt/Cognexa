@@ -1,4 +1,12 @@
 concept_id: dijkstra
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [dijkstra-q09, dijkstra-q10]
 questions:
   - id: dijkstra-q01
     type: mcq
@@ -119,3 +127,26 @@ questions:
       partial_credit: true
     misconception_tag: dijkstra_negative_reason
     diagnoses_prereq: greedy
+
+  - id: dijkstra-q09
+    type: mcq
+    difficulty: 2
+    prompt: "Edges: S->A 2, S->B 5, A->B 1, A->C 6, B->C 2. Run Dijkstra from S. In which order are the vertices settled, and what is the final dist[C]?"
+    options:
+      - {id: a, text: "S, A, B, C; dist[C] = 5"}
+      - {id: b, text: "S, A, B, C; dist[C] = 8", why_wrong: "8 is the first estimate through A; settling B at 3 then lowers C to 5."}
+      - {id: c, text: "S, B, A, C; dist[C] = 7", why_wrong: "B is reached for 3 through A, which beats the direct 5, and A (2) is settled first."}
+      - {id: d, text: "S, A, C, B; dist[C] = 8", why_wrong: "After A is settled, B has estimate 3 and C has 8, so B is settled before C."}
+    answer: a
+    explanation: "S settles at 0. A settles at 2 and improves B to 3 and C to 8. B settles at 3 and improves C to 5. C settles last at 5."
+    misconception_tag: dijkstra_trace
+    diagnoses_prereq: binary_heap
+
+  - id: dijkstra-q10
+    type: true_false
+    difficulty: 2
+    prompt: "True or false: adding the same positive constant to every edge weight never changes which path is shortest."
+    answer: false
+    explanation: "Paths with more edges receive the constant more times. With S->T of weight 10 and S->A->T of weights 4 and 4, the two-edge path is shorter (8). After adding 3 to every edge it costs 14, while S->T costs 13."
+    misconception_tag: reweighting_constant
+    diagnoses_prereq: null
