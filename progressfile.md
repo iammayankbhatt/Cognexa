@@ -237,7 +237,7 @@
 
 > Maintained by Claude Code in Finish Mode (started 2026-12-11, plan in `docs/FINISH_PLAN.md`). Read this first when resuming. Rules: CLAUDE.md §10 (research integrity), DEC-074. Tick a box only when there is evidence (commit, report, URL or test).
 
-**Current phase:** F2, finishing offline and on qwen2.5:3b (DEC-089, 2026-12-12). Order from here: F2 (provisional) → F3 → F4 → F6 without the study launch → freeze tag → Groq batch + the rest of F5 → study launch → F7 → F8 → F9.
+**Current phase:** F3 done except the human spot-check (2026-12-12); F2 still needs its final provisional run (`20261212-tp-final2-qwen25`) and report. Next: F2 wrap-up, then F4 (DEC-089). Order from here: F2 (provisional) → F3 → F4 → F6 without the study launch → freeze tag → Groq batch + the rest of F5 → study launch → F7 → F8 → F9.
 
 ### F1 — Local LLM (Ollama) and provider toggle
 - [x] Installed Ollama version and current API docs checked and recorded (below)
@@ -273,15 +273,15 @@
 **Superseded in part by DEC-089 (2026-12-12):** Groq now runs only in the batch after the freeze. **Earlier F2 plan agreed 2026-12-11 (DEC-087):** real Groq tokens about 310K (baseline) + 0-200K (final) = 2 to 2.5 days of the free tier's 200K/day. Local model for dry runs and pre-screens: qwen2.5:3b (fastest usable on the GTX 1650: 6/8 concept accuracy@1 on the 10-item check, about 43 s per answered turn, `20261211-tp-ollama-*`). qwen3:4b cannot switch thinking off (61 s for a short reply, reasoning leaks into the answer). No `llm_smoke` or other real call after routine commits; Gemini only for fallback, judging and embeddings.
 
 ### F3 — Content review and gold-label check
-- [ ] `ai_review` recording format decided, logged and validated
-- [ ] 69 notes reviewed (cluster by cluster: 11, 5, 9, 8, 7, 13, 10, 6)
-- [ ] 552 questions + study forms reviewed
-- [ ] Graph edges judged; proposals written for human approval; item 32 settled
-- [ ] 2 new practice questions for each of the 20 study-form concepts
-- [ ] Independent LLM annotation of 85 items, kappa, adjudication, `testset.v1.jsonl` kept
-- [ ] `docs/review/HUMAN_SPOTCHECK.md` generated, completed by the team, applied
-- [ ] `docs/CONTENT_REVIEW.md`
-- [ ] Validators pass, databases re-seeded, test suites pass
+- [x] `ai_review` recording format decided, logged and validated (DEC-090; `AiReview` model, `validate_content.py`, §12 column)
+- [x] 69 notes reviewed (all eight clusters): 46 passed, 16 fixed, 7 flagged (open source-citation questions); 22 fixes
+- [x] 552 questions + study forms reviewed: 69 files, 53 passed, 5 fixed, 11 flagged (diagnosis tags, human decision); 6 fixes; all code-output answers executed
+- [x] Graph edges judged (111: 102 necessary, 9 borderline, 0 not necessary); proposals P1-P6 in `docs/review/graph_proposals.md`, **none applied**; item 32 settled (removals stand)
+- [x] 2 new practice questions for each of the 20 study-form concepts (40, listed in `ai_review.ai_written`; bank now 592)
+- [x] Independent LLM annotation of 85 items, kappa, adjudication, `testset.v1.jsonl` kept — `evaluation/reports/20261212-gold-label-check/` (kappa concepts 0.927, prerequisites 0.662 overall / 0.566 on the 27; 17 adjudicated, 4 labels updated; ts-043 text fixed)
+- [ ] `docs/review/HUMAN_SPOTCHECK.md` generated (seed 2026) — **waiting for the team** to complete it; then apply (`reviewed: true` only on ticked items) and fill CONTENT_REVIEW §6
+- [x] `docs/CONTENT_REVIEW.md` (§6 pending the spot-check)
+- [x] Validators pass (content strict, graph, 138/138 snippets, 85/85 code-output answers); local Neo4j, Postgres and vectors (fake + nomic-embed-text spaces) re-seeded; backend suite: see Session 24
 
 ### F4 — Deployment
 - [ ] Pre-flight (CI green, env check, `db push --dry-run`) and schema pushed
@@ -1242,6 +1242,23 @@ ALL CHECKS PASSED
 - Vectors from two models are not comparable even at the same size, so store them side by side instead of overwriting.
 **Next step:** F2 (token optimisation).
 
+### Session 24 — 2026-12-11/12 — Finish Mode F2 (provisional, DEC-089) and F3 (content review)
+**Goal:** finish F2 offline on qwen2.5:3b with provisional flags (DEC-089), then F3: AI review of all content, new practice questions, graph judgement, independent gold-label check, spot-check kit, content-review report.
+**Built:**
+- F2: evaluation replay cache, evaluation learner rule, offline evaluator, `OPT_REASONING_EFFORT` (committed earlier); provisional defaults in `config.py` / `.env.example` (shortlist, skip, trim on; cache order rejected); `evaluation/token_report.py` + `scripts/token_report.py` + `evaluation/configs/f2_report.json`; DEC-089 with the Groq batch estimate.
+- F3: `ai_review` record (DEC-090: `AiReview` model, notes loader, validation, `validate_content.py`, §12 checklist column); review of all 69 notes and 69 question files with 28 fixes and 18 open flags (BUG-072); 40 AI-written practice questions; `docs/review/graph_proposals.md` (111 edges judged, P1-P6, item 32); gold-label check: `evaluation/gold_agreement.py`, `scripts/gold_label_agreement.py` (measure / adjudicate), run `evaluation/reports/20261212-gold-label-check/` (blind sub-agent, kappa, 17 adjudications, 4 label updates, `testset.v1.jsonl`); `scripts/make_human_spotcheck.py` → `docs/review/HUMAN_SPOTCHECK.md` (seed 2026); `docs/CONTENT_REVIEW.md`.
+- BUG-071: batched embedding-cache reads and writes (found by the full suite after the provisional defaults).
+**Files touched:** `apps/api/app/{content/models.py,content/notes.py,content/validation.py,core/config.py,cache/repository.py,cache/service.py}`, `apps/api/.env.example`, `apps/api/tests/{test_ai_review.py,test_token_report.py,test_gold_agreement.py,test_cache.py}`, `evaluation/{token_report.py,gold_agreement.py,configs/f2_report.json}`, `scripts/{validate_content.py,update_review_checklist.py,token_report.py,gold_label_agreement.py,make_human_spotcheck.py}`, all 69 notes and 69 question files, `data/subjects/dsa/eval/testset.jsonl` (+ `testset.v1.jsonl`), `docs/{CONTENT_REVIEW.md,FINISH_PLAN.md,review/*}`, `progressfile.md`.
+**Commands run & results:** `validate_content.py --strict` OK (69 notes, 592 questions, 85 test items; AI review notes 46/16/7, question files 53/5/11); `validate_graph.py` OK; `run_content_snippets.py` 138/138 snippets, 85/85 code-output answers; `seed_neo4j.py` (69 concepts, 111 edges, 690 chunks), `seed_postgres.py` (13 concepts changed, 13 cache entries invalidated), `seed_vectors.py` for the fake and nomic-embed-text spaces (15 chunks each); `gold_label_agreement.py measure` / `adjudicate`; first full backend run stopped at 1 failure (BUG-071); second run 702 passed, 1 failed (BUG-074); both fixed — final run: ruff, ruff format, mypy clean; pytest 704 passed (18 min). Frontend untouched in this session.
+**Bugs found this session:** BUG-071 to BUG-074 (and BUG-069, BUG-070 earlier in F2). Also fixed before commit: the spot-check sheet's Markdown (tick boxes on one line; list and explanation run together).
+**Decisions:** DEC-089, DEC-090, DEC-091.
+**What we learned:**
+- An independent annotator agrees on what a question is about (kappa 0.93) far more than on the hidden prerequisite (0.57 on the 27 items): "is this symptom part of the concept or of a prerequisite?" is the hard judgement in our test set.
+- Turning a flag on by default changes which code paths every test exercises; run the full suite before trusting a new default.
+- Fix a factual error everywhere it is repeated: the segment-tree n = 5 claim lived in a note, a question and a test item.
+- Recording AI review in its own field keeps `reviewed: true` meaningful for the human spot-check.
+**Next step:** team completes `docs/review/HUMAN_SPOTCHECK.md` and decides the open flags and graph proposals (manual); F2 final provisional run and report; then F4.
+
 ## 7. Bug Log
 
 ### 7.1 Bug index
@@ -1304,6 +1321,10 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-068 | 2026-12-11 | F1 | S3 | frontend / a11y | CI e2e failed after the F1 push (run 48776417209): the "Unavailable" badge on the AI providers page had 3.9:1 contrast in Neon Noir. Local runs passed because every provider was available here | Fixed | `fix(web)` | `e2e/a11y.spec.ts` (CI has no providers, so the badge is always scanned there) |
 | BUG-069 | 2026-12-11 | F2 (since 6) | S2 | backend / classifier | On `openai/gpt-oss-120b` the classifier failed on 6 of the first 11 baseline items and the tutor silently answered from the hybrid fallback; nothing recorded why | Fixed | `fix(tutor)` | `tests/test_classifier_failure.py` (failed call recorded in the trace; JSON caps leave room for reasoning) |
 | BUG-070 | 2026-12-11 | F2 | S3 | evaluation / harness | The Groq baseline gave up on ts-002 after a daily-limit wait: the next attempt failed with "circuit breaker open", which the harness did not recognise as a daily limit | Fixed | `fix(eval)` | `tests/test_token_profile.py::test_daily_wait_reads_the_providers_retry_time` (whole-turn wait from Limit/Used) |
+| BUG-071 | 2026-12-12 | F2/F3 (since F2 flags) | S2 | backend / cache | With the provisional default `opt_catalogue_shortlist=true`, the first tutor turn embeds all 69 concept descriptions through the embedding cache, which made about four sequential DB sessions per text; `test_cancelled_stream_task_still_saves` waited 60 s for a first token and failed (and a cold Render start would be just as slow) | Fixed | `fix(cache)` | `tests/test_cache.py::test_embedding_a_catalogue_uses_batched_cache_reads_and_writes` |
+| BUG-072 | 2026-12-12 | F3 (since 3) | S3 | content | AI review found 28 content errors: 7 wrong source chapters/sections, 15 factual errors or imprecisions in notes, 6 question errors (wrong premise, duplicate or wrong distractor, ambiguous prompt) | Fixed (18 open flags left for a human) | `fix(content)` | `validate_content.py --strict`, snippet runner; list in `docs/CONTENT_REVIEW.md` §2 |
+| BUG-073 | 2026-12-12 | F3 (since 12) | S3 | evaluation data | Test item ts-043 claimed a segment tree with 2n slots overflows at n = 5; it first overflows at n = 6 (index 13 of 12) | Fixed | `fix(eval)` | Checked by computing the largest index for n = 2..9; original kept in `testset.v1.jsonl` |
+| BUG-074 | 2026-12-12 | F2 (since the shortlist flag) | S3 | backend / classifier | With the shortlist on by default, `test_edit_and_resend_replaces_the_last_turn` classified "explain queues" as binary_search/bst: full-text search does not stem (standard analyzer; "queues" misses the alias "queue"), so the shortlist rested on the embedding ranking alone, and when that search fails the shortlist would be full-text only and could hide the right concept from the classifier | Fixed | `fix(tutor)` | `tests/test_tutor_options.py::test_no_shortlist_when_the_embedding_search_fails`; the API test now asks "explain the FIFO queue" (it tests edit-and-resend, not recall under the fake embedder) |
 
 ### 7.2 Bug details
 
@@ -2095,6 +2116,47 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 
 ---
 
+#### BUG-071 — Embedding a catalogue cost several DB round trips per text
+- **Found:** 2026-12-12, F3 verification (the full backend suite after the F2 provisional defaults)
+- **Severity / Area:** S2 / backend cache (`app/cache/service.py`)
+- **Symptom:** `test_cancelled_stream_task_still_saves` timed out waiting 10 s for the first token, every time, in isolation too; a task-stack dump showed the stream inside `Catalogue.ensure_vectors` → `CachedQueryEmbedder.embed`.
+- **Root cause:** `CachedQueryEmbedder._cached` looked each text up and stored each result separately, and every lookup and store read the cache config and opened its own session: about four round trips per text, about 280 for the catalogue. The path was rarely hit before F2 made the shortlist the default; that test builds a fresh catalogue with no vectors.
+- **Fix:** `CacheRepository.get_many` / `put_many` and `LLMCache._get_many` / `_put_many`: one read for every key not in memory and one upsert for every miss, in chunks of 500 keys (far below Postgres' parameter limit).
+- **Files changed:** `app/cache/repository.py`, `app/cache/service.py`
+- **Regression test:** `tests/test_cache.py::test_embedding_a_catalogue_uses_batched_cache_reads_and_writes` (pins the calls to one read and one write, across chunks)
+- **Commit:** `fix(cache)`
+- **Lesson / pattern to avoid:** a cache in front of a batch API must be batched too, or it turns one call into hundreds; switching a flag on by default can expose a slow path that tests never took.
+
+#### BUG-072 — Content errors found by the AI review
+- **Found:** 2026-12-12, F3 steps 1-2
+- **Severity / Area:** S3 / content (notes and questions)
+- **Symptom / root cause:** content written in Phase 3 had wrong CLRS chapter numbers (another edition), imprecise statements (Big-O as "worst case", undefined behaviour as a guaranteed crash, 2-3 trees as B-trees with t = 2), a wrong stability example, and question errors (an example that did not show the claimed failure, a distractor equal to another, a prompt that gave away the fix). No human had reviewed it yet.
+- **Fix:** 28 fixes, each counted in the file's `ai_review.issues_fixed`; uncertain items left as `open_flags`. Full list by type in `docs/CONTENT_REVIEW.md` §2.
+- **Regression test:** `validate_content.py --strict`, `run_content_snippets.py` (138/138, 85/85 code-output answers)
+- **Commit:** `fix(content)`
+- **Lesson / pattern to avoid:** cite one edition and say which; state language-specific behaviour (C++ UB, CPython optimisations) as such.
+
+#### BUG-074 — Shortlist could rest on unstemmed full-text alone
+- **Found:** 2026-12-12, F3 verification (full suite after the F2 provisional defaults)
+- **Severity / Area:** S3 / backend classifier (`app/tutor/classify.py`)
+- **Symptom:** "explain queues" (an edited follow-up after "explain binary search") was classified as binary_search / bst in `test_edit_and_resend_replaces_the_last_turn`.
+- **Root cause:** the Neo4j index `concept_text` uses the standard analyzer and the in-memory stand-in matches exact words, so "queues" does not match the alias "queue"; the shortlist (top 12 of full-text + embedding fused) then depends on the embedding ranking, which the fake embedder makes arbitrary. In production the same happens whenever the embedding search fails: the shortlist would be full-text only.
+- **Fix:** shortlist only when the embedding search returned results; otherwise the classifier sees the full catalogue (the pre-F2 behaviour). The API test asks "explain the FIFO queue", since it tests edit-and-resend, not recall under a fake embedder.
+- **Regression test:** `tests/test_tutor_options.py::test_no_shortlist_when_the_embedding_search_fails`
+- **Commit:** `fix(tutor)`
+- **Lesson / pattern to avoid:** a filter that narrows what the model may choose needs a safe fallback when one of its inputs is missing; a stemming analyzer for `concept_text` is noted as LIM-056.
+
+#### BUG-073 — ts-043 described an overflow that does not happen
+- **Found:** 2026-12-12, F3 step 5 (adjudication; the same error had been fixed in segment_tree-q03 and the note earlier in F3)
+- **Severity / Area:** S3 / evaluation test set
+- **Symptom:** "My segment tree crashes with IndexError for an array of 5 elements" — with root 1 and children 2i, 2i + 1, n = 5 uses indexes up to 9, inside 10 slots.
+- **Fix:** the question and reference now say 6 elements (largest index 13, 12 slots). Labels unchanged; original kept in `testset.v1.jsonl`.
+- **Regression test:** none automated; the computation is recorded in `docs/CONTENT_REVIEW.md` §5.
+- **Commit:** `fix(eval)`
+- **Lesson / pattern to avoid:** when fixing a factual error, search every artefact that repeats it (note, questions, test set).
+
+---
+
 ## 8. Decisions Log (lightweight ADRs)
 
 | ID | Date | Decision | Alternatives considered | Reason | Consequences |
@@ -2188,6 +2250,8 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-087 | 2026-12-11 | F2 real calls: Groq gpt-oss-120b only for the final baseline and the final accepted configuration (30-item sample each). Flags whose quality needs no model (intent budget, skip, prompt sizes) are decided offline on the Groq baseline's classifications (`scripts/offline_eval.py`); classifier flags are pre-screened on local qwen2.5:3b (classifier-only), a deviation from "accept on the primary provider". The final Groq run is the real test: if it falls more than 2 points below the baseline on accuracy@1 or prerequisite hit rate, the riskiest flag is dropped and only the affected calls re-run (replay), and every attempt is reported | Every flag measured on Groq (about 6 days); paid tier | The user's decision (no paid APIs, minimise real calls); per-flag evidence still exists, the acceptance on the real model is kept for the combination | A flag that passes on qwen2.5:3b can still fail on gpt-oss; the reasoning-effort flag cannot be pre-screened locally (qwen2.5:3b takes no reasoning effort) |
 | DEC-088 | 2026-12-11 | The baseline leaves reasoning effort at the provider default (the parameter is not sent); `OPT_REASONING_EFFORT=low` (classifier and controller only, never the answer) is tested only as a flag; whatever the response reports about effort is logged (`provider_meta`, manifest `reasoning_effort_reported`) | Set "medium" explicitly in the baseline | The baseline must be the product as it runs; Groq's docs list low/medium/high for gpt-oss but state no default | If Groq reports nothing, the default is known only through the reasoning-token counts |
 | DEC-089 | 2026-12-12 | New order for the rest of Finish Mode (the user's decision). (1) The Groq baseline `20261211-tp-baseline-groq` is stopped at 10 of 30 items and kept as a partial run (NOTE.md). (2) F2 is finished with offline evaluation and local qwen2.5:3b only; flags that pass are **accepted provisionally**, switched on by default in the frozen version, and stay provisional until the Groq batch confirms them. (3) F3, F4 and F6 come next, except F6's study launch. (4) Then the system is frozen: one tag on the commit that all Groq numbers are measured from (the human creates it, CLAUDE.md §9; Claude prints the command). (5) Then every Groq measurement runs in one batch on the frozen version: the F2 baseline (flags off) and final configuration (30-item sample), and the F5 Groq runs of G-0, G-1 and G-2 (85 items). If the Groq final falls more than 2 points below the Groq baseline, the riskiest flag is switched off in the run configuration (no code change, so the tag stays valid), only the affected calls re-run, every attempt is reported, and the defaults are corrected after the batch. (6) The user study launches only after the batch has finished, so the two never share Groq's daily quota. (7) Proposed by Claude, open for the user to change: the F5 runs that the F5 prompt puts on the primary provider but that are not in the batch (ablations G-3, G-4, G-5 and the three repeats of G-1 and G-2) run on qwen2.5:3b, logged as a deviation, and on Groq only after the study if the quota allows; otherwise they are reported as not run on Groq | Finish the Groq baseline now (about 2 more days) and measure F2 on Groq before F3 | F3 changes notes, questions and possibly gold labels, so Groq numbers measured now would describe a system that is not the one finally evaluated; one batch on one tagged version keeps every Groq number comparable; the live app's tutor in the study uses the same daily quota | The F2 acceptance is provisional for days, and the reasoning-effort flag has no evidence before the batch; the 10 partial items were spent tokens that the batch cannot reuse if the prompts change; the batch needs about 1.5M Groq tokens, about 8 days of the free tier (estimate in Finish Mode State) |
+| DEC-090 | 2026-12-12 | F3 AI-review record: an `ai_review` block in each note's frontmatter and at the top of each question file (`app/content/models.py` `AiReview`): `status` (passed / fixed / flagged), `reviewer` ("Claude Code (claude-opus-5-5)"), `date`, `checks` (notes: facts, complexity, snippets, links, mistakes, clarity, template; questions: single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap), `issues_fixed`, `open_flags` (one line each, for anything not certain), and for question files `ai_written` (ids of questions the AI wrote). The status must follow the counts (open flags → flagged, else fixes → fixed, else passed; the schema rejects anything else). `reviewed` is left untouched: it stays human sign-off, set only from the spot-check. `validate_content.py` and the generated §12 checklist show the AI status beside the human columns | A separate review log file; reuse `reviewed` with a reviewer name | The record sits next to the content it describes, travels with it and is validated with it; a status derived from counts cannot overstate the review; keeping `reviewed` human-only follows CLAUDE.md §10 | Every content file changes once in F3; the seeders ignore the block (it is not shown to students) |
+| DEC-091 | 2026-12-12 | Gold-label adjudication rules (F3 step 5): (1) every disagreement gets a keep/update decision with a written reason, applied by `scripts/gold_label_agreement.py adjudicate`, which refuses a decision without a reason; (2) multi_concept and misconception items keep every needed concept in `gold_concepts` and no `gold_prerequisites`, so a concept the annotator put under prerequisites on those items is added to the concepts; (3) an annotator prerequisite that runs against a graph edge (ts-026, ts-039) is not adopted, since graph changes go through `graph_proposals.md`; (4) question texts are not rewritten after the measurement, except a factual error (ts-043), which is logged as a bug | Adopt the annotator's labels wherever it differs; re-run the annotator after edits | Keeps the test set consistent with its category definitions and with the graph the system is evaluated on; a second annotation pass after edits would be chosen with knowledge of the first | The adjudicator (an AI) had seen the original labels and the graph; 13 of 17 kept the original. Stated as a limit in CONTENT_REVIEW §7 |
 
 ---
 
@@ -2246,6 +2310,10 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-050 | The quick-check gate (`controller.decide`) accepts any weak prerequisite, and "never practised" counts as weak, so real models may quiz a brand-new student; the fake controller asks only with evidence (a practised, low-mastery prerequisite). qwen2.5:3b asked on 5 of 8 on-topic dry-run items, gpt-oss on 1 of 5 | New students get a quick check instead of an answer more often than intended, most with small local models | Product decision for F6: require evidence (mastery recorded and below the threshold) before a quick check, then re-run F2/F5 baselines. Evaluation handles it the same way everywhere meanwhile (DEC-085) |
 | LIM-051 | Offline prompt estimates (`evaluation/offline_eval.py`) approximate each controller step with the final context size and depth: 21% mean error against reported counts on the qwen2.5:3b dry run (classifier 3%, answer 2%) | Controller token deltas from the offline evaluator are rough | Controller tokens in the summary come from real runs; offline numbers are labelled estimates |
 | LIM-052 | Groq's free tier (200K tokens/day, about 20 full turns) forces F2 to accept classifier flags on a local pre-screen plus one final Groq run (DEC-087); a guide's claim that free daily limits drop on 2026-12-14 could not be confirmed in Groq's docs or changelog (newest entry 2026-09-21) | Fewer real-model checks per flag; the schedule depends on limits outside our control | Runs wait out daily limits automatically (`--wait-daily`); re-estimate if the limit changes |
+| LIM-053 | `validate_content.py` checks that an unnamed_prerequisite question does not name its prerequisite by exact name only; word forms slip through (ts-037 says "recursive" with prerequisite recursion) | One of 27 unnamed-prerequisite items is weaker than its category claims | Kept and documented (DEC-091); a stemmed check is future work |
+| LIM-054 | The gold-label check is LLM against LLM (same model family as the reviewer and adjudicator); prerequisite kappa on the 27 unnamed items is 0.566 | Prerequisite-recall results rest on labels that two LLM passes agree on only moderately | Report the kappa beside prerequisite recall; the human spot-check covers all 27 labels |
+| LIM-055 | 18 AI-review open flags (7 source citations, 11 diagnosis-tag files) and 6 graph proposals wait for a human | Some citations may be wrong; some diagnoses may recommend a less useful prerequisite | Team decision during the spot-check; `docs/CONTENT_REVIEW.md` §2, `docs/review/graph_proposals.md` |
+| LIM-056 | The concept full-text index (`concept_text`) uses Neo4j's standard analyzer, which does not stem: plurals and other word forms ("queues", "recursive") miss aliases unless listed | Lower full-text recall; the shortlist and skip lean on embeddings for inflected words | Switching to the `english` analyzer means recreating the index and re-measuring F2's skip thresholds; left for after the Groq batch (it would change the frozen system) |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
 ---
@@ -2298,78 +2366,79 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 
 > The reviewer is me (the sole developer). I tick a concept only after checking its notes, code and questions, and then set `reviewed: true` in the note's frontmatter.
 > `Written` is generated from the files by `scripts/update_review_checklist.py`; the other columns are mine and are preserved when the table is regenerated.
+> `AI review` is also generated: the `ai_review` status of the note / the question file (DEC-090: passed, fixed, flagged, or - when not reviewed). It is never human sign-off.
 
-| Cluster | Concept | Written | Notes reviewed | Questions reviewed | Reviewer (me) | Date |
-|---|---|---|---|---|---|---|
-| foundations | discrete_math_basics | notes + questions | ☐ | ☐ |  |  |
-| foundations | variables_memory | notes + questions | ☐ | ☐ |  |  |
-| foundations | control_flow | notes + questions | ☐ | ☐ |  |  |
-| foundations | functions | notes + questions | ☐ | ☐ |  |  |
-| foundations | arrays | notes + questions | ☐ | ☐ |  |  |
-| foundations | strings | notes + questions | ☐ | ☐ |  |  |
-| foundations | pointers_references | notes + questions | ☐ | ☐ |  |  |
-| foundations | stack_heap_memory | notes + questions | ☐ | ☐ |  |  |
-| foundations | call_stack | notes + questions | ☐ | ☐ |  |  |
-| foundations | bit_manipulation | notes + questions | ☐ | ☐ |  |  |
-| foundations | recursion | notes + questions | ☐ | ☐ |  |  |
-| complexity | time_complexity | notes + questions | ☐ | ☐ |  |  |
-| complexity | asymptotic_notation | notes + questions | ☐ | ☐ |  |  |
-| complexity | space_complexity | notes + questions | ☐ | ☐ |  |  |
-| complexity | recurrence_relations | notes + questions | ☐ | ☐ |  |  |
-| linear | dynamic_arrays | notes + questions | ☐ | ☐ |  |  |
-| complexity | amortized_analysis | notes + questions | ☐ | ☐ |  |  |
-| linear | singly_linked_list | notes + questions | ☐ | ☐ |  |  |
-| linear | doubly_circular_linked_list | notes + questions | ☐ | ☐ |  |  |
-| linear | stack | notes + questions | ☐ | ☐ |  |  |
-| linear | queue | notes + questions | ☐ | ☐ |  |  |
-| linear | deque_circular_queue | notes + questions | ☐ | ☐ |  |  |
-| linear | priority_queue_adt | notes + questions | ☐ | ☐ |  |  |
-| linear | expression_evaluation | notes + questions | ☐ | ☐ |  |  |
-| linear | monotonic_stack | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | linear_search | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | binary_search | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | two_pointers | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | sliding_window | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | prefix_sums | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | hash_functions | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | hash_tables | notes + questions | ☐ | ☐ |  |  |
-| searching_hashing | hash_sets_maps | notes + questions | ☐ | ☐ |  |  |
-| sorting | elementary_sorts | notes + questions | ☐ | ☐ |  |  |
-| sorting | divide_and_conquer | notes + questions | ☐ | ☐ |  |  |
-| sorting | merge_sort | notes + questions | ☐ | ☐ |  |  |
-| sorting | quick_sort | notes + questions | ☐ | ☐ |  |  |
-| sorting | non_comparison_sorts | notes + questions | ☐ | ☐ |  |  |
-| trees | tree_basics | notes + questions | ☐ | ☐ |  |  |
-| sorting | sorting_lower_bound | notes + questions | ☐ | ☐ |  |  |
-| trees | binary_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | dfs_tree_traversals | notes + questions | ☐ | ☐ |  |  |
-| trees | level_order_traversal | notes + questions | ☐ | ☐ |  |  |
-| trees | bst | notes + questions | ☐ | ☐ |  |  |
-| trees | binary_heap | notes + questions | ☐ | ☐ |  |  |
-| sorting | heap_sort | notes + questions | ☐ | ☐ |  |  |
-| trees | avl_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | red_black_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | b_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | trie | notes + questions | ☐ | ☐ |  |  |
-| trees | segment_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | fenwick_tree | notes + questions | ☐ | ☐ |  |  |
-| trees | disjoint_set_union | notes + questions | ☐ | ☐ |  |  |
-| graphs | graph_representation | notes + questions | ☐ | ☐ |  |  |
-| graphs | bfs | notes + questions | ☐ | ☐ |  |  |
-| graphs | dfs | notes + questions | ☐ | ☐ |  |  |
-| graphs | topological_sort | notes + questions | ☐ | ☐ |  |  |
-| graphs | cycle_detection | notes + questions | ☐ | ☐ |  |  |
-| graphs | connectivity_scc | notes + questions | ☐ | ☐ |  |  |
-| paradigms | backtracking | notes + questions | ☐ | ☐ |  |  |
-| paradigms | greedy | notes + questions | ☐ | ☐ |  |  |
-| graphs | dijkstra | notes + questions | ☐ | ☐ |  |  |
-| graphs | bellman_ford | notes + questions | ☐ | ☐ |  |  |
-| graphs | minimum_spanning_tree | notes + questions | ☐ | ☐ |  |  |
-| paradigms | dp_fundamentals | notes + questions | ☐ | ☐ |  |  |
-| graphs | floyd_warshall | notes + questions | ☐ | ☐ |  |  |
-| paradigms | dp_classic | notes + questions | ☐ | ☐ |  |  |
-| paradigms | string_matching | notes + questions | ☐ | ☐ |  |  |
-| paradigms | complexity_classes | notes + questions | ☐ | ☐ |  |  |
+| Cluster | Concept | Written | AI review (notes / questions) | Notes reviewed | Questions reviewed | Reviewer (me) | Date |
+|---|---|---|---|---|---|---|---|
+| foundations | discrete_math_basics | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| foundations | variables_memory | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| foundations | control_flow | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
+| foundations | functions | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| foundations | arrays | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| foundations | strings | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
+| foundations | pointers_references | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| foundations | stack_heap_memory | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| foundations | call_stack | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| foundations | bit_manipulation | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| foundations | recursion | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| complexity | time_complexity | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| complexity | asymptotic_notation | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| complexity | space_complexity | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| complexity | recurrence_relations | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| linear | dynamic_arrays | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| complexity | amortized_analysis | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| linear | singly_linked_list | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| linear | doubly_circular_linked_list | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| linear | stack | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| linear | queue | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| linear | deque_circular_queue | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| linear | priority_queue_adt | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| linear | expression_evaluation | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| linear | monotonic_stack | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| searching_hashing | linear_search | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| searching_hashing | binary_search | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| searching_hashing | two_pointers | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| searching_hashing | sliding_window | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| searching_hashing | prefix_sums | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| searching_hashing | hash_functions | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| searching_hashing | hash_tables | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| searching_hashing | hash_sets_maps | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| sorting | elementary_sorts | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
+| sorting | divide_and_conquer | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| sorting | merge_sort | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| sorting | quick_sort | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| sorting | non_comparison_sorts | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| trees | tree_basics | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| sorting | sorting_lower_bound | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
+| trees | binary_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | dfs_tree_traversals | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | level_order_traversal | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| trees | bst | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | binary_heap | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| sorting | heap_sort | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | avl_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | red_black_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | b_tree | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| trees | trie | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| trees | segment_tree | notes + questions | flagged / fixed | ☐ | ☐ |  |  |
+| trees | fenwick_tree | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| trees | disjoint_set_union | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| graphs | graph_representation | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | bfs | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | dfs | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | topological_sort | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | cycle_detection | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | connectivity_scc | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| paradigms | backtracking | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| paradigms | greedy | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | dijkstra | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | bellman_ford | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | minimum_spanning_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| paradigms | dp_fundamentals | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| graphs | floyd_warshall | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| paradigms | dp_classic | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| paradigms | string_matching | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| paradigms | complexity_classes | notes + questions | passed / passed | ☐ | ☐ |  |  |
 
 ## 13. Evaluation Results
 
