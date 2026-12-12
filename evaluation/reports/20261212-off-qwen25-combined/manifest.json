@@ -1,0 +1,96 @@
+{
+  "run_id": "20261212-off-qwen25-combined",
+  "kind": "offline_eval",
+  "date": "2026-12-12T02:31:29+00:00",
+  "git_sha": "6d386b9edb2f5f90e7c2c1d2d65f5e244e073c42",
+  "llm_calls": 0,
+  "source_run": "20261211-tp-baseline-qwen25",
+  "source_models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "source_git_sha": "747d9ed92c4362d5d7e8a719fd8f530dffa70bf8+dirty",
+  "graph": "dev Neo4j",
+  "items": 30,
+  "options_baseline": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 1.0,
+    "skip_min_margin": 1.0,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "options_candidate": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": true,
+    "opt_reasoning_effort": ""
+  },
+  "changed_options": [
+    "opt_catalogue_shortlist",
+    "opt_prompt_cache_order",
+    "opt_prompt_trim",
+    "opt_skip_classifier_when_confident",
+    "skip_embedding_model",
+    "skip_min_margin",
+    "skip_min_similarity"
+  ],
+  "context_token_budget": 3000,
+  "history_turns": 0,
+  "token_estimate": {
+    "fit_on_source_reported_counts": true,
+    "calibration": {
+      "chars_per_token": 4.5442,
+      "tokens_per_message": 21.459,
+      "n": 38,
+      "mape_chars4": 0.0729,
+      "mape_fitted": 0.0158,
+      "fitted_on": "source run"
+    },
+    "schema_message_counted": false
+  },
+  "embeddings": {
+    "mode": "replay",
+    "model": "gemini:gemini-embedding-001",
+    "reused": 99,
+    "fetched": 0,
+    "missing": 0
+  },
+  "label": "offline estimate: classifications held fixed from the source run"
+}

@@ -1,0 +1,138 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 75,
+  "calls_with_reported_usage": 75,
+  "tokens_in": {
+    "n": 30,
+    "mean": 4208.766666666666,
+    "median": 4694.0,
+    "p95": 5413.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 400.03333333333336,
+    "median": 368.0,
+    "p95": 831.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 4608.8,
+    "median": 5133.0,
+    "p95": 5898.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 4674.166666666667,
+    "median": 5089.5,
+    "p95": 5989.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 27761.566666666666,
+    "median": 31304.0,
+    "p95": 46468.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 27545.3,
+    "median": 31200.5,
+    "p95": 45527.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 4608.8,
+    "median": 5133.0,
+    "p95": 5898.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 28,
+      "tokens_in": {
+        "n": 30,
+        "mean": 2916.233333333333,
+        "median": 3171.5,
+        "p95": 3538.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 275.26666666666665,
+        "median": 213.5,
+        "p95": 637.0
+      }
+    },
+    "classifier": {
+      "calls": 19,
+      "tokens_in": {
+        "n": 30,
+        "mean": 759.0,
+        "median": 1176.5,
+        "p95": 1245.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 71.33333333333333,
+        "median": 72.5,
+        "p95": 145.0
+      }
+    },
+    "controller": {
+      "calls": 28,
+      "tokens_in": {
+        "n": 30,
+        "mean": 533.5333333333333,
+        "median": 538.5,
+        "p95": 694.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 53.43333333333333,
+        "median": 62.5,
+        "p95": 89.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.8148148148148148
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.9629629629629629
+    },
+    "prerequisite_hit_rate": {
+      "n": 9,
+      "rate": 0.7777777777777778
+    },
+    "off_topic_decline": {
+      "n": 3,
+      "rate": 0.6666666666666666
+    },
+    "shortlist_recall": {
+      "n": 16,
+      "rate": 1.0
+    },
+    "classifier_skipped": 11,
+    "on_topic_override": 1,
+    "on_topic_override_on_off_topic_items": 1,
+    "diagnostic_asked": 10,
+    "diagnostic_rate": {
+      "n": 28,
+      "rate": 0.35714285714285715
+    },
+    "answered": 28
+  }
+}
