@@ -1,4 +1,12 @@
 concept_id: functions
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q03, q04 and q07 tag diagnoses_prereq control_flow, but mutable-argument sharing, rebinding and mutable defaults are about references (pointers_references, not a prerequisite of functions); consider null"
 questions:
   - id: functions-q01
     type: mcq

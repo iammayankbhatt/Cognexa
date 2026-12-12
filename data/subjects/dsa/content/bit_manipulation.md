@@ -5,7 +5,14 @@ cluster: foundations
 reviewed: false
 sources:
   - "Warren, Hacker's Delight, Chapter 2 (Basics)"
-  - "CLRS, Section 31.1 and exercises on binary representation; Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (bitwise operators)"
+  - "CLRS 3rd ed., Section 31.1 and exercises on binary representation; Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (bitwise operators)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -107,7 +114,7 @@ int main() {
 Each bitwise operation and each shift on a machine word is O(1). Counting set bits with `x &= x - 1` loops once per set bit, so it takes time proportional to the number of ones, which is at most the word size, 32 or 64, and hence O(1) for fixed-width integers (O(log x) in general). Scanning all bit positions takes O(log x) steps. Using bits as flags can shrink memory by a factor of up to 64 compared to one boolean per integer, so a set of n small values can use about n over 64 words.
 
 ## Common Mistakes & Misconceptions
-A frequent bug is writing `&` where `&&` was intended, or the reverse: `&` is a bitwise operator on numbers, while `&&` or `and` is a logical operator on truth values, so the two give different results. Operator precedence also bites: in C++ and Python `x & 1 == 0` is parsed as `x & (1 == 0)` in C++, so parentheses around bitwise operations are essential. Beginners confuse `^` with exponentiation, which Python writes `**`. Right-shifting negative numbers behaves differently across languages, and in C++ shifting a signed value into the sign bit or by too large an amount is undefined behaviour. Finally, many forget that bit positions count from zero at the right, so bit 0 is the least significant bit.
+A frequent bug is writing `&` where `&&` was intended, or the reverse: `&` is a bitwise operator on numbers, while `&&` or `and` is a logical operator on truth values, so the two give different results. Operator precedence also bites: in C++ `x & 1 == 0` is parsed as `x & (1 == 0)` because `==` binds tighter than `&`. Python happens to parse it as `(x & 1) == 0`, but writing the parentheses makes the intent clear in every language. Beginners confuse `^` with exponentiation, which Python writes `**`. Right-shifting negative numbers behaves differently across languages, and in C++ shifting a signed value into the sign bit or by too large an amount is undefined behaviour. Finally, many forget that bit positions count from zero at the right, so bit 0 is the least significant bit.
 
 ## Builds On
 This concept builds on Variables, Data Types & Memory: you need the idea that an integer is stored as a fixed-width pattern of bits, that overflow wraps, and that signed numbers use two's complement. Without the memory model, shifts and masks have no meaning.

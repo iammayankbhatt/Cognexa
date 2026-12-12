@@ -6,6 +6,13 @@ reviewed: false
 sources:
   - "Bryant and O'Hallaron, Computer Systems: A Programmer's Perspective, Chapter 3 (procedures) and Chapter 9 (dynamic memory allocation)"
   - "Stroustrup, A Tour of C++, Chapter on resource management"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 2
+  open_flags: []
 ---
 
 ## Overview
@@ -19,7 +26,7 @@ When a function is called, the machine pushes a block of memory for it onto the 
 
 The heap is a large pool from which a program requests blocks at runtime: `new` in C++, `malloc` in C, object creation in Python and Java. The block stays valid until it is released. In C++ the programmer must call `delete` (or use smart pointers such as `std::unique_ptr` that release automatically); forgetting causes a memory leak, and releasing twice or using memory after release causes crashes and corruption. In Python and Java a garbage collector frees an object when no reference to it remains. Python mostly uses reference counting, with an extra collector for cycles.
 
-In Python, every object lives on the heap, while the local variable names and references live in the function's frame on the stack. When `make_box()` returns a new object, the name inside the function disappears but the object survives because the caller now holds a reference to it.
+In Python, every object lives on the heap, while the local variable names and references live in the function's frame, which plays the role of a stack frame (CPython itself keeps these frames in heap memory, but they are created and discarded in strict call order). When `make_box()` returns a new object, the name inside the function disappears but the object survives because the caller now holds a reference to it.
 
 Because the stack is limited, very deep chains of function calls exhaust it and cause a stack overflow, while allocating too much on the heap leads to running out of memory.
 
@@ -100,7 +107,7 @@ int main() {
 Allocating and freeing on the stack costs O(1) because it only moves a stack pointer, and it needs no searching. Heap allocation is also usually fast but more variable, since the allocator may have to find a suitable free block, and it adds bookkeeping memory per block. Stack space is limited, so total recursion depth is bounded by the stack size divided by the frame size, while heap space is bounded by available memory. A program that leaks k bytes per iteration over n iterations uses O(n times k) memory.
 
 ## Common Mistakes & Misconceptions
-Typical symptoms are a program whose memory usage grows steadily until it crashes (a leak), a crash or strange values caused by using a pointer after `delete` (use after free), and a `segmentation fault` after returning the address of a local variable. Students also believe that Python has no memory concerns, then are surprised by lists that keep growing because references to big objects are kept alive in a global. Another misconception is that `new` is required for every object in C++; ordinary local objects live on the stack and are cleaned up automatically. Finally, many assume the stack and heap are separate hardware, when both are just regions of ordinary memory.
+Typical symptoms are a program whose memory usage grows steadily until it crashes (a leak), a crash or strange values caused by using a pointer after `delete` (use after free), and garbage values or a crash after returning the address of a local variable, which is undefined behaviour. Students also believe that Python has no memory concerns, then are surprised by lists that keep growing because references to big objects are kept alive in a global. Another misconception is that `new` is required for every object in C++; ordinary local objects live on the stack and are cleaned up automatically. Finally, many assume the stack and heap are separate hardware, when both are just regions of ordinary memory.
 
 ## Builds On
 This concept builds on Pointers & References: heap objects are reached through pointers or references, and a dangling pointer is exactly a reference to memory that was released. It also builds on Functions & Parameters, because the stack frame is created per function call and holds that call's parameters and local variables, which is why locals disappear when a function returns.

@@ -1,4 +1,13 @@
 concept_id: arrays
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q03 (why indexing is O(1)) and q07 (list aliasing) tag diagnoses_prereq control_flow, which does not explain either misconception; consider null"
+  ai_written: [arrays-q09, arrays-q10]
 questions:
   - id: arrays-q01
     type: mcq
@@ -107,4 +116,32 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: insertion_cost
+    diagnoses_prereq: null
+
+  - id: arrays-q09
+    type: mcq
+    difficulty: 2
+    prompt: "An array starts at memory address 5000 and each element takes 4 bytes. At which address does the element at index 10 start?"
+    options:
+      - {id: a, text: "5040"}
+      - {id: b, text: "5044", why_wrong: "That treats index 10 as the eleventh step; the offset is index times size, 10 * 4 = 40."}
+      - {id: c, text: "5010", why_wrong: "That forgets to multiply the index by the element size."}
+      - {id: d, text: "5036", why_wrong: "That is the address of index 9."}
+    answer: a
+    explanation: "The address of element i is base + i * size = 5000 + 10 * 4 = 5040. This arithmetic is why indexing takes constant time."
+    misconception_tag: address_arithmetic
+    diagnoses_prereq: variables_memory
+
+  - id: arrays-q10
+    type: code_output
+    difficulty: 1
+    prompt: "What does this program print?"
+    code: |
+      values = [10, 20, 30, 40, 50]
+      values.insert(1, 15)
+      values.pop()
+      print(values, len(values))
+    answer: "[10, 15, 20, 30, 40] 5"
+    explanation: "insert(1, 15) shifts 20, 30, 40 and 50 one place right to make room at index 1. pop() then removes the last element, 50, so the length is back to 5."
+    misconception_tag: insertion_shift
     diagnoses_prereq: null

@@ -1,4 +1,11 @@
 concept_id: discrete_math_basics
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 1
+  open_flags: []
 questions:
   - id: discrete_math_basics-q01
     type: mcq
@@ -6,7 +13,7 @@ questions:
     prompt: "Roughly how many times can 1,024 be halved (using integer division) before it reaches 1?"
     options:
       - {id: a, text: "10", }
-      - {id: b, text: "32", why_wrong: "32 is 1024 divided by 32; the halving count is the exponent of 2, not a divisor."}
+      - {id: b, text: "32", why_wrong: "32 is the square root of 1,024; the halving count is the exponent of 2, not a root."}
       - {id: c, text: "512", why_wrong: "512 is the value after one halving, not the number of halvings."}
       - {id: d, text: "1,024", why_wrong: "That would be linear counting; halving shrinks the number far faster."}
     answer: a

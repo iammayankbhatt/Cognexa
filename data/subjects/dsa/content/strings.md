@@ -5,7 +5,14 @@ cluster: foundations
 reviewed: false
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 and Chapter 5 (Strings)"
-  - "CLRS, Chapter 32 (String Matching), introductory material on strings as arrays of characters"
+  - "CLRS 3rd ed., Chapter 32 (String Matching), introductory material on strings as arrays of characters"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -21,7 +28,7 @@ Indexing reads one character: `s[0]` is the first and `s[-1]` the last in Python
 
 In Python, Java and C# strings are immutable: `s[0] = 'x'` raises a TypeError. Operations such as `upper()` or slicing return new strings. C++ std::string is mutable, so individual characters can be changed in place.
 
-Because strings cannot change, concatenating inside a loop creates a new string each time and copies all characters so far. Building a result of length n by adding one character at a time can therefore take quadratic time. The usual fix in Python is to collect pieces in a list and call `"".join(pieces)` once. Common tasks include reversing, counting characters with a dictionary or an array of 26 counters, and checking palindromes with two indexes moving toward each other.
+Because strings cannot change, concatenating inside a loop creates a new string each time and copies all characters so far. Building a result of length n by adding one character at a time can therefore take quadratic time. CPython sometimes avoids the copy as an internal optimisation, but the language does not promise it, so do not rely on it. The usual fix in Python is to collect pieces in a list and call `"".join(pieces)` once. Common tasks include reversing, counting characters with a dictionary or an array of 26 counters, and checking palindromes with two indexes moving toward each other.
 
 ## Worked Example
 Check whether "racecar" is a palindrome by comparing from both ends.

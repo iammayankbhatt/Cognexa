@@ -1,4 +1,12 @@
 concept_id: call_stack
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [call_stack-q09, call_stack-q10]
 questions:
   - id: call_stack-q01
     type: mcq
@@ -114,3 +122,41 @@ questions:
       partial_credit: true
     misconception_tag: recursion_depth
     diagnoses_prereq: stack_heap_memory
+
+  - id: call_stack-q09
+    type: mcq
+    difficulty: 2
+    prompt: "Function make() builds a list in a local variable and returns it. When make() returns, its frame is popped. What happens to the list?"
+    options:
+      - {id: a, text: "It still exists, because the list object lives on the heap and the caller now holds a reference to it"}
+      - {id: b, text: "It is destroyed together with the frame", why_wrong: "Only the local variable (the reference) disappears with the frame; the object survives while something refers to it."}
+      - {id: c, text: "It is copied into the caller's frame", why_wrong: "Python returns the reference; no copy of the list is made."}
+      - {id: d, text: "It becomes read-only", why_wrong: "Returning an object does not change whether it can be modified."}
+    answer: a
+    explanation: "A frame holds local variables, which are references. The list object is on the heap, and returning the reference keeps it alive after the frame is popped."
+    misconception_tag: frame_vs_heap_lifetime
+    diagnoses_prereq: stack_heap_memory
+
+  - id: call_stack-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      depth = 0
+      deepest = 0
+
+      def walk(n):
+          global depth, deepest
+          depth += 1
+          deepest = max(deepest, depth)
+          if n > 0:
+              walk(n - 1)
+              walk(n - 2)
+          depth -= 1
+
+      walk(3)
+      print(deepest, depth)
+    answer: "4 0"
+    explanation: "walk(3) makes many calls in total, but the stack only ever holds one chain: walk(3), walk(2), walk(1), walk(0), which is 4 frames. Every call pops its frame on return, so depth ends at 0."
+    misconception_tag: depth_vs_total_calls
+    diagnoses_prereq: functions

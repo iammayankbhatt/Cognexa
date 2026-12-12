@@ -5,7 +5,14 @@ cluster: foundations
 reviewed: false
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Static methods)"
-  - "CLRS, Chapter 2 (pseudocode conventions for procedures)"
+  - "CLRS 3rd ed., Chapter 2 (pseudocode conventions for procedures)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

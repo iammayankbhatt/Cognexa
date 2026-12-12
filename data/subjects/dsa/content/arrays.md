@@ -4,8 +4,15 @@ name: "Arrays"
 cluster: foundations
 reviewed: false
 sources:
-  - "CLRS, Section 10.1 (Stacks and queues; array basics) and Chapter 2 (sorting arrays)"
+  - "CLRS 3rd ed., Section 10.1 (Stacks and queues; array basics) and Chapter 2 (sorting arrays)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Arrays)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

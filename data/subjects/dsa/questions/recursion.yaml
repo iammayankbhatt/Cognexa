@@ -1,4 +1,12 @@
 concept_id: recursion
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [recursion-q09, recursion-q10]
 questions:
   - id: recursion-q01
     type: mcq
@@ -109,4 +117,34 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: recursion_depth
+    diagnoses_prereq: call_stack
+
+  - id: recursion-q09
+    type: mcq
+    difficulty: 2
+    prompt: "def f(n): returns 0 if n == 0, otherwise f(n - 2) + 1. What happens when f(5) is called?"
+    options:
+      - {id: a, text: "RecursionError: the calls go 5, 3, 1, -1, ... and never reach n == 0"}
+      - {id: b, text: "It returns 2", why_wrong: "The value would only be returned if the recursion stopped; it never reaches the base case."}
+      - {id: c, text: "It returns 3", why_wrong: "Odd inputs step over 0, so no value is ever returned."}
+      - {id: d, text: "It returns 0", why_wrong: "f(5) is not the base case, and the chain of calls never ends."}
+    answer: a
+    explanation: "The argument shrinks by 2, so an odd start skips the base case n == 0 and keeps going negative until the stack limit is hit. A safe base case is n <= 0."
+    misconception_tag: base_case_skipped
+    diagnoses_prereq: call_stack
+
+  - id: recursion-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      def show(n):
+          if n == 0:
+              return ""
+          return show(n - 1) + str(n) + show(n - 1)
+
+      print(show(3))
+    answer: "1213121"
+    explanation: "show(1) is \"1\", show(2) is \"1\" + \"2\" + \"1\" = \"121\", and show(3) is \"121\" + \"3\" + \"121\". Each call waits for both recursive calls before joining the pieces."
+    misconception_tag: two_recursive_calls
     diagnoses_prereq: call_stack

@@ -1,4 +1,12 @@
 concept_id: control_flow
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 1
+  open_flags:
+    - "q01, q02 and q04 tag diagnoses_prereq variables_memory, but range bounds and nested-loop counts do not depend on that prerequisite; consider null (changes what the diagnosis recommends)"
 questions:
   - id: control_flow-q01
     type: mcq
@@ -50,7 +58,7 @@ questions:
       - {id: a, text: "n", why_wrong: "That would be a single loop; the inner loop repeats n times for every outer pass."}
       - {id: b, text: "2n", why_wrong: "Nested loops multiply their counts; they do not add."}
       - {id: c, text: "n * n"}
-      - {id: d, text: "n + n", why_wrong: "Nested loops multiply, they do not add."}
+      - {id: d, text: "n * (n - 1) / 2", why_wrong: "That counts the pairs j < i; here the inner loop always runs the full n times."}
     answer: c
     explanation: "The inner loop runs n times for each of the n outer iterations, so the body runs n times n."
     misconception_tag: nested_loops_multiply

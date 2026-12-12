@@ -6,6 +6,13 @@ reviewed: false
 sources:
   - "Kernighan and Ritchie, The C Programming Language, Chapter 5 (Pointers and Arrays)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (references to objects)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -15,7 +22,7 @@ A pointer or reference is a variable whose value is the location of another valu
 A pointer is like a street address written on a sticky note. The note is not the house; it just tells you where to find it. Two notes with the same address lead to the same house, so if one visitor repaints it, the other sees the new colour. A blank note, or a note for a house that has been demolished, leads nowhere, and trying to walk there is an error.
 
 ## How It Works
-Every variable lives at a memory address. In C++ the expression `&x` gives the address of x, a pointer variable `int* p = &x` stores it, and `*p` follows the pointer to read or write x. The special value `nullptr` means "points to nothing", and dereferencing it crashes the program with a segmentation fault. A C++ reference `int& r = x` is an alias: another name for x that cannot be null and cannot be rebound.
+Every variable lives at a memory address. In C++ the expression `&x` gives the address of x, a pointer variable `int* p = &x` stores it, and `*p` follows the pointer to read or write x. The special value `nullptr` means "points to nothing", and dereferencing it is undefined behaviour that usually crashes the program with a segmentation fault. A C++ reference `int& r = x` is an alias: another name for x that cannot be null and cannot be rebound.
 
 In Python and Java you do not see addresses, but every variable holding an object is a reference. The assignment `b = a` copies the reference, not the object, so `a` and `b` are two names for one object. This is aliasing. With immutable objects such as integers it is harmless; with mutable objects such as lists, a change through one name is visible through the other. The `is` operator tests whether two names refer to the same object, while `==` compares their contents. The value `None` is Python's null, and calling a method on it gives an AttributeError such as "'NoneType' object has no attribute ...".
 

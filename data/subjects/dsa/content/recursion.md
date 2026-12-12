@@ -4,8 +4,15 @@ name: "Recursion"
 cluster: foundations
 reviewed: false
 sources:
-  - "CLRS, Section 2.3 (Designing algorithms: divide and conquer) and Chapter 4"
+  - "CLRS 3rd ed., Section 2.3 (Designing algorithms: divide and conquer) and Chapter 4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Recursion)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

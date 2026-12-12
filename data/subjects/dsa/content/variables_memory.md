@@ -6,6 +6,13 @@ reviewed: false
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Basic Programming Model)"
   - "Bryant and O'Hallaron, Computer Systems: A Programmer's Perspective, Chapter 2 (Representing and Manipulating Information)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 2
+  open_flags: []
 ---
 
 ## Overview
@@ -24,7 +31,7 @@ Assignment copies a value or, for objects, a reference to it. In Python, `y = x`
 Types also determine what an operator does. In Python `"3" + "4"` joins text into "34", whereas `3 + 4` is 7. A type error appears when an operation makes no sense for the given types.
 
 ## Worked Example
-Suppose a program stores a score in a 32-bit signed integer and adds one when the score is 2,147,483,647. The binary pattern 0111...1 becomes 1000...0 after adding one, which a signed type reads as minus 2,147,483,648. The score "wrapped" to the most negative value. In Python the same addition simply gives 2,147,483,648 because the integer silently grows.
+Suppose a program stores a score in a 32-bit signed integer and adds one when the score is 2,147,483,647. The binary pattern 0111...1 becomes 1000...0 after adding one, which a signed type reads as minus 2,147,483,648. The score "wrapped" to the most negative value. Java defines this wrap-around; C++ leaves signed overflow undefined, but on common hardware you usually observe the same wrap. In Python the same addition simply gives 2,147,483,648 because the integer silently grows.
 
 Now compute 0.1 + 0.2 in a float. The nearest binary values to 0.1 and 0.2 are slightly off, and their sum is 0.30000000000000004. A test `x == 0.3` fails even though the mathematics is right, so the fix is `abs(x - 0.3) < 1e-9`.
 
@@ -82,7 +89,7 @@ int main() {
 ```
 
 ## Complexity
-Reading or writing a variable is a constant-time operation, and a value of a fixed-width type occupies a constant amount of memory, for example 4 bytes for a 32-bit integer. Python integers are the exception: a big integer with b bits takes about b/8 bytes and arithmetic on it costs time proportional to its size, which is why very large numbers feel slower. The space a program uses is the sum of the sizes of its variables plus any structures they point to.
+Reading or writing a variable is a constant-time operation, and a value of a fixed-width type occupies a constant amount of memory, for example 4 bytes for a 32-bit integer. Python integers are the exception: a big integer with b bits takes about b/8 bytes, adding two of them costs time proportional to their size and multiplying costs more than that, which is why very large numbers feel slower. The space a program uses is the sum of the sizes of its variables plus any structures they point to.
 
 ## Common Mistakes & Misconceptions
 A classic symptom is a total that suddenly becomes a large negative number after many additions: that is integer overflow in a fixed-width type. Another is a comparison like `0.1 + 0.2 == 0.3` returning False. Beginners also use a variable before assigning it, which raises a NameError in Python or reads garbage in C++, and they confuse `=` (assignment) with `==` (comparison). Integer division surprises people who expect 7 / 2 to be 3.5 in C++. Finally, believing that `y = x` copies a list in Python leads to bugs where changing y changes x, which is explained in the pointers and references concept.
