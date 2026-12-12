@@ -32,6 +32,38 @@ MIN_BY_CATEGORY: dict[str, int] = {
 }
 
 
+AiReviewStatus = Literal["passed", "fixed", "flagged"]
+
+
+class AiReview(BaseModel):
+    """Record of an AI content review (F3, DEC-090), on a note's frontmatter or a question file.
+
+    It never means human sign-off: that stays `reviewed: true` (notes) and comes only from the
+    human spot-check. The status follows from the counts, so it cannot claim more than they show:
+    open flags → flagged; otherwise fixes → fixed; otherwise passed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: AiReviewStatus
+    reviewer: str = Field(min_length=3, max_length=120)  # e.g. "Claude Code (<exact model id>)"
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    checks: list[str] = Field(min_length=1)
+    issues_fixed: int = Field(ge=0)
+    open_flags: list[str] = Field(default_factory=list)
+    # Question files only: ids of questions written by the AI (not by the team).
+    ai_written: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _status_matches_counts(self) -> AiReview:
+        expected = "flagged" if self.open_flags else ("fixed" if self.issues_fixed else "passed")
+        if self.status != expected:
+            raise ValueError(
+                f"ai_review status '{self.status}' does not match its counts (expected "
+                f"'{expected}': open flags → flagged, else fixes → fixed, else passed)"
+            )
+        return self
+
+
 class Option(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -130,7 +162,17 @@ class QuestionFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     concept_id: str
+    ai_review: AiReview | None = None
     questions: list[Question]
+
+    @model_validator(mode="after")
+    def _ai_written_ids_exist(self) -> QuestionFile:
+        if self.ai_review:
+            ids = {q.id for q in self.questions}
+            unknown = [i for i in self.ai_review.ai_written if i not in ids]
+            if unknown:
+                raise ValueError(f"ai_review.ai_written lists unknown question ids: {unknown}")
+        return self
 
 
 class StudySets(BaseModel):

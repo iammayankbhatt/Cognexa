@@ -61,7 +61,9 @@ class ConceptRow:
     words: int = 0
     questions: int = 0
     by_type: dict[str, int] = field(default_factory=dict)
-    reviewed: bool = False
+    reviewed: bool = False  # human sign-off
+    ai_note: str = "-"  # AI review status of the note (DEC-090), "-" if not reviewed yet
+    ai_questions: str = "-"  # AI review status of the question file
 
 
 @dataclass
@@ -125,6 +127,8 @@ def _check_note(
     row.note = "ok"
     row.words = note.word_count
     row.reviewed = note.frontmatter.reviewed
+    if note.frontmatter.ai_review:
+        row.ai_note = note.frontmatter.ai_review.status
     fm = note.frontmatter
     if fm.id != c.id:
         err(f"frontmatter id '{fm.id}' does not match file/concept id")
@@ -199,6 +203,8 @@ def _check_questions(
     if qf.concept_id != c.id:
         rep.errors.append(f"{c.id}: questions file concept_id is '{qf.concept_id}'")
     row.questions = len(qf.questions)
+    if qf.ai_review:
+        row.ai_questions = qf.ai_review.status
     row.by_type = dict(Counter(q.type for q in qf.questions))
     if len(qf.questions) < MIN_QUESTIONS:
         rep.errors.append(f"{c.id}: only {len(qf.questions)} questions (minimum {MIN_QUESTIONS})")

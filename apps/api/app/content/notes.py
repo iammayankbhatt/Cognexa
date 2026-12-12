@@ -11,6 +11,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.content.models import AiReview
+
 # (H2 heading, chunk kind) in the required order.
 REQUIRED_SECTIONS: list[tuple[str, str]] = [
     ("Overview", "overview"),
@@ -36,8 +38,9 @@ class NoteFrontmatter(BaseModel):
     id: str
     name: str
     cluster: str
-    reviewed: bool = False
+    reviewed: bool = False  # human sign-off only (CLAUDE.md §10)
     sources: list[str] = Field(min_length=1)
+    ai_review: AiReview | None = None  # AI review record (DEC-090), never human sign-off
 
 
 @dataclass
