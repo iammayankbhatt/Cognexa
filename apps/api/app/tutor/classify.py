@@ -285,7 +285,9 @@ async def classify(
             return ClassifyResult(
                 True, heuristic_intent(question), [match], "hybrid", info, [], None, True
             )
-    if opts.opt_catalogue_shortlist and ranking is not None:
+    if opts.opt_catalogue_shortlist and ranking is not None and ranking.embedding:
+        # Only with a working embedding search: full-text alone does not stem ("queues" misses
+        # the alias "queue"), so a full-text-only shortlist could hide the right concept.
         shortlist = ranking.shortlist(opts.shortlist_k) or None
     classifier_error: str | None = None
     try:

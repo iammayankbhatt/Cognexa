@@ -127,6 +127,23 @@ async def test_shortlist_follows_the_conversation_for_a_follow_up(dsa: InMemoryG
     assert done.trace.shortlist is not None and "hash_tables" in done.trace.shortlist
 
 
+async def test_no_shortlist_when_the_embedding_search_fails(
+    dsa: InMemoryGraph, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Full-text search does not stem ("queues" misses the alias "queue"), so a shortlist from
+    full-text alone could hide the right concept from the classifier: show the full catalogue."""
+    from app.tutor.catalogue import Catalogue
+
+    async def broken(*_: object, **__: object) -> list[tuple[str, float]]:
+        raise RuntimeError("embeddings down")
+
+    monkeypatch.setattr(Catalogue, "nearest", broken)
+    short, ps = make(dsa, options=SHORT)
+    done = await final(short, TurnInput(question="explain binary search", agentic=False))
+    assert done.trace.shortlist is None
+    assert len(catalogue_lines(ps.calls[0][0][0].content)) == len(dsa.concepts)
+
+
 # ---------------------------------------------------------------- (b) skip the classifier
 
 DIJKSTRA = "Explain Dijkstra shortest path algorithm"  # full-text and embeddings agree

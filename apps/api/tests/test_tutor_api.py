@@ -710,14 +710,14 @@ async def test_edit_and_resend_replaces_the_last_turn(tenv: TEnv) -> None:
     r = await tenv.client.post(f"/tutor/messages/{first_q}/edit", headers=h, json={"content": "x"})
     assert r.status_code == 409
     r = await tenv.client.post(
-        f"/tutor/messages/{last_q}/edit", headers=h, json={"content": "explain queues"}
+        f"/tutor/messages/{last_q}/edit", headers=h, json={"content": "explain the FIFO queue"}
     )
     assert r.status_code == 200, r.text
     events = parse_sse(r.text)
     assert "queue" in [m["id"] for m in events[0][1]["matched"]]
     view = (await tenv.client.get(f"/tutor/threads/{thread}", headers=h)).json()
     contents = [m["content"] for m in view["messages"] if m["role"] == "user"]
-    assert contents == ["explain binary search", "explain queues"]
+    assert contents == ["explain binary search", "explain the FIFO queue"]
     assert len(view["messages"]) == 4
     hidden = await tenv.env.db.fetchval(
         "select count(*) from chat_messages where thread_id = $1 and superseded_at is not null",
