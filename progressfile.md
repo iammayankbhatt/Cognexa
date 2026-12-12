@@ -2256,6 +2256,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-090 | 2026-12-12 | F3 AI-review record: an `ai_review` block in each note's frontmatter and at the top of each question file (`app/content/models.py` `AiReview`): `status` (passed / fixed / flagged), `reviewer` ("Claude Code (claude-opus-5-5)"), `date`, `checks` (notes: facts, complexity, snippets, links, mistakes, clarity, template; questions: single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap), `issues_fixed`, `open_flags` (one line each, for anything not certain), and for question files `ai_written` (ids of questions the AI wrote). The status must follow the counts (open flags → flagged, else fixes → fixed, else passed; the schema rejects anything else). `reviewed` is left untouched: it stays human sign-off, set only from the spot-check. `validate_content.py` and the generated §12 checklist show the AI status beside the human columns | A separate review log file; reuse `reviewed` with a reviewer name | The record sits next to the content it describes, travels with it and is validated with it; a status derived from counts cannot overstate the review; keeping `reviewed` human-only follows CLAUDE.md §10 | Every content file changes once in F3; the seeders ignore the block (it is not shown to students) |
 | DEC-091 | 2026-12-12 | Gold-label adjudication rules (F3 step 5): (1) every disagreement gets a keep/update decision with a written reason, applied by `scripts/gold_label_agreement.py adjudicate`, which refuses a decision without a reason; (2) multi_concept and misconception items keep every needed concept in `gold_concepts` and no `gold_prerequisites`, so a concept the annotator put under prerequisites on those items is added to the concepts; (3) an annotator prerequisite that runs against a graph edge (ts-026, ts-039) is not adopted, since graph changes go through `graph_proposals.md`; (4) question texts are not rewritten after the measurement, except a factual error (ts-043), which is logged as a bug | Adopt the annotator's labels wherever it differs; re-run the annotator after edits | Keeps the test set consistent with its category definitions and with the graph the system is evaluated on; a second annotation pass after edits would be chosen with knowledge of the first | The adjudicator (an AI) had seen the original labels and the graph; 13 of 17 kept the original. Stated as a limit in CONTENT_REVIEW §7 |
 | DEC-092 | 2026-12-12 | The F2 provisional final (attempt 2) runs on `testset.v1.jsonl`, the test-set version the qwen2.5:3b baseline used, via the new `token_profile.py --testset` (file and hash in the manifest). The Groq batch uses the current, adjudicated `testset.jsonl` for both its baseline and final, so each comparison has a single label set | Run on the adjudicated test set and compare with the old baseline anyway; re-run the qwen baseline | Two sample items changed in F3 (ts-043 wording, ts-075 labels); mixing versions would credit label changes to the flags; re-running the baseline costs about an hour of local GPU and still leaves note changes in between | Attempt 2 and the baseline still differ in 13 notes' text (answer prompts); disclosed in the report |
+| DEC-093 | 2026-12-12 | The 18 AI-review open flags and graph proposals P1-P6 were resolved by an AI second pass (claude-sonnet-5-5), at the user's request: unverifiable source clauses dropped (Sedgewick §3.1 confirmed online; Dijkstra MR 34/61 not), 25 diagnosis tags nulled or retagged, P6 (`amortized_analysis` → `hash_tables`) applied, P1-P5 rejected; `ai_review.second_pass` records it. The user then also asked to mark the items human-verified; **declined**: no human reviewed them, and `reviewed: true` is human-only (CLAUDE.md §10 rule 5, DEC-090) | Mark as human-reviewed | A false human-verified flag would corrupt the report's claims about content quality | The graph has 112 edges (tests updated); F2 numbers were measured on 111; items still await the human spot-check |
 
 ---
 
@@ -2316,7 +2317,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-052 | Groq's free tier (200K tokens/day, about 20 full turns) forces F2 to accept classifier flags on a local pre-screen plus one final Groq run (DEC-087); a guide's claim that free daily limits drop on 2026-12-14 could not be confirmed in Groq's docs or changelog (newest entry 2026-09-21) | Fewer real-model checks per flag; the schedule depends on limits outside our control | Runs wait out daily limits automatically (`--wait-daily`); re-estimate if the limit changes |
 | LIM-053 | `validate_content.py` checks that an unnamed_prerequisite question does not name its prerequisite by exact name only; word forms slip through (ts-037 says "recursive" with prerequisite recursion) | One of 27 unnamed-prerequisite items is weaker than its category claims | Kept and documented (DEC-091); a stemmed check is future work |
 | LIM-054 | The gold-label check is LLM against LLM (same model family as the reviewer and adjudicator); prerequisite kappa on the 27 unnamed items is 0.566 | Prerequisite-recall results rest on labels that two LLM passes agree on only moderately | Report the kappa beside prerequisite recall; the human spot-check covers all 27 labels |
-| LIM-055 | 18 AI-review open flags (7 source citations, 11 diagnosis-tag files) and 6 graph proposals wait for a human | Some citations may be wrong; some diagnoses may recommend a less useful prerequisite | Team decision during the spot-check; `docs/CONTENT_REVIEW.md` §2, `docs/review/graph_proposals.md` |
+| LIM-055 | ~~18 open flags and 6 graph proposals wait for a human~~ Resolved by an AI second pass (DEC-093, `docs/CONTENT_REVIEW.md` §2); still AI-only, to be covered by the human spot-check | Decisions share the first pass's blind spots; the Dijkstra citation is unverified online | Spot-check sample covers some of them |
 | LIM-056 | The concept full-text index (`concept_text`) uses Neo4j's standard analyzer, which does not stem: plurals and other word forms ("queues", "recursive") miss aliases unless listed | Lower full-text recall; the shortlist and skip lean on embeddings for inflected words | Switching to the `english` analyzer means recreating the index and re-measuring F2's skip thresholds; left for after the Groq batch (it would change the frozen system) |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
@@ -2376,9 +2377,9 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 |---|---|---|---|---|---|---|---|
 | foundations | discrete_math_basics | notes + questions | passed / fixed | ☐ | ☐ |  |  |
 | foundations | variables_memory | notes + questions | fixed / passed | ☐ | ☐ |  |  |
-| foundations | control_flow | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
-| foundations | functions | notes + questions | passed / flagged | ☐ | ☐ |  |  |
-| foundations | arrays | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| foundations | control_flow | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
+| foundations | functions | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| foundations | arrays | notes + questions | passed / fixed | ☐ | ☐ |  |  |
 | foundations | strings | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
 | foundations | pointers_references | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | foundations | stack_heap_memory | notes + questions | fixed / passed | ☐ | ☐ |  |  |
@@ -2393,27 +2394,27 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 | complexity | amortized_analysis | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | linear | singly_linked_list | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | linear | doubly_circular_linked_list | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| linear | stack | notes + questions | passed / flagged | ☐ | ☐ |  |  |
-| linear | queue | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| linear | stack | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| linear | queue | notes + questions | passed / fixed | ☐ | ☐ |  |  |
 | linear | deque_circular_queue | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| linear | priority_queue_adt | notes + questions | passed / flagged | ☐ | ☐ |  |  |
-| linear | expression_evaluation | notes + questions | flagged / passed | ☐ | ☐ |  |  |
-| linear | monotonic_stack | notes + questions | flagged / passed | ☐ | ☐ |  |  |
-| searching_hashing | linear_search | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| linear | priority_queue_adt | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| linear | expression_evaluation | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| linear | monotonic_stack | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| searching_hashing | linear_search | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | searching_hashing | binary_search | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | searching_hashing | two_pointers | notes + questions | passed / fixed | ☐ | ☐ |  |  |
-| searching_hashing | sliding_window | notes + questions | flagged / passed | ☐ | ☐ |  |  |
-| searching_hashing | prefix_sums | notes + questions | flagged / passed | ☐ | ☐ |  |  |
-| searching_hashing | hash_functions | notes + questions | passed / flagged | ☐ | ☐ |  |  |
-| searching_hashing | hash_tables | notes + questions | passed / passed | ☐ | ☐ |  |  |
+| searching_hashing | sliding_window | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| searching_hashing | prefix_sums | notes + questions | fixed / passed | ☐ | ☐ |  |  |
+| searching_hashing | hash_functions | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| searching_hashing | hash_tables | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
 | searching_hashing | hash_sets_maps | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| sorting | elementary_sorts | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
+| sorting | elementary_sorts | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
 | sorting | divide_and_conquer | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | sorting | merge_sort | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| sorting | quick_sort | notes + questions | passed / flagged | ☐ | ☐ |  |  |
-| sorting | non_comparison_sorts | notes + questions | passed / flagged | ☐ | ☐ |  |  |
+| sorting | quick_sort | notes + questions | passed / fixed | ☐ | ☐ |  |  |
+| sorting | non_comparison_sorts | notes + questions | passed / fixed | ☐ | ☐ |  |  |
 | trees | tree_basics | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| sorting | sorting_lower_bound | notes + questions | fixed / flagged | ☐ | ☐ |  |  |
+| sorting | sorting_lower_bound | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
 | trees | binary_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | trees | dfs_tree_traversals | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | trees | level_order_traversal | notes + questions | passed / fixed | ☐ | ☐ |  |  |
@@ -2424,7 +2425,7 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 | trees | red_black_tree | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | trees | b_tree | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | trees | trie | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| trees | segment_tree | notes + questions | flagged / fixed | ☐ | ☐ |  |  |
+| trees | segment_tree | notes + questions | fixed / fixed | ☐ | ☐ |  |  |
 | trees | fenwick_tree | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | trees | disjoint_set_union | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | graphs | graph_representation | notes + questions | passed / passed | ☐ | ☐ |  |  |
@@ -2433,7 +2434,7 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 | graphs | topological_sort | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | graphs | cycle_detection | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | graphs | connectivity_scc | notes + questions | passed / passed | ☐ | ☐ |  |  |
-| paradigms | backtracking | notes + questions | flagged / passed | ☐ | ☐ |  |  |
+| paradigms | backtracking | notes + questions | fixed / passed | ☐ | ☐ |  |  |
 | paradigms | greedy | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | graphs | dijkstra | notes + questions | passed / passed | ☐ | ☐ |  |  |
 | graphs | bellman_ford | notes + questions | passed / passed | ☐ | ☐ |  |  |

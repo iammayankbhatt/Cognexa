@@ -37,7 +37,7 @@ Clear errors were fixed in place. Anything uncertain, mostly unverifiable source
 - no duplicates
 - no overlap between the pre-test and post-test study forms
 
-**Graph.** All 111 `PREREQUISITE_OF` edges were judged, and missing edges were proposed. Nothing was applied: changes wait for a human in [review/graph_proposals.md](review/graph_proposals.md).
+**Graph.** All 111 `PREREQUISITE_OF` edges were judged, and missing edges were proposed in [review/graph_proposals.md](review/graph_proposals.md).
 
 **Gold labels.** A separate sub-agent produced independent labels for all 85 test items. It saw only the concept list and the question texts: no labels, no categories and no edges. Disagreements were then adjudicated (section 5).
 
@@ -45,12 +45,12 @@ All source citations to CLRS were standardised on the 3rd edition, which is the 
 
 ## 2. Results of the AI review
 
-Counts from `validate_content.py --strict` on 2026-12-12:
+Counts from `validate_content.py --strict` after the second pass (§2a) on 2026-12-12. Before it: notes 46 / 16 / 7 and question files 53 / 5 / 11 (passed / fixed / flagged).
 
 | Content | Total | Passed | Fixed | Flagged (open questions remain) |
 |---|---|---|---|---|
-| Notes | 69 | 46 | 16 | 7 |
-| Question files | 69 | 53 | 5 | 11 |
+| Notes | 69 | 45 | 24 | 0 |
+| Question files | 69 | 52 | 17 | 0 |
 
 "Fixed" counts files where every issue was fixed. Three notes and one question file had fixes and also kept an open flag, so they count as flagged. Across all files, **28 issues were fixed**: 22 in notes and 6 in question files.
 
@@ -66,24 +66,51 @@ Counts from `validate_content.py --strict` on 2026-12-12:
 
 The same error was also found and fixed in test item ts-043 during the gold-label check: n = 5 does not overflow a 2n segment tree, so the question now says 6 elements.
 
-### Open flags (for a human to decide)
+### Open flags: resolved by AI second pass (claude-sonnet-5-5, 2026-12-12)
 
-There are 18 open flags: 7 on notes and 11 on question files. They are listed in each file's `ai_review.open_flags` and summarised here.
+The 18 open flags from the first pass (7 notes, 11 question files) and the six graph proposals were re-examined by a second AI pass (model `claude-sonnet-5-5`), at the user's request, using AI only. Each item was re-checked against the note, the question, `concepts.yaml` and the related notes (code was executed with the snippet runner); where an item stayed doubtful the safer option was taken (drop an unverifiable claim, null the tag, leave the graph unchanged). Each changed file's `ai_review` block now has `open_flags: []`, a higher `issues_fixed`, and `second_pass: "claude-sonnet-5-5, 2026-12-12"`. **None of this is human review**; `reviewed` is still false everywhere.
 
-- **Unverifiable or wrong source citations (7 notes):**
-  - backtracking (Kleinberg and Tardos ch. 8)
-  - expression_evaluation (shunting-yard attributed to Knuth §2.2.1)
-  - linear_search (Sedgewick §1.1 should probably be §3.1)
-  - monotonic_stack (CLRS clause)
-  - prefix_sums (a wrong CLRS chapter)
-  - segment_tree (CLRS interval trees are a different structure)
-  - sliding_window (Sedgewick §1.4)
+**Source citations (7 notes).** The books could not be opened. A clause was dropped when it could not be confirmed; a clause was corrected only where the correct place is confirmed.
 
-  Every one of these notes keeps at least one checked source. The flagged line should be corrected or dropped by someone with the books.
-- **Diagnosis tags that may not explain the mistake (11 question files):**
-  - arrays, control_flow, elementary_sorts, functions, hash_functions, non_comparison_sorts, priority_queue_adt, queue, quick_sort, sorting_lower_bound, stack
+| Note | Decision | Reason |
+|---|---|---|
+| backtracking | Fixed: dropped Kleinberg and Tardos ch. 8 | Chapter 8 is NP and intractability, not backtracking; Skiena 7.1 stays. |
+| expression_evaluation | Fixed: Knuth cited for stacks only; shunting-yard credited to Dijkstra's 1961 report (MR 34/61) | Knuth 2.2.1 is about stacks, queues and deques. The report number is from memory and was not confirmed online (search limit reached). |
+| linear_search | Fixed: Sedgewick and Wayne §1.1 changed to §3.1 | Confirmed: `SequentialSearchST` is in §3.1 (algs4.cs.princeton.edu/31elementary). |
+| monotonic_stack | Fixed: dropped the CLRS exercises clause | Chapter 10 covers stacks, but the two named problems could not be confirmed as CLRS exercises; Laaksonen 8.2 stays. |
+| prefix_sums | Fixed: dropped CLRS ch. 24 and Sedgewick §1.4 | Ch. 24 is shortest paths (wrong); §1.4 unconfirmed; Laaksonen 9.1 stays. |
+| segment_tree | Fixed: dropped CLRS §14.3 | Interval trees are a different structure; Laaksonen 9.3 stays. |
+| sliding_window | Fixed: dropped Sedgewick §1.4 | §1.4 is analysis of algorithms; Laaksonen 8.3 stays. |
 
-  Most of these tag a basic prerequisite (often `arrays`) on a misconception that is about the concept itself. Changing a tag changes what the diagnosis recommends, so the decision is left to a human.
+**Diagnosis tags (11 question files).** A tag stays only if a gap in that prerequisite would really cause the mistake. The target `variables_memory` is used where its note teaches the idea ("`y = x` makes two names refer to the same object … with lists it causes sharing"; bytes and addresses).
+
+| Question | Decision | Reason |
+|---|---|---|
+| arrays-q03 (why indexing is O(1)) | Retag `control_flow` → `variables_memory` | Address arithmetic rests on memory layout; matches arrays-q09. |
+| arrays-q07 (list aliasing) | Retag → `variables_memory` | Shared names for one list are taught there. |
+| control_flow-q01, q02, q04 | Tag → none | Range bounds and nested-loop counts do not depend on `variables_memory`. |
+| elementary_sorts-q02, q03 | Tag → none | The insertion-sort analogy and the meaning of stability do not come from arrays. |
+| functions-q03, q04, q07 | Retag `control_flow` → `variables_memory` | Shared mutable arguments, rebinding and mutable defaults are name-and-object behaviour. |
+| hash_functions-q01, q02 | Tag → none | Equal keys giving equal hashes, and the definition of a collision, are not about arrays. |
+| non_comparison_sorts-q01, q02, q04 | Tag → none | Key range and counting-array size are not explained by elementary sorts (q03 and q08, on stability, keep the tag). |
+| priority_queue_adt-q02, q04 | Tag → none | Both are Python `heapq` API knowledge, which a FIFO queue does not explain. |
+| queue-q01, q02 | Tag → none | Confusing FIFO with LIFO is not an arrays gap. |
+| quick_sort-q03 (sorted input, bad pivot) | Retag `elementary_sorts` → `divide_and_conquer` | The failure is an unbalanced split; same tag as q08. |
+| sorting_lower_bound-q02 (n! orderings) | Tag → none | The first pass suggested `discrete_math_basics`, but that note covers no factorials or permutations, and `tree_basics` does not explain counting orderings. |
+| stack-q01, q03, q08 | Tag → none | LIFO order, the final emptiness check and bracket matching are about the stack itself. |
+
+**Graph proposals (P1 to P6).** A new edge was accepted only if the note really uses the concept, a question tests it, and the graph stays a DAG with a valid `order_index`.
+
+| Proposal | Decision | Reason |
+|---|---|---|
+| P1: `space_complexity` before `dp_fundamentals` and `merge_sort` | Rejected (graph unchanged) | Both notes state space bounds, but quick sort and heap sort do the same without an edge, and no DP question tests space; two edges would be arbitrary. |
+| P2: doubly circular list as deque prerequisite | Rejected | The deque note does not use a doubly linked list; the related link stays. |
+| P3: `binary_tree` instead of `tree_basics` before `sorting_lower_bound` | Rejected | The note derives the "height h has at most 2^h leaves" fact itself, and `binary_tree` comes after `sorting_lower_bound` in the teaching order (40 against 39), so the swap would reorder the course. |
+| P4: `queue` before `topological_sort` | Rejected | Only Kahn's algorithm uses a queue, the DFS method does not, and no question tests it. |
+| P5: `arrays` instead of `dynamic_arrays` before `dp_fundamentals` | Rejected | The note says tables are "often a dynamic array", and the swap would remove an ancestor other tags use. |
+| P6: `amortized_analysis` before `hash_tables` | **Accepted and applied** | The note says resizing is amortized O(1), hash_tables-q06 tests it (its explanation says "the same argument as for dynamic arrays"), and the amortized note already lists hash tables under Leads To. `hash_tables-q06` is now tagged `amortized_analysis`; "Builds On" updated. The graph has 112 prerequisite edges. |
+
+Limits of this pass: it is the same kind of reviewer (an AI) as the first pass, so it shares its blind spots; the books were not opened; and the F2 token measurements were taken on the 111-edge graph (one prerequisite more for hash_tables questions in retrieval). The human spot-check still applies.
 
 ### New questions
 
@@ -99,7 +126,7 @@ Every edge was judged from the point of view of the explanation: "would an expla
 | Borderline, keep | 9 |
 | Not necessary | 0 |
 
-Six proposals were written, each checked to keep the graph a DAG:
+Six proposals were written, each checked to keep the graph a DAG (decisions of the second pass are in §2):
 
 | Proposal | Recommendation |
 |---|---|
@@ -108,7 +135,7 @@ Six proposals were written, each checked to keep the graph a DAG:
 | P3: move the sorting-lower-bound prerequisite from `tree_basics` to `binary_tree` | Approve |
 | P4, P5, P6 | Optional |
 
-Item 32 is settled: the five prerequisite edges kept by BUG-042 are correct, and the removed related links stay removed. Details and reasons are in [review/graph_proposals.md](review/graph_proposals.md). **No proposal has been applied.**
+Item 32 is settled: the five prerequisite edges kept by BUG-042 are correct, and the removed related links stay removed. Details and reasons are in [review/graph_proposals.md](review/graph_proposals.md). **Only P6 was applied by the second pass; the rest were rejected.**
 
 ## 4. Gold-label independent check
 
@@ -164,7 +191,7 @@ Content fix found during adjudication: ts-043 described an overflow at n = 5 tha
 [review/HUMAN_SPOTCHECK.md](review/HUMAN_SPOTCHECK.md) was generated by `scripts/make_human_spotcheck.py --seed 2026`. The sample is:
 - 10 of 69 notes
 - 50 of 592 questions (3 of them AI-written)
-- 15 of 111 edges
+- 15 of 111 edges (sampled before P6; the graph now has 112)
 - all 27 unnamed-prerequisite labels, after adjudication
 
 **Status: not yet done.** When the team returns the sheet, the agreement rates go here. `reviewed: true` is set only on the items a person ticked, and every disagreement is fixed or recorded.

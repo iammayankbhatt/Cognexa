@@ -1,6 +1,6 @@
 # Graph review: edge judgements and proposals (F3 step 3)
 
-Reviewer: Claude Code (claude-opus-5-5), AI review, 2026-12-12. Nothing in this file has been applied to `data/subjects/dsa/concepts.yaml`. Each proposal below needs a human decision. After approval, apply it with the admin edge editor or by editing `concepts.yaml`, then run `validate_graph.py` and `validate_content.py --strict`, and re-seed.
+Reviewer: Claude Code (claude-opus-5-5), AI review, 2026-12-12. **Update 2026-12-12 (AI second pass, claude-sonnet-5-5):** P6 was accepted and applied; P1 to P5 were rejected (reasons in `docs/CONTENT_REVIEW.md` §2). Item 32 stands. The decisions are AI-only, not human approval. Original text follows. Nothing else in this file has been applied to `data/subjects/dsa/concepts.yaml`. Each proposal below needs a human decision. After approval, apply it with the admin edge editor or by editing `concepts.yaml`, then run `validate_graph.py` and `validate_content.py --strict`, and re-seed.
 
 Convention: `A -> B` means A is a prerequisite of B (`(A)-[:PREREQUISITE_OF]->(B)`).
 
