@@ -82,3 +82,13 @@ def test_note_keeps_human_flag_apart(tmp_path: Path) -> None:
     fm = parse_note_file(path).frontmatter
     assert fm.reviewed is False
     assert fm.ai_review is not None and fm.ai_review.status == "fixed"
+
+
+def test_second_pass_is_recorded_without_changing_the_status_rule() -> None:
+    """A later AI pass can clear flags and say who did it; the status still follows the counts."""
+    r = AiReview.model_validate(
+        review(status="fixed", issues_fixed=1, second_pass="claude-sonnet-5-5, 2026-12-12")
+    )
+    assert r.second_pass == "claude-sonnet-5-5, 2026-12-12" and r.open_flags == []
+    with pytest.raises(ValidationError):  # clearing the flags does not make a file "passed" if
+        AiReview.model_validate(review(status="passed", issues_fixed=1))  # it had fixes

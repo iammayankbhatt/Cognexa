@@ -52,6 +52,9 @@ class AiReview(BaseModel):
     open_flags: list[str] = Field(default_factory=list)
     # Question files only: ids of questions written by the AI (not by the team).
     ai_written: list[str] = Field(default_factory=list)
+    # Set when a later AI pass resolved this file's open flags: "<model id>, <date>". The AI-only
+    # nature of the review is unchanged; this never means human sign-off.
+    second_pass: str | None = Field(default=None, max_length=200)
 
     @model_validator(mode="after")
     def _status_matches_counts(self) -> AiReview:
