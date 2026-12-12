@@ -44,6 +44,7 @@ import asyncio
 import collections
 import dataclasses
 import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -103,8 +104,8 @@ def rel(path: Path) -> str:
         return str(path)
 
 
-def load_testset() -> list[dict[str, Any]]:
-    return [json.loads(x) for x in TESTSET.read_text(encoding="utf-8").splitlines() if x.strip()]
+def load_testset(path: Path = TESTSET) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -298,7 +299,8 @@ class Throttle:
 
 
 async def run(args: argparse.Namespace) -> int:
-    items_all = load_testset()
+    testset_path = TESTSET if not args.testset else REPO / args.testset  # repo-relative
+    items_all = load_testset(testset_path)
     if args.make_split:
         SPLIT.parent.mkdir(parents=True, exist_ok=True)
         if SPLIT.exists() and not args.force:
@@ -381,6 +383,8 @@ async def run(args: argparse.Namespace) -> int:
         "kind": "token_profile",
         "started": started_at,
         "git_sha": git_sha(),
+        "testset": rel(testset_path),
+        "testset_sha16": hashlib.sha256(testset_path.read_bytes()).hexdigest()[:16],
         "pipeline_check_only": fake,
         "source": source,
         "models": {
@@ -639,6 +643,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--resume", action="store_true")
     p.add_argument("--all", action="store_true", help="all report items instead of the sample")
     p.add_argument("--ids", nargs="*")
+    p.add_argument(
+        "--testset",
+        help="test-set file (default: the current testset.jsonl); e.g. testset.v1.jsonl to "
+        "compare with a run made before the F3 label changes",
+    )
     p.add_argument("--baseline", action="store_true", help="every OPT flag off")
     p.add_argument("--opt", action="append", help="option=value, e.g. opt_prompt_trim=true")
     p.add_argument("--no-agentic", action="store_true")
