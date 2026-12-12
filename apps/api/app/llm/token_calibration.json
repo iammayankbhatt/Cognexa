@@ -1,0 +1,21 @@
+{
+  "about": "Prompt chars-per-token fitted on provider-reported counts; see app/llm/tokens.py",
+  "models": {
+    "groq:openai/gpt-oss-120b": {
+      "chars_per_token": 4.6534,
+      "tokens_per_message": 62.736,
+      "n": 51,
+      "mape_chars4": 0.1088,
+      "mape_fitted": 0.0179,
+      "fitted_on": "20261211-tp-baseline-qwen25,20261211-tp-baseline-groq,20261211-tp-baseline-r2"
+    },
+    "ollama:qwen2.5:3b": {
+      "chars_per_token": 4.6865,
+      "tokens_per_message": 29.375,
+      "n": 84,
+      "mape_chars4": 0.1037,
+      "mape_fitted": 0.0169,
+      "fitted_on": "20261211-tp-baseline-qwen25,20261211-tp-baseline-groq,20261211-tp-baseline-r2"
+    }
+  }
+}

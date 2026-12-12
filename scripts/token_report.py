@@ -24,6 +24,7 @@ from evaluation.token_report import (  # noqa: E402
     compare,
     decision_table,
     manifest_line,
+    offline_table,
     quality_table,
     role_table,
     token_table,
@@ -75,6 +76,18 @@ def build(spec: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         *decision_table(decisions),
         "",
     ]
+    offline = [
+        (o["label"], o["run"], json.loads((REPORTS / o["run"] / "summary.json").read_text("utf-8")))
+        for o in spec.get("offline", [])
+    ]
+    if offline:
+        data["offline"] = [{"label": label, "run": run_id, **s} for label, run_id, s in offline]
+        lines += [
+            "## Offline decisions (no LLM calls; classifications held fixed from the source run)",
+            "",
+            *offline_table(offline),
+            "",
+        ]
     for group, members in groups.items():
         lines += [f"## Tokens per turn: {group}", "", *token_table(members), ""]
         lines += [f"### Input tokens by call role: {group}", "", *role_table(members), ""]

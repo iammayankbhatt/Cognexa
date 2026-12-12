@@ -146,3 +146,36 @@ def test_script_writes_summary_from_spec(tmp_path: Path, monkeypatch: Any) -> No
     text, data = mod.build(spec)
     assert "**accepted**" in text and "## Notes" in text
     assert data["comparisons"][0]["items_compared"] == 4
+
+
+def offline_summary(decided: bool, accepted: bool | None) -> dict[str, Any]:
+    side = {"items": 4, "concept_accuracy@1": 0.5, "prerequisite_hit_rate": 1.0,
+            "prompt_tokens_est_total_mean": 8000.0, "classifier_skipped": 0,
+            "shortlist_recall": None}  # fmt: skip
+    cand = {**side, "prerequisite_hit_rate": 0.5, "prompt_tokens_est_total_mean": 6000.0,
+            "classifier_skipped": 2, "shortlist_recall": 1.0}  # fmt: skip
+    return {"baseline": side, "candidate": cand, "quality_decided_offline": decided,
+            "acceptance": {"accepted": accepted}}  # fmt: skip
+
+
+def test_offline_table_shows_decision_only_when_decided_offline() -> None:
+    rows = [
+        ("budget", "off-budget", offline_summary(True, False)),
+        ("trim", "off-trim", offline_summary(False, None)),
+    ]
+    text = "\n".join(tr.offline_table(rows))
+    assert (
+        "| budget | 4 | 50.0% → 50.0% | 100.0% → 50.0% | 8,000 → 6,000 | 2 | 100.0% | rejected |"
+        in text
+    )
+    assert "not decided offline" in text
+    assert "../off-trim/summary.json" in text
+
+
+def test_stopped_run_counts_from_raw_files() -> None:
+    stopped = tr.Run(
+        "partial", "run-p", {}, [item("1", ["a"], True), item("2", [], False, error="429")], []
+    )
+    line = tr.manifest_line(stopped)
+    assert "stopped before the end" in line
+    assert "1/? finished, 1 failed" in line

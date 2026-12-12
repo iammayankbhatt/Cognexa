@@ -1,0 +1,164 @@
+{
+  "title": "F2 token optimisation: provisional results (qwen2.5:3b and offline; Groq confirmation pending)",
+  "out": "20261212-token-optimisation",
+  "tolerance_pp": 2.0,
+  "intro": [
+    "**Status: provisional (DEC-089).** Every flag below was decided on local `qwen2.5:3b` (Ollama) or offline, without a model. The primary provider, Groq `openai/gpt-oss-120b`, measures the baseline and the final configuration in one batch on the frozen, tagged version after F3, F4 and F6. A flag stays provisional until that batch confirms it; if the Groq final falls more than 2 points below the Groq baseline, the riskiest flag is switched off and only the affected calls re-run (DEC-087, DEC-089).",
+    "",
+    "How the runs were made: `scripts/token_profile.py` on the stratified 30-item sample of the 85-item test set (split in `evaluation/configs/f2_split.json`; the skip thresholds were tuned on the dev split only). Every run uses the evaluation learner rule (DEC-085: a new student who answers a quick check with \"I'm not sure.\"; the continuation's answer is scored and both turns' tokens count) and Gemini `gemini-embedding-001` embeddings (DEC-083). Token counts are the provider-reported counts; replayed calls (DEC-086) are listed in each manifest and excluded from the throttle, not from the per-turn figures. Results from the fake provider appear nowhere here.",
+    "",
+    "Deviations from the F2 prompt: flags are accepted on a local 3B model instead of the primary provider (DEC-087, DEC-089); classifier-side flags were pre-screened with classifier-only runs, which make no controller or answer calls (their token tables show classifier tokens only)."
+  ],
+  "runs": [
+    {
+      "label": "qwen2.5:3b baseline (flags off)",
+      "run": "20261211-tp-baseline-qwen25",
+      "group": "full turns, qwen2.5:3b"
+    },
+    {
+      "label": "qwen2.5:3b final, attempt 1 (with cache order)",
+      "run": "20261212-tp-final-qwen25",
+      "group": "full turns, qwen2.5:3b"
+    },
+    {
+      "label": "qwen2.5:3b provisional final (shortlist, skip, trim)",
+      "run": "20261212-tp-final2-qwen25",
+      "group": "full turns, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen baseline",
+      "run": "20261211-pre-qwen25-base",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen shortlist",
+      "run": "20261211-pre-qwen25-shortlist",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen trim",
+      "run": "20261211-pre-qwen25-trim",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen shortlist + cache order",
+      "run": "20261211-pre-qwen25-shortlist-cache",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen 4 history turns",
+      "run": "20261211-pre-qwen25-hist4",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "pre-screen 4 history turns + compaction",
+      "run": "20261211-pre-qwen25-hist4-compact",
+      "group": "classifier-only pre-screens, qwen2.5:3b"
+    },
+    {
+      "label": "Groq baseline, partial (stopped, DEC-089)",
+      "run": "20261211-tp-baseline-groq",
+      "group": "Groq gpt-oss-120b, partial evidence only"
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "Provisional final: shortlist, skip, trim",
+      "run": "qwen2.5:3b provisional final (shortlist, skip, trim)",
+      "baseline": "qwen2.5:3b baseline (flags off)"
+    },
+    {
+      "label": "Attempt 1: shortlist, skip, trim, cache order",
+      "run": "qwen2.5:3b final, attempt 1 (with cache order)",
+      "baseline": "qwen2.5:3b baseline (flags off)"
+    },
+    {
+      "label": "OPT_CATALOGUE_SHORTLIST",
+      "run": "pre-screen shortlist",
+      "baseline": "pre-screen baseline"
+    },
+    {
+      "label": "OPT_PROMPT_TRIM",
+      "run": "pre-screen trim",
+      "baseline": "pre-screen baseline"
+    },
+    {
+      "label": "OPT_PROMPT_CACHE_ORDER, its own effect (on top of the shortlist)",
+      "run": "pre-screen shortlist + cache order",
+      "baseline": "pre-screen shortlist"
+    },
+    {
+      "label": "OPT_PROMPT_CACHE_ORDER with the shortlist, against no flags",
+      "run": "pre-screen shortlist + cache order",
+      "baseline": "pre-screen baseline"
+    },
+    {
+      "label": "OPT_HISTORY_COMPACT",
+      "run": "pre-screen 4 history turns + compaction",
+      "baseline": "pre-screen 4 history turns"
+    }
+  ],
+  "offline": [
+    {
+      "label": "OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT (0.71 / 0.02, gemini-embedding-001)",
+      "run": "20261212-off-qwen25-skip"
+    },
+    {
+      "label": "OPT_INTENT_BUDGET",
+      "run": "20261212-off-qwen25-budget"
+    },
+    {
+      "label": "OPT_PROMPT_TRIM (prompt size only)",
+      "run": "20261212-off-qwen25-trim"
+    },
+    {
+      "label": "OPT_PROMPT_CACHE_ORDER (prompt size only)",
+      "run": "20261212-off-qwen25-cache"
+    },
+    {
+      "label": "OPT_CATALOGUE_SHORTLIST (prompt size, shortlist recall)",
+      "run": "20261212-off-qwen25-shortlist"
+    },
+    {
+      "label": "Shortlist + skip + trim + cache order together (prompt size)",
+      "run": "20261212-off-qwen25-combined"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Provisional decisions",
+      "body": [
+        "- **Provisionally accepted, on by default in the frozen version:** `OPT_CATALOGUE_SHORTLIST` (K = 12), `OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT` (thresholds 0.71 / 0.02 for `gemini:gemini-embedding-001`, tuned on the dev split) and `OPT_PROMPT_TRIM`. Each passed its own check above, and the three passed together in the full-turn provisional final.",
+        "- **Rejected:** `OPT_PROMPT_CACHE_ORDER` fails its own check: against the shortlist alone (the comparison that isolates it) accuracy@1 falls by more than the tolerance; it passes only against the flags-off baseline, where the shortlist's gain hides it, and it saves nothing on Ollama. `OPT_INTENT_BUDGET` lowers the prerequisite hit rate in the offline evaluation (smaller budgets cut the prerequisite chunks first). `OPT_HISTORY_COMPACT` lowers both metrics in the 4-history-turn pre-screen. All three stay in the code, off, so F5 can still measure them.",
+        "- **Final configuration, two attempts (both reported):** attempt 1 included `OPT_PROMPT_CACHE_ORDER` before its isolating comparison was read; it is kept as run `20261212-tp-final-qwen25`. Its latency is not comparable: the backend test suite ran on the same laptop during the run. The provisional final is attempt 2, without cache order, run with nothing else running.",
+        "- **Not decided before the Groq batch:** `OPT_REASONING_EFFORT=low`. It cannot be pre-screened locally (qwen2.5:3b takes no reasoning effort), so it stays off (the provider default) and is tested in the Groq batch as part of the final configuration; it is the first flag to drop if the final misses the tolerance.",
+        "- The skip flag raises accuracy on qwen2.5:3b because the hybrid ranking is more accurate than this small model's classifier on decisive items. On a stronger classifier the same skip can lower accuracy; the Groq batch decides."
+      ]
+    },
+    {
+      "heading": "Provider prompt caching",
+      "body": [
+        "Groq's documentation (checked 2026-12-11) says prompt caching is automatic for `openai/gpt-oss-120b`, on exact prefix matches, and reports hits in `usage.prompt_tokens_details.cached_tokens`. The partial Groq run's cached-input column above is the only evidence so far. No token saving from caching is claimed until the Groq batch shows it; `OPT_PROMPT_CACHE_ORDER` is accepted provisionally on quality only, and Ollama has no such cache."
+      ]
+    },
+    {
+      "heading": "Reasoning effort reported by Groq",
+      "body": [
+        "The partial Groq run sent no `reasoning_effort` (provider default, DEC-088). The responses carry no field that names the effort used (`provider_meta` in `raw/calls.jsonl` lists the fields returned); the default is visible only through the reasoning-token counts in those files."
+      ]
+    },
+    {
+      "heading": "Calibrated token estimator",
+      "body": [
+        "Fitted by `scripts/fit_token_estimator.py` on the provider-reported prompt tokens of every real call in the qwen2.5:3b baseline and the two Groq baseline attempts: reported tokens ≈ chars / chars_per_token + tokens_per_message × messages, least squares per provider and model. The fit, its sample size and its error beside the 4-characters rule are stored in `apps/api/app/llm/token_calibration.json`; the method is documented in `apps/api/app/llm/tokens.py`. `TOKEN_ESTIMATOR` stays `chars4` by default: the calibrated estimate changes how much context fits the budget, which was not measured. The Groq fit is refitted on the Groq batch."
+      ]
+    },
+    {
+      "heading": "Off-topic questions and the BUG-066 override",
+      "body": [
+        "The quality tables report off-topic declines and the BUG-066 override counts. The override accepts a question that the classifier calls off-topic when retrieval finds a strong on-topic match, so a truly off-topic question can be answered. F5 reports off-topic refusal accuracy with these counts for every run.",
+        "In attempt 1, item ts-079 (\"What is the capital of Australia?\") went through this way: qwen2.5:3b marked it off-topic but also picked `complexity_classes` with high confidence (its stated reason was that the question is about geography), so the override accepted it; the answer step then declined in its text. The quality tables count such an item as not declined."
+      ]
+    }
+  ]
+}

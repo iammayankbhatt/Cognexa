@@ -168,14 +168,47 @@ def decision_table(rows: Sequence[tuple[str, Run, Run, dict[str, Any]]]) -> list
     return out
 
 
+def offline_table(rows: Sequence[tuple[str, str, Mapping[str, Any]]]) -> list[str]:
+    """Offline flag evaluations (scripts/offline_eval.py): (label, run id, its summary.json).
+
+    Quality is decided offline only where the flag leaves the classifier prompt unchanged;
+    otherwise the row says so and the decision comes from real classifier calls."""
+    out = [
+        "| Optimisation | Items | Concept acc@1 (baseline → flag) | PHR (baseline → flag) | "
+        "Estimated prompt tokens / turn (baseline → flag) | Classifier skipped | "
+        "Shortlist recall | Decision | Raw files |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for label, run_id, s in rows:
+        b, c = s["baseline"], s["candidate"]
+        if s.get("quality_decided_offline"):
+            decision = "**accepted**" if s["acceptance"]["accepted"] else "rejected"
+        else:
+            decision = "not decided offline (classifier prompt changes)"
+        out.append(
+            f"| {label} | {c['items']} | {_pct(b['concept_accuracy@1'])} → "
+            f"{_pct(c['concept_accuracy@1'])} | {_pct(b['prerequisite_hit_rate'])} → "
+            f"{_pct(c['prerequisite_hit_rate'])} | {_f(b['prompt_tokens_est_total_mean'])} → "
+            f"{_f(c['prompt_tokens_est_total_mean'])} | {c['classifier_skipped']} | "
+            f"{_pct(c['shortlist_recall'])} | {decision} | "
+            f"[items](../{run_id}/raw/items.jsonl) · [summary](../{run_id}/summary.json) · "
+            f"[manifest](../{run_id}/manifest.json) |"
+        )
+    return out
+
+
 def manifest_line(run: Run) -> str:
     m = run.manifest
     models = m.get("models", {})
     flags = ", ".join(m.get("flags_on") or []) or "none"
+    # A run stopped by hand has no status and no counts in its manifest: count from raw/.
+    status = m.get("status") or "stopped before the end (no status in the manifest)"
+    done = m.get("items_finished", len(finished(run)))
+    failed = m.get("items_failed", sum(1 for r in run.items if r.get("error")))
     return (
-        f"- **{run.label}** `{run.run_id}`: status {m.get('status', 'running')}, "
-        f"{m.get('items_finished', '?')}/{m.get('items_planned', '?')} finished, "
-        f"{m.get('items_failed', '?')} failed; git {str(m.get('git_sha', ''))[:7]}; "
+        f"- **{run.label}** `{run.run_id}`: status {status}, "
+        f"{done}/{m.get('items_planned', '?')} finished, "
+        f"{failed} failed; git {str(m.get('git_sha', ''))[:7]}; "
         f"generator {models.get('generator')}, embeddings {models.get('embeddings')}; "
         f"flags on: {flags}; retrieval only: {m.get('retrieval_only')}; "
         f"history turns: {m.get('history_turns')}"
