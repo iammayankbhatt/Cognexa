@@ -237,7 +237,7 @@
 
 > Maintained by Claude Code in Finish Mode (started 2026-12-11, plan in `docs/FINISH_PLAN.md`). Read this first when resuming. Rules: CLAUDE.md §10 (research integrity), DEC-074. Tick a box only when there is evidence (commit, report, URL or test).
 
-**Current phase:** F1 done (2026-12-11). Next: **F2** (token optimisation). F2's primary-provider baseline needs working Groq or Gemini model ids in `apps/api/.env`.
+**Current phase:** F2, finishing offline and on qwen2.5:3b (DEC-089, 2026-12-12). Order from here: F2 (provisional) → F3 → F4 → F6 without the study launch → freeze tag → Groq batch + the rest of F5 → study launch → F7 → F8 → F9.
 
 ### F1 — Local LLM (Ollama) and provider toggle
 - [x] Installed Ollama version and current API docs checked and recorded (below)
@@ -255,20 +255,22 @@
 
 ### F2 — Token optimisation
 - [x] Per-call provider-reported tokens beside the estimate, per role — `13d3a07`
-- [ ] Calibrated estimator fitted on the Groq baseline and documented (`scripts/fit_token_estimator.py`)
+- [ ] Calibrated estimator fitted and documented (`scripts/fit_token_estimator.py`): Ollama from the qwen2.5:3b baseline, Groq provisionally from the 10 partial items; refit on the Groq batch
 - [x] `scripts/token_profile.py` (stratified sample, raw JSONL + manifest, resume, throttling) — `c16fac7`; replay, classifier-only, quick-check rule, wait-on-daily-limit added in session 24
 - [x] Evaluation replay cache (DEC-086), evaluation learner rule (DEC-085), offline evaluator `scripts/offline_eval.py` (DEC-087)
 - [x] Six flags + `OPT_REASONING_EFFORT` behind options, all off by default — `0ccf90d` (+ session 24)
 - [x] Skip thresholds tuned on the dev split only (0.71 / 0.02, Gemini embeddings) — `e4aecf2`
 - [x] BUG-069 found and fixed before any baseline was used — `4fec962`
-- [ ] BASELINE on Groq gpt-oss-120b (30 items, flags off, reasoning effort = provider default): run `20261211-tp-baseline-groq`, waits out daily limits
-- [ ] Offline decisions on the Groq baseline: intent budget, skip, prompt sizes (trim, cache order, shortlist), history compaction size
-- [ ] Classifier flags pre-screened on qwen2.5:3b (classifier-only, deviation DEC-087): shortlist, trim, history compaction
-- [ ] Provider prompt caching: docs say automatic for gpt-oss-120b (checked 2026-12-11); claim a saving only if `cached_tokens` show it in the Groq runs
-- [ ] FINAL accepted configuration on Groq; if it falls > 2 points below the baseline, drop the riskiest flag, re-run only affected calls, report every attempt
-- [ ] Summary report (`scripts/token_report.py`), accepted defaults in `.env.example` and ARCHITECTURE; Ollama baseline vs final (qwen2.5:3b)
+- [x] Groq baseline started, then stopped at 10 of 30 items by DEC-089; kept as a partial run (`20261211-tp-baseline-groq/NOTE.md`)
+- [x] BASELINE on qwen2.5:3b (30 items, flags off) — `20261211-tp-baseline-qwen25`
+- [x] Classifier flags pre-screened on qwen2.5:3b (classifier-only, deviation DEC-087): shortlist, trim, shortlist + cache order pass; history compaction fails — `20261211-pre-qwen25-*`
+- [ ] Offline decisions on the qwen2.5:3b baseline: intent budget, skip, prompt sizes (trim, cache order, shortlist), history compaction size
+- [ ] Provider prompt caching: docs say automatic for gpt-oss-120b (checked 2026-12-11); claim a saving only if `cached_tokens` show it (the partial run shows some; the batch decides)
+- [ ] FINAL provisional configuration on qwen2.5:3b (30 items), compared with the qwen2.5:3b baseline
+- [ ] Summary report (`scripts/token_report.py`) marked provisional; provisional defaults in `.env.example`, `config.py` and ARCHITECTURE
+- [ ] Groq confirmation in the batch after the freeze (see "Freeze and Groq batch" below)
 
-**F2 plan agreed 2026-12-11 (DEC-087):** real Groq tokens about 310K (baseline) + 0-200K (final) = 2 to 2.5 days of the free tier's 200K/day. Local model for dry runs and pre-screens: qwen2.5:3b (fastest usable on the GTX 1650: 6/8 concept accuracy@1 on the 10-item check, about 43 s per answered turn, `20261211-tp-ollama-*`). qwen3:4b cannot switch thinking off (61 s for a short reply, reasoning leaks into the answer). No `llm_smoke` or other real call after routine commits; Gemini only for fallback, judging and embeddings.
+**Superseded in part by DEC-089 (2026-12-12):** Groq now runs only in the batch after the freeze. **Earlier F2 plan agreed 2026-12-11 (DEC-087):** real Groq tokens about 310K (baseline) + 0-200K (final) = 2 to 2.5 days of the free tier's 200K/day. Local model for dry runs and pre-screens: qwen2.5:3b (fastest usable on the GTX 1650: 6/8 concept accuracy@1 on the 10-item check, about 43 s per answered turn, `20261211-tp-ollama-*`). qwen3:4b cannot switch thinking off (61 s for a short reply, reasoning leaks into the answer). No `llm_smoke` or other real call after routine commits; Gemini only for fallback, judging and embeddings.
 
 ### F3 — Content review and gold-label check
 - [ ] `ai_review` recording format decided, logged and validated
@@ -295,8 +297,8 @@
 ### F5 — Real-model evaluation
 - [ ] Pre-flight; configs in `evaluation/configs/` committed before any run
 - [ ] Retrieval-only RO-1, RO-2, RO-3
-- [ ] G-0, G-1, G-2 on each available generator
-- [ ] Ablations G-3, G-4, G-5 on the primary provider
+- [ ] G-0, G-1, G-2 on each available generator (Groq in the batch after the freeze, DEC-089)
+- [ ] Ablations G-3, G-4, G-5 (qwen2.5:3b per DEC-089 point 7; Groq only after the study, if the quota allows)
 - [ ] Classifier comparison per provider
 - [ ] G-1 and G-2 repeated three times
 - [ ] Injection suite, short-answer grading agreement, Phase 6 smoke on real models
@@ -316,7 +318,31 @@
 - [ ] Study kit in `docs/study/`, analysis plan pre-registered before any data, dry run, notebook checked on a synthetic fixture under `tests/`
 - [ ] Ethics request drafted if the university needs one
 - [ ] README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT current; demo video regenerated
-- [ ] Final verification, Traceability Matrix, live app in study mode, recruitment message sent to the team
+- [ ] Final verification, Traceability Matrix
+- [ ] Live app in study mode, recruitment message sent to the team: only after the Groq batch (DEC-089)
+
+### Freeze and Groq batch (DEC-089, after F6 without the study launch)
+- [ ] F3, F4 and F6 (all but the study launch) done; full verification green; CI green
+- [ ] Provisional F2 flags on by default; F5 configs in `evaluation/configs/` committed before any run
+- [ ] Freeze: the human tags the commit (Claude prints the command; Claude never tags, CLAUDE.md §9)
+- [ ] Groq batch on the tagged version, in this order: F2 baseline (flags off, 30 items) → F2 final (provisional flags, 30 items) → F5 G-2 (85 items; replays the 30 F2-final items if every prompt matches) → G-1 (85) → G-0 (85)
+- [ ] F2 acceptance on Groq: if the final is > 2 points below the baseline on accuracy@1 or prerequisite hit rate, switch the riskiest flag off in the run config (reasoning effort first), re-run only the affected calls, report every attempt, then correct the defaults
+- [ ] The rest of F5 without Groq (retrieval-only, Gemini and qwen2.5:3b generator runs, injection suite, grading agreement, and the ablations and repeats on qwen2.5:3b, DEC-089 point 7); it may run while the batch waits for its daily limit
+- [ ] Batch finished → F6's study launch (live app in study mode, recruitment message)
+
+**Groq batch estimate (2026-12-12, gpt-oss-120b free tier: 200K tokens/day, 8K/min, 1K requests/day).** Per-item figures come from the partial run `20261211-tp-baseline-groq` (10 items, 34 calls): classifier 5.0K in + 0.34K out, controller 0.8K + 0.21K (about 1.3 calls per item), answer 3.3K + 0.8K; 9.7K real tokens per item, range 9.3K-12.1K.
+
+| Run | Items | Tokens per item | Groq tokens |
+|---|---|---|---|
+| F2 baseline, flags off | 30 | 9.7K (measured) | about 290K |
+| F2 final, provisional flags | 30 | about 7K (estimate: classifier input cut to about 1.4K by the shortlist, as on qwen2.5:3b; other roles as measured) | about 210K |
+| F5 G-2, same configuration | 85, of which 55 new if the 30 replay | about 7K | about 385K |
+| F5 G-1, plain RAG + LLM | 85 | about 4.1K (one answer call, as measured) | about 350K |
+| F5 G-0, closed book | 85 | about 1.4K (answer call without context; estimate) | about 120K |
+| Total | | | about 1.36M |
+| With 10% for retries, extra quick-check turns and longer answers | | | **about 1.5M** |
+
+At about 190K usable tokens a day this is **about 8 days** of continuous running (9 days, about 1.7M, if the F5 harness's G-2 prompts do not replay the F2 final's calls). Requests per day (about 3 per GraphRAG item) and tokens per minute are not the limit; tokens per day are. Gemini judging and embeddings use Gemini's own free quota, not Groq's; check Gemini's current limits before the batch. Not in the batch: G-3, G-4, G-5 and the repeats of G-1 and G-2 would need about 3.7M more Groq tokens (about 19 days), hence DEC-089 point 7.
 
 ### F7 — User-study analysis (after the study ends)
 - [ ] Anonymised export in `evaluation/study/<date>/raw/`
@@ -2161,6 +2187,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-086 | 2026-12-11 | Evaluation replay cache (`evaluation/replay.py`, `evaluation/replay/<provider>/<model>.jsonl`): a saved reply is reused only when provider, exact model, call kind, every message and every parameter (temperature, max tokens, schema, reasoning effort, extra) match; wrappers sit below the router; only successful calls are saved; every reuse is listed in the run's manifest; real and replayed tokens are counted apart | Re-run every call; a cache keyed on the question only | Groq's 200K tokens/day allow about 20 turns; replay makes retries, flags that leave a prompt unchanged and re-runs after dropping a flag cost nothing, without ever reusing a reply for a different prompt or model | The store is committed evidence; a reused reply carries its original latency |
 | DEC-087 | 2026-12-11 | F2 real calls: Groq gpt-oss-120b only for the final baseline and the final accepted configuration (30-item sample each). Flags whose quality needs no model (intent budget, skip, prompt sizes) are decided offline on the Groq baseline's classifications (`scripts/offline_eval.py`); classifier flags are pre-screened on local qwen2.5:3b (classifier-only), a deviation from "accept on the primary provider". The final Groq run is the real test: if it falls more than 2 points below the baseline on accuracy@1 or prerequisite hit rate, the riskiest flag is dropped and only the affected calls re-run (replay), and every attempt is reported | Every flag measured on Groq (about 6 days); paid tier | The user's decision (no paid APIs, minimise real calls); per-flag evidence still exists, the acceptance on the real model is kept for the combination | A flag that passes on qwen2.5:3b can still fail on gpt-oss; the reasoning-effort flag cannot be pre-screened locally (qwen2.5:3b takes no reasoning effort) |
 | DEC-088 | 2026-12-11 | The baseline leaves reasoning effort at the provider default (the parameter is not sent); `OPT_REASONING_EFFORT=low` (classifier and controller only, never the answer) is tested only as a flag; whatever the response reports about effort is logged (`provider_meta`, manifest `reasoning_effort_reported`) | Set "medium" explicitly in the baseline | The baseline must be the product as it runs; Groq's docs list low/medium/high for gpt-oss but state no default | If Groq reports nothing, the default is known only through the reasoning-token counts |
+| DEC-089 | 2026-12-12 | New order for the rest of Finish Mode (the user's decision). (1) The Groq baseline `20261211-tp-baseline-groq` is stopped at 10 of 30 items and kept as a partial run (NOTE.md). (2) F2 is finished with offline evaluation and local qwen2.5:3b only; flags that pass are **accepted provisionally**, switched on by default in the frozen version, and stay provisional until the Groq batch confirms them. (3) F3, F4 and F6 come next, except F6's study launch. (4) Then the system is frozen: one tag on the commit that all Groq numbers are measured from (the human creates it, CLAUDE.md §9; Claude prints the command). (5) Then every Groq measurement runs in one batch on the frozen version: the F2 baseline (flags off) and final configuration (30-item sample), and the F5 Groq runs of G-0, G-1 and G-2 (85 items). If the Groq final falls more than 2 points below the Groq baseline, the riskiest flag is switched off in the run configuration (no code change, so the tag stays valid), only the affected calls re-run, every attempt is reported, and the defaults are corrected after the batch. (6) The user study launches only after the batch has finished, so the two never share Groq's daily quota. (7) Proposed by Claude, open for the user to change: the F5 runs that the F5 prompt puts on the primary provider but that are not in the batch (ablations G-3, G-4, G-5 and the three repeats of G-1 and G-2) run on qwen2.5:3b, logged as a deviation, and on Groq only after the study if the quota allows; otherwise they are reported as not run on Groq | Finish the Groq baseline now (about 2 more days) and measure F2 on Groq before F3 | F3 changes notes, questions and possibly gold labels, so Groq numbers measured now would describe a system that is not the one finally evaluated; one batch on one tagged version keeps every Groq number comparable; the live app's tutor in the study uses the same daily quota | The F2 acceptance is provisional for days, and the reasoning-effort flag has no evidence before the batch; the 10 partial items were spent tokens that the batch cannot reuse if the prompts change; the batch needs about 1.5M Groq tokens, about 8 days of the free tier (estimate in Finish Mode State) |
 
 ---
 

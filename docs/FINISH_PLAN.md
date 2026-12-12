@@ -21,6 +21,18 @@ Why this order:
 - F3 comes before F4 and F5, so production and the evaluation both use reviewed content and checked gold labels.
 - F4 comes before F5, because the user study needs the live site and recruitment can start while F5 runs on the laptop.
 
+## Revised order (DEC-089, 2026-12-12)
+
+This overrides the table above wherever they differ. Groq's free tier (200K tokens a day for `openai/gpt-oss-120b`) is the bottleneck, and F3 changes the content that every measurement depends on. So all Groq measurements move into one batch on a frozen, tagged version:
+
+1. **F2**, finished with offline evaluation (`scripts/offline_eval.py`) and local qwen2.5:3b only. Flags that pass are **accepted provisionally** and switched on by default, pending Groq confirmation. The stopped Groq baseline (10 of 30 items) is kept as a partial run.
+2. **F3**, **F4** and **F6**, except F6's study launch (step 5's "switch the live app into study mode" and the recruitment message).
+3. **Freeze**: the human tags the commit that every Groq number is measured from. Claude prints the command and never tags (CLAUDE.md §9).
+4. **Groq batch** on the tagged version: the F2 baseline (flags off) and final configuration (30-item sample), then F5's G-2, G-1 and G-0 on Groq (85 items). If the Groq final falls more than 2 points below the Groq baseline, the riskiest flag is switched off in the run configuration and only the affected calls re-run (replay cache); every attempt is reported. The rest of F5 needs no Groq and can run alongside (retrieval-only, Gemini and Ollama generator runs, injection suite, grading agreement). The ablations G-3, G-4, G-5 and the repeats of G-1 and G-2 run on qwen2.5:3b (a logged deviation) and on Groq only after the study, if the quota allows.
+5. **Study launch** (the rest of F6) only after the batch has finished, so the live app and the batch never share Groq's daily quota. Then F7, F8, F9.
+
+The estimate for the batch (about 1.5M Groq tokens, about 8 days) is in progressfile.md, Finish Mode State, "Freeze and Groq batch".
+
 Start these early, alongside the code phases: create every account and API key (needed from F2), install Ollama (F1), and begin recruiting study participants during F3. The study is the longest step.
 
 ## The project is complete when
@@ -109,6 +121,8 @@ Goal: cut tokens per tutoring turn without losing retrieval quality, and prove i
 
 Do this on the primary hosted provider and repeat the baseline vs final comparison on Ollama if it's installed. If no real keys are present, build and unit-test everything, then stop and tell me which keys to add. Definition of Done and Standard Wrap-up apply.
 ```
+
+> **Changed by DEC-087 and DEC-089:** F2 is decided offline and on local qwen2.5:3b, with flags accepted provisionally. The Groq baseline and final configuration run in the Groq batch after the freeze (see "Revised order").
 
 ---
 
@@ -199,6 +213,8 @@ Goal: produce every reading the research needs, from real models, with raw logs 
 Evaluation runs locally against the laptop's own stack, never against the production databases. If a run cannot be completed (keys missing, provider down, laptop too slow for a model), stop that run, write its status in the report as not run, with the reason, and tell me. Definition of Done and Standard Wrap-up apply; commit configs, raw data (unless it exceeds 50 MB, then store it compressed and say where) and reports.
 ```
 
+> **Changed by DEC-089:** F5 runs after the freeze. Its Groq runs (G-0, G-1, G-2) are part of the Groq batch; G-3, G-4, G-5 and the repeats run on qwen2.5:3b, and on Groq only after the study if the quota allows. Every condition uses the evaluation learner rule (DEC-085) and reports off-topic refusal accuracy with the BUG-066 override counts.
+
 ---
 
 ## F6 — Remaining tasks, live checks, user-study kit and launch
@@ -220,6 +236,8 @@ Goal: close every remaining open item, or document why it stays open.
 4. Docs: README (features, live URLs, offline mode, how to reproduce the evaluation), docs/ARCHITECTURE.md, docs/DEPLOYMENT.md, new docs/EVALUATION.md (how every reading in F5 is produced and reproduced), docs/DEMO_SCRIPT.md updated for real models. Regenerate the demo video if the pipeline still works.
 5. Final verification: full backend and frontend suites, e2e, CI green, the live smoke again. Update the Traceability Matrix so every report objective shows its final status. Then switch the live app into study mode as docs/study/ describes, and give me the recruitment message and the study link so the study can start.
 ```
+
+> **Changed by DEC-089:** the last part of step 5 (study mode on the live app, the recruitment message and the study link) waits until the Groq batch has finished.
 
 ---
 
