@@ -1,0 +1,28 @@
+{
+  "run_id": "20261212-gold-label-check",
+  "kind": "gold_label_check",
+  "date": "2026-12-12T03:12:09+00:00",
+  "git_sha": "6d386b9edb2f5f90e7c2c1d2d65f5e244e073c42+dirty",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "testset_sha16": "6587b71b50faf941",
+  "annotator": {
+    "kind": "llm",
+    "description": "Claude Code general-purpose sub-agent, model claude-opus-5-5, blind to labels, categories and edges",
+    "input_sha16": "c7488bfa2c75d032",
+    "saw": "concept ids with one-line descriptions and the question texts only",
+    "prompt_file": "raw/annotator_prompt.md",
+    "prompt_sha16": "bd1ca6613ac9fba7",
+    "harness": "Claude Code Agent tool, subagent_type general-purpose, model opus (claude-opus-5-5); one call, no retries"
+  },
+  "llm_calls_by_this_script": 0,
+  "items": 85,
+  "failed_items": 0,
+  "label_unit": "set of concept ids compared as one categorical label",
+  "note": "prompt_file and harness added after the measurement from the session transcript (the script did not yet take --annotator-prompt); results unchanged.",
+  "adjudication": {
+    "file": "adjudication.jsonl",
+    "summary": "adjudication_summary.json",
+    "adjudicator": "Claude Code (claude-opus-5-5), AI, not human",
+    "testset_before": "data/subjects/dsa/eval/testset.v1.jsonl"
+  }
+}

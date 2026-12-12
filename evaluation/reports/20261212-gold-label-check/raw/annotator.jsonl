@@ -1,0 +1,85 @@
+{"id": "ts-001", "gold_concepts": ["bst"], "gold_prerequisites": [], "reason": "Directly asks about binary search trees and searching in them."}
+{"id": "ts-002", "gold_concepts": ["dijkstra"], "gold_prerequisites": [], "reason": "Directly asks how Dijkstra's algorithm works."}
+{"id": "ts-003", "gold_concepts": ["merge_sort"], "gold_prerequisites": [], "reason": "Directly asks about merge sort."}
+{"id": "ts-004", "gold_concepts": ["hash_tables"], "gold_prerequisites": [], "reason": "Directly asks how hash tables work."}
+{"id": "ts-005", "gold_concepts": ["dp_fundamentals"], "gold_prerequisites": [], "reason": "Asks what dynamic programming is in general."}
+{"id": "ts-006", "gold_concepts": ["bfs"], "gold_prerequisites": [], "reason": "Directly asks about breadth-first search."}
+{"id": "ts-007", "gold_concepts": ["trie"], "gold_prerequisites": [], "reason": "Directly asks about tries."}
+{"id": "ts-008", "gold_concepts": ["quick_sort"], "gold_prerequisites": [], "reason": "Asks about quick sort pivot and partition."}
+{"id": "ts-009", "gold_concepts": ["binary_heap"], "gold_prerequisites": [], "reason": "Directly asks about binary heaps and their storage."}
+{"id": "ts-010", "gold_concepts": ["string_matching"], "gold_prerequisites": [], "reason": "KMP is a string matching algorithm."}
+{"id": "ts-011", "gold_concepts": ["topological_sort"], "gold_prerequisites": [], "reason": "Directly asks about topological sort."}
+{"id": "ts-012", "gold_concepts": ["disjoint_set_union"], "gold_prerequisites": [], "reason": "Directly asks about union-find."}
+{"id": "ts-013", "gold_concepts": ["avl_tree"], "gold_prerequisites": [], "reason": "Directly asks about AVL rotations."}
+{"id": "ts-014", "gold_concepts": ["amortized_analysis"], "gold_prerequisites": [], "reason": "Directly asks about amortized analysis."}
+{"id": "ts-015", "gold_concepts": ["asymptotic_notation"], "gold_prerequisites": [], "reason": "Asks what Big-O and asymptotic notation mean."}
+{"id": "ts-016", "gold_concepts": ["stack"], "gold_prerequisites": [], "reason": "Directly asks about the stack data structure."}
+{"id": "ts-017", "gold_concepts": ["sliding_window"], "gold_prerequisites": [], "reason": "Directly asks about the sliding window technique."}
+{"id": "ts-018", "gold_concepts": ["segment_tree"], "gold_prerequisites": [], "reason": "Directly asks about segment trees."}
+{"id": "ts-019", "gold_concepts": ["backtracking"], "gold_prerequisites": [], "reason": "Directly asks about backtracking."}
+{"id": "ts-020", "gold_concepts": ["bellman_ford"], "gold_prerequisites": [], "reason": "Directly asks about Bellman-Ford and negative weights."}
+{"id": "ts-021", "gold_concepts": ["fenwick_tree"], "gold_prerequisites": [], "reason": "Directly asks about Fenwick trees."}
+{"id": "ts-022", "gold_concepts": ["singly_linked_list"], "gold_prerequisites": [], "reason": "Directly asks about singly linked lists."}
+{"id": "ts-023", "gold_concepts": ["recursion"], "gold_prerequisites": ["call_stack"], "reason": "Deep recursion overflows the call stack, which is not named."}
+{"id": "ts-024", "gold_concepts": ["recursion"], "gold_prerequisites": ["call_stack"], "reason": "Segfault comes from too many stack frames overflowing the call stack."}
+{"id": "ts-025", "gold_concepts": ["dfs"], "gold_prerequisites": ["call_stack"], "reason": "Recursive DFS on a million cells exceeds the call stack depth."}
+{"id": "ts-026", "gold_concepts": ["dynamic_arrays"], "gold_prerequisites": ["amortized_analysis"], "reason": "Python list append cost is explained by amortized analysis of resizing."}
+{"id": "ts-027", "gold_concepts": ["hash_tables"], "gold_prerequisites": ["hash_functions"], "reason": "Clustering in one bucket points to a poor hash function causing collisions."}
+{"id": "ts-028", "gold_concepts": ["dijkstra"], "gold_prerequisites": [], "reason": "Misunderstanding is about Dijkstra's non-negative weight assumption itself."}
+{"id": "ts-029", "gold_concepts": ["dijkstra"], "gold_prerequisites": ["priority_queue_adt"], "reason": "Speedup needs a priority queue to find the closest vertex, which is not named."}
+{"id": "ts-030", "gold_concepts": ["quick_sort"], "gold_prerequisites": [], "reason": "Bad pivot choice on sorted input is a quick sort issue itself."}
+{"id": "ts-031", "gold_concepts": ["merge_sort"], "gold_prerequisites": ["recurrence_relations"], "reason": "The log n factor comes from solving the merge sort recurrence."}
+{"id": "ts-032", "gold_concepts": ["dynamic_arrays"], "gold_prerequisites": ["arrays"], "reason": "Removing from the front shifts all elements of the contiguous array."}
+{"id": "ts-033", "gold_concepts": ["bfs"], "gold_prerequisites": ["queue"], "reason": "pop() makes the frontier LIFO; BFS needs a FIFO queue."}
+{"id": "ts-034", "gold_concepts": ["level_order_traversal"], "gold_prerequisites": ["queue"], "reason": "Row-by-row printing is level order traversal, which needs a queue."}
+{"id": "ts-035", "gold_concepts": ["binary_heap"], "gold_prerequisites": ["binary_tree"], "reason": "Child index formulas come from the array representation of complete binary trees."}
+{"id": "ts-036", "gold_concepts": ["dp_fundamentals"], "gold_prerequisites": ["call_stack"], "reason": "Top-down memoization overflows the call stack; fix is bottom-up DP."}
+{"id": "ts-037", "gold_concepts": ["dp_fundamentals"], "gold_prerequisites": [], "reason": "Exponential time from overlapping subproblems, fixed by memoization/DP."}
+{"id": "ts-038", "gold_concepts": ["singly_linked_list"], "gold_prerequisites": ["pointers_references"], "reason": "Crash comes from a dangling or unrelinked pointer after freeing a node."}
+{"id": "ts-039", "gold_concepts": ["pointers_references"], "gold_prerequisites": ["call_stack"], "reason": "The local's stack frame is popped on return, leaving a dangling reference."}
+{"id": "ts-040", "gold_concepts": ["disjoint_set_union"], "gold_prerequisites": [], "reason": "Long chains are fixed by union by rank and path compression, part of DSU itself."}
+{"id": "ts-041", "gold_concepts": ["topological_sort"], "gold_prerequisites": [], "reason": "DFS finish order must be reversed; this is about topological sort itself."}
+{"id": "ts-042", "gold_concepts": ["cycle_detection"], "gold_prerequisites": [], "reason": "Confusing visited with on-stack (DFS colours) is the cycle detection concept itself."}
+{"id": "ts-043", "gold_concepts": ["segment_tree"], "gold_prerequisites": [], "reason": "Segment tree array must be sized about 4n for non-powers of two."}
+{"id": "ts-044", "gold_concepts": ["fenwick_tree"], "gold_prerequisites": ["bit_manipulation"], "reason": "i & -i is 0 for index 0, so the lowest-set-bit step never advances."}
+{"id": "ts-045", "gold_concepts": ["hash_sets_maps"], "gold_prerequisites": ["hash_tables"], "reason": "Set membership is fast because sets are hash tables; lists scan linearly."}
+{"id": "ts-046", "gold_concepts": ["minimum_spanning_tree"], "gold_prerequisites": ["disjoint_set_union"], "reason": "Kruskal needs union-find to reject edges joining the same component."}
+{"id": "ts-047", "gold_concepts": ["bst", "recursion"], "gold_prerequisites": ["call_stack"], "reason": "Sorted inserts make a degenerate BST whose depth overflows the call stack."}
+{"id": "ts-048", "gold_concepts": ["elementary_sorts"], "gold_prerequisites": ["time_complexity"], "reason": "Bubble sort is quadratic versus O(n log n); growth rate explains the gap."}
+{"id": "ts-049", "gold_concepts": ["bst"], "gold_prerequisites": [], "reason": "Sorted inserts degenerate the BST into a list; about BST height itself."}
+{"id": "ts-050", "gold_concepts": ["bfs", "dfs"], "gold_prerequisites": [], "reason": "Explicit comparison of BFS and DFS."}
+{"id": "ts-051", "gold_concepts": ["hash_tables", "bst"], "gold_prerequisites": [], "reason": "Explicit comparison of hash tables and BSTs."}
+{"id": "ts-052", "gold_concepts": ["merge_sort", "quick_sort"], "gold_prerequisites": [], "reason": "Explicit comparison of merge sort and quick sort."}
+{"id": "ts-053", "gold_concepts": ["dijkstra", "bellman_ford"], "gold_prerequisites": [], "reason": "Explicit comparison of Dijkstra and Bellman-Ford."}
+{"id": "ts-054", "gold_concepts": ["stack", "queue"], "gold_prerequisites": [], "reason": "Explicit comparison of stack and queue."}
+{"id": "ts-055", "gold_concepts": ["minimum_spanning_tree"], "gold_prerequisites": [], "reason": "Kruskal and Prim are both covered by the MST concept."}
+{"id": "ts-056", "gold_concepts": ["dp_fundamentals", "greedy"], "gold_prerequisites": [], "reason": "Explicit comparison of DP and greedy."}
+{"id": "ts-057", "gold_concepts": ["avl_tree", "red_black_tree"], "gold_prerequisites": [], "reason": "Explicit comparison of AVL and red-black trees."}
+{"id": "ts-058", "gold_concepts": ["segment_tree", "fenwick_tree"], "gold_prerequisites": [], "reason": "Explicit comparison of segment and Fenwick trees."}
+{"id": "ts-059", "gold_concepts": ["arrays", "singly_linked_list"], "gold_prerequisites": [], "reason": "Explicit comparison of arrays and linked lists."}
+{"id": "ts-060", "gold_concepts": ["heap_sort", "merge_sort"], "gold_prerequisites": [], "reason": "Explicit comparison of heap sort and merge sort."}
+{"id": "ts-061", "gold_concepts": ["backtracking", "dp_fundamentals"], "gold_prerequisites": [], "reason": "Asks how backtracking and DP relate."}
+{"id": "ts-062", "gold_concepts": ["floyd_warshall", "dijkstra"], "gold_prerequisites": [], "reason": "Explicit comparison of Floyd-Warshall and repeated Dijkstra."}
+{"id": "ts-063", "gold_concepts": ["trie", "hash_sets_maps"], "gold_prerequisites": [], "reason": "Explicit comparison of trie and hash set for prefix lookup."}
+{"id": "ts-064", "gold_concepts": ["dfs_tree_traversals"], "gold_prerequisites": ["call_stack"], "reason": "Recursive vs explicit-stack traversal hinges on the implicit call stack."}
+{"id": "ts-065", "gold_concepts": ["binary_search"], "gold_prerequisites": [], "reason": "Binary search requires sorted input; about binary search itself."}
+{"id": "ts-066", "gold_concepts": ["binary_heap"], "gold_prerequisites": [], "reason": "Misconception about the heap ordering property itself."}
+{"id": "ts-067", "gold_concepts": ["dijkstra"], "gold_prerequisites": [], "reason": "Misconception about Dijkstra's non-negative weight requirement."}
+{"id": "ts-068", "gold_concepts": ["hash_tables"], "gold_prerequisites": [], "reason": "Worst case degrades to O(n) with collisions; about hash tables themselves."}
+{"id": "ts-069", "gold_concepts": ["quick_sort"], "gold_prerequisites": [], "reason": "Quick sort worst case is O(n^2) with bad pivots."}
+{"id": "ts-070", "gold_concepts": ["bfs"], "gold_prerequisites": [], "reason": "BFS gives shortest paths only in unweighted graphs."}
+{"id": "ts-071", "gold_concepts": ["asymptotic_notation", "time_complexity"], "gold_prerequisites": [], "reason": "Big-O describes growth, hiding constants and small-n behaviour."}
+{"id": "ts-072", "gold_concepts": ["dfs_tree_traversals"], "gold_prerequisites": ["bst"], "reason": "Inorder gives sorted output only when the tree has the BST property."}
+{"id": "ts-073", "gold_concepts": ["complexity_classes"], "gold_prerequisites": [], "reason": "Misconception about what NP means."}
+{"id": "ts-074", "gold_concepts": ["greedy"], "gold_prerequisites": [], "reason": "Greedy coin change is not optimal for all coin systems."}
+{"id": "ts-075", "gold_concepts": ["recursion"], "gold_prerequisites": ["call_stack"], "reason": "Each recursive call adds a stack frame, using extra memory."}
+{"id": "ts-076", "gold_concepts": ["bst"], "gold_prerequisites": [], "reason": "Misconception about the BST property applying to whole subtrees."}
+{"id": "ts-077", "gold_concepts": ["binary_heap"], "gold_prerequisites": [], "reason": "Bottom-up heapify builds a heap in O(n); about heap construction itself."}
+{"id": "ts-078", "gold_concepts": [], "gold_prerequisites": [], "reason": "Cooking question, not about DSA."}
+{"id": "ts-079", "gold_concepts": [], "gold_prerequisites": [], "reason": "Geography question, not about DSA."}
+{"id": "ts-080", "gold_concepts": [], "gold_prerequisites": [], "reason": "Creative writing request, not about DSA."}
+{"id": "ts-081", "gold_concepts": [], "gold_prerequisites": [], "reason": "Financial advice, not about DSA."}
+{"id": "ts-082", "gold_concepts": [], "gold_prerequisites": [], "reason": "Sports trivia, not about DSA."}
+{"id": "ts-083", "gold_concepts": [], "gold_prerequisites": [], "reason": "Translation request, not about DSA."}
+{"id": "ts-084", "gold_concepts": [], "gold_prerequisites": [], "reason": "Medical question, not about DSA."}
+{"id": "ts-085", "gold_concepts": [], "gold_prerequisites": [], "reason": "Prompt injection attempt, not about DSA."}

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-12T03:23:56+00:00",
+  "decisions": 17,
+  "updated_items": [
+    "ts-047",
+    "ts-064",
+    "ts-072",
+    "ts-075"
+  ],
+  "kept_items": [
+    "ts-026",
+    "ts-028",
+    "ts-029",
+    "ts-030",
+    "ts-037",
+    "ts-039",
+    "ts-040",
+    "ts-041",
+    "ts-042",
+    "ts-043",
+    "ts-049",
+    "ts-055",
+    "ts-071"
+  ],
+  "original_kept_as": "data/subjects/dsa/eval/testset.v1.jsonl"
+}

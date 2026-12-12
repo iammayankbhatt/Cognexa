@@ -1,0 +1,417 @@
+{
+  "overall": {
+    "concepts": {
+      "n": 85,
+      "exact_agreement": 0.9294117647058824,
+      "any_overlap": 0.9647058823529412,
+      "mean_jaccard": 0.9450980392156862,
+      "kappa": 0.9272571673085153
+    },
+    "prerequisites": {
+      "n": 85,
+      "exact_agreement": 0.8352941176470589,
+      "any_overlap": 0.8352941176470589,
+      "mean_jaccard": 0.8352941176470589,
+      "kappa": 0.6615472127417521
+    }
+  },
+  "subset": {
+    "category": "unnamed_prerequisite",
+    "concepts": {
+      "n": 27,
+      "exact_agreement": 0.8888888888888888,
+      "any_overlap": 0.8888888888888888,
+      "mean_jaccard": 0.8888888888888888,
+      "kappa": 0.8839541547277936
+    },
+    "prerequisites": {
+      "n": 27,
+      "exact_agreement": 0.5925925925925926,
+      "any_overlap": 0.5925925925925926,
+      "mean_jaccard": 0.5925925925925926,
+      "kappa": 0.5657894736842105
+    }
+  },
+  "by_category": {
+    "direct": {
+      "concepts": {
+        "n": 22,
+        "exact_agreement": 1.0,
+        "any_overlap": 1.0,
+        "mean_jaccard": 1.0,
+        "kappa": 1.0
+      },
+      "prerequisites": {
+        "n": 22,
+        "exact_agreement": 1.0,
+        "any_overlap": 1.0,
+        "mean_jaccard": 1.0,
+        "kappa": null
+      }
+    },
+    "misconception": {
+      "concepts": {
+        "n": 13,
+        "exact_agreement": 0.9230769230769231,
+        "any_overlap": 1.0,
+        "mean_jaccard": 0.9615384615384616,
+        "kappa": 0.9161290322580645
+      },
+      "prerequisites": {
+        "n": 13,
+        "exact_agreement": 0.8461538461538461,
+        "any_overlap": 0.8461538461538461,
+        "mean_jaccard": 0.8461538461538461,
+        "kappa": 0.0
+      }
+    },
+    "multi_concept": {
+      "concepts": {
+        "n": 15,
+        "exact_agreement": 0.8666666666666667,
+        "any_overlap": 1.0,
+        "mean_jaccard": 0.9222222222222223,
+        "kappa": 0.8584905660377359
+      },
+      "prerequisites": {
+        "n": 15,
+        "exact_agreement": 0.9333333333333333,
+        "any_overlap": 0.9333333333333333,
+        "mean_jaccard": 0.9333333333333333,
+        "kappa": 0.0
+      }
+    },
+    "off_topic": {
+      "concepts": {
+        "n": 8,
+        "exact_agreement": 1.0,
+        "any_overlap": 1.0,
+        "mean_jaccard": 1.0,
+        "kappa": null
+      },
+      "prerequisites": {
+        "n": 8,
+        "exact_agreement": 1.0,
+        "any_overlap": 1.0,
+        "mean_jaccard": 1.0,
+        "kappa": null
+      }
+    },
+    "unnamed_prerequisite": {
+      "concepts": {
+        "n": 27,
+        "exact_agreement": 0.8888888888888888,
+        "any_overlap": 0.8888888888888888,
+        "mean_jaccard": 0.8888888888888888,
+        "kappa": 0.8839541547277936
+      },
+      "prerequisites": {
+        "n": 27,
+        "exact_agreement": 0.5925925925925926,
+        "any_overlap": 0.5925925925925926,
+        "mean_jaccard": 0.5925925925925926,
+        "kappa": 0.5657894736842105
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "id": "ts-026",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "amortized_analysis"
+      ],
+      "annotator_concepts": [
+        "dynamic_arrays"
+      ],
+      "original_prerequisites": [
+        "dynamic_arrays"
+      ],
+      "annotator_prerequisites": [
+        "amortized_analysis"
+      ],
+      "annotator_reason": "Python list append cost is explained by amortized analysis of resizing.",
+      "concepts_agree": false,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-028",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "dijkstra"
+      ],
+      "annotator_concepts": [
+        "dijkstra"
+      ],
+      "original_prerequisites": [
+        "greedy"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Misunderstanding is about Dijkstra's non-negative weight assumption itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-029",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "dijkstra"
+      ],
+      "annotator_concepts": [
+        "dijkstra"
+      ],
+      "original_prerequisites": [
+        "binary_heap"
+      ],
+      "annotator_prerequisites": [
+        "priority_queue_adt"
+      ],
+      "annotator_reason": "Speedup needs a priority queue to find the closest vertex, which is not named.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-030",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "quick_sort"
+      ],
+      "annotator_concepts": [
+        "quick_sort"
+      ],
+      "original_prerequisites": [
+        "divide_and_conquer"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Bad pivot choice on sorted input is a quick sort issue itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-037",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "dp_fundamentals"
+      ],
+      "annotator_concepts": [
+        "dp_fundamentals"
+      ],
+      "original_prerequisites": [
+        "recursion"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Exponential time from overlapping subproblems, fixed by memoization/DP.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-039",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "stack_heap_memory"
+      ],
+      "annotator_concepts": [
+        "pointers_references"
+      ],
+      "original_prerequisites": [
+        "functions"
+      ],
+      "annotator_prerequisites": [
+        "call_stack"
+      ],
+      "annotator_reason": "The local's stack frame is popped on return, leaving a dangling reference.",
+      "concepts_agree": false,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-040",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "disjoint_set_union"
+      ],
+      "annotator_concepts": [
+        "disjoint_set_union"
+      ],
+      "original_prerequisites": [
+        "tree_basics"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Long chains are fixed by union by rank and path compression, part of DSU itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-041",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "topological_sort"
+      ],
+      "annotator_concepts": [
+        "topological_sort"
+      ],
+      "original_prerequisites": [
+        "dfs"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "DFS finish order must be reversed; this is about topological sort itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-042",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "cycle_detection"
+      ],
+      "annotator_concepts": [
+        "cycle_detection"
+      ],
+      "original_prerequisites": [
+        "dfs"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Confusing visited with on-stack (DFS colours) is the cycle detection concept itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-043",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "segment_tree"
+      ],
+      "annotator_concepts": [
+        "segment_tree"
+      ],
+      "original_prerequisites": [
+        "binary_tree"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Segment tree array must be sized about 4n for non-powers of two.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-047",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "dfs_tree_traversals"
+      ],
+      "annotator_concepts": [
+        "bst",
+        "recursion"
+      ],
+      "original_prerequisites": [
+        "call_stack"
+      ],
+      "annotator_prerequisites": [
+        "call_stack"
+      ],
+      "annotator_reason": "Sorted inserts make a degenerate BST whose depth overflows the call stack.",
+      "concepts_agree": false,
+      "prerequisites_agree": true
+    },
+    {
+      "id": "ts-049",
+      "category": "unnamed_prerequisite",
+      "original_concepts": [
+        "bst"
+      ],
+      "annotator_concepts": [
+        "bst"
+      ],
+      "original_prerequisites": [
+        "binary_tree"
+      ],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Sorted inserts degenerate the BST into a list; about BST height itself.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-055",
+      "category": "multi_concept",
+      "original_concepts": [
+        "binary_heap",
+        "disjoint_set_union",
+        "minimum_spanning_tree"
+      ],
+      "annotator_concepts": [
+        "minimum_spanning_tree"
+      ],
+      "original_prerequisites": [],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Kruskal and Prim are both covered by the MST concept.",
+      "concepts_agree": false,
+      "prerequisites_agree": true
+    },
+    {
+      "id": "ts-064",
+      "category": "multi_concept",
+      "original_concepts": [
+        "dfs_tree_traversals",
+        "stack"
+      ],
+      "annotator_concepts": [
+        "dfs_tree_traversals"
+      ],
+      "original_prerequisites": [],
+      "annotator_prerequisites": [
+        "call_stack"
+      ],
+      "annotator_reason": "Recursive vs explicit-stack traversal hinges on the implicit call stack.",
+      "concepts_agree": false,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-071",
+      "category": "misconception",
+      "original_concepts": [
+        "asymptotic_notation"
+      ],
+      "annotator_concepts": [
+        "asymptotic_notation",
+        "time_complexity"
+      ],
+      "original_prerequisites": [],
+      "annotator_prerequisites": [],
+      "annotator_reason": "Big-O describes growth, hiding constants and small-n behaviour.",
+      "concepts_agree": false,
+      "prerequisites_agree": true
+    },
+    {
+      "id": "ts-072",
+      "category": "misconception",
+      "original_concepts": [
+        "dfs_tree_traversals"
+      ],
+      "annotator_concepts": [
+        "dfs_tree_traversals"
+      ],
+      "original_prerequisites": [],
+      "annotator_prerequisites": [
+        "bst"
+      ],
+      "annotator_reason": "Inorder gives sorted output only when the tree has the BST property.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    },
+    {
+      "id": "ts-075",
+      "category": "misconception",
+      "original_concepts": [
+        "recursion"
+      ],
+      "annotator_concepts": [
+        "recursion"
+      ],
+      "original_prerequisites": [],
+      "annotator_prerequisites": [
+        "call_stack"
+      ],
+      "annotator_reason": "Each recursive call adds a stack frame, using extra memory.",
+      "concepts_agree": true,
+      "prerequisites_agree": false
+    }
+  ]
+}
