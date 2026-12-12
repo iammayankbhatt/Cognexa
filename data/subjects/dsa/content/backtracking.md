@@ -6,6 +6,14 @@ reviewed: false
 sources:
   - "Skiena, The Algorithm Design Manual, 2nd ed., Section 7.1 (Backtracking)"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 8 introduction (search and intractability)"
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags:
+    - "Source 'Kleinberg and Tardos, Chapter 8 introduction (search and intractability)': Chapter 8 is NP and computational intractability, and its treatment of backtracking could not be confirmed. Check it or replace it (Skiena 7.1 remains)"
 ---
 
 ## Overview

@@ -1,4 +1,12 @@
 concept_id: dp_fundamentals
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [dp_fundamentals-q09, dp_fundamentals-q10]
 questions:
   - id: dp_fundamentals-q01
     type: mcq
@@ -118,3 +126,34 @@ questions:
       partial_credit: true
     misconception_tag: dp_fib_reason
     diagnoses_prereq: recursion
+
+  - id: dp_fundamentals-q09
+    type: mcq
+    difficulty: 2
+    prompt: "You move only right or down through a 3 by 3 grid of cells, from the top-left cell to the bottom-right cell. With f(r, c) = f(r - 1, c) + f(r, c - 1) and f = 1 on the first row and first column, what is f at the bottom-right cell?"
+    options:
+      - {id: a, text: "6"}
+      - {id: b, text: "9", why_wrong: "9 is the number of cells, not the number of paths."}
+      - {id: c, text: "4", why_wrong: "4 treats the two moves as independent free choices; the paths are the C(4, 2) orderings of two rights and two downs."}
+      - {id: d, text: "8", why_wrong: "Filling the table gives 1, 2, 3 in the second row and 1, 3, 6 in the third."}
+    answer: a
+    explanation: "The rows of the table are 1, 1, 1 / 1, 2, 3 / 1, 3, 6, so there are 6 paths, the binomial coefficient C(4, 2)."
+    misconception_tag: dp_table_fill
+    diagnoses_prereq: null
+
+  - id: dp_fundamentals-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      coins = [1, 3, 4]
+      best = [0] + [float("inf")] * 6
+      for amount in range(1, 7):
+          for c in coins:
+              if c <= amount:
+                  best[amount] = min(best[amount], best[amount - c] + 1)
+      print(best[6], best)
+    answer: "2 [0, 1, 2, 1, 1, 2, 2]"
+    explanation: "best[a] is the fewest coins for amount a, built from smaller amounts. best[6] = best[3] + 1 = 2 (3 + 3), whereas the greedy choice 4 + 1 + 1 would use 3 coins."
+    misconception_tag: dp_vs_greedy_coins
+    diagnoses_prereq: null

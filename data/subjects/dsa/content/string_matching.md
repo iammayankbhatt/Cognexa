@@ -4,8 +4,15 @@ name: "String Matching (KMP, Rabin-Karp)"
 cluster: paradigms
 reviewed: false
 sources:
-  - "CLRS, Chapter 32 (String Matching), Sections 32.1, 32.2 and 32.4"
+  - "CLRS 3rd ed., Chapter 32 (String Matching), Sections 32.1, 32.2 and 32.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 5.3 (Substring Search)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

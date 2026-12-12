@@ -4,8 +4,15 @@ name: "P, NP & NP-Completeness"
 cluster: paradigms
 reviewed: false
 sources:
-  - "CLRS, Chapter 34 (NP-Completeness), Sections 34.1 to 34.3"
+  - "CLRS 3rd ed., Chapter 34 (NP-Completeness), Sections 34.1 to 34.3"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 8 (NP and Computational Intractability)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

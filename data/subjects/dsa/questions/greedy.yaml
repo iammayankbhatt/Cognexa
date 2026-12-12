@@ -1,4 +1,12 @@
 concept_id: greedy
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [greedy-q09, greedy-q10]
 questions:
   - id: greedy-q01
     type: mcq
@@ -111,3 +119,35 @@ questions:
       partial_credit: true
     misconception_tag: exchange_argument
     diagnoses_prereq: null
+
+  - id: greedy-q09
+    type: mcq
+    difficulty: 2
+    prompt: "Which set of activities (start, finish) shows that choosing the earliest-starting activity can select fewer activities than choosing the earliest-finishing one?"
+    options:
+      - {id: a, text: "(0, 10), (1, 2), (3, 4)"}
+      - {id: b, text: "(1, 2), (3, 4), (5, 6)", why_wrong: "Both rules select all three here."}
+      - {id: c, text: "(0, 3), (3, 6)", why_wrong: "Both rules select both activities."}
+      - {id: d, text: "(1, 5), (2, 6)", why_wrong: "Both rules select exactly one activity."}
+    answer: a
+    explanation: "Earliest start takes (0, 10), which blocks the other two, giving 1. Earliest finish takes (1, 2) and then (3, 4), giving 2. One counterexample is enough to reject a greedy rule."
+    misconception_tag: counterexample_greedy_rule
+    diagnoses_prereq: null
+
+  - id: greedy-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      items = [(60, 10), (100, 20), (120, 30)]  # (value, weight)
+      cap = 50
+      total = 0.0
+      for v, w in sorted(items, key=lambda it: it[0] / it[1], reverse=True):
+          take = min(w, cap)
+          total += v * take / w
+          cap -= take
+      print(total)
+    answer: "240.0"
+    explanation: "Sorted by value per weight the items are 6, 5 and 4. The first two fit whole (160), and 20 of the last item's 30 units add 80, giving 240.0. This ratio rule is optimal only because items can be split."
+    misconception_tag: fractional_knapsack
+    diagnoses_prereq: elementary_sorts

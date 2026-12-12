@@ -4,8 +4,15 @@ name: "Greedy Algorithms"
 cluster: paradigms
 reviewed: false
 sources:
-  - "CLRS, Chapter 16 (Greedy Algorithms), Sections 16.1 and 16.2"
+  - "CLRS 3rd ed., Chapter 16 (Greedy Algorithms), Sections 16.1 and 16.2"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 4 (Greedy Algorithms)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

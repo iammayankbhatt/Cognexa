@@ -4,8 +4,15 @@ name: "Dynamic Programming (memoization & tabulation)"
 cluster: paradigms
 reviewed: false
 sources:
-  - "CLRS, Chapter 15 (Dynamic Programming), Sections 15.1 and 15.3"
+  - "CLRS 3rd ed., Chapter 15 (Dynamic Programming), Sections 15.1 and 15.3"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 6 (Dynamic Programming)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview
