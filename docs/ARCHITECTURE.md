@@ -115,6 +115,20 @@ sequenceDiagram
 
 Off-topic questions get a polite decline with no further model calls. If Neo4j is unreachable before the first event, the turn answers from plain RAG and the trace says `degraded: graph_unavailable` (Phase 13). A quick-check question from the controller ends the turn; the student's reply resumes it with the stored trace (bounded agent, DEC-004).
 
+**Token options (Finish Mode F2, `app/tutor/options.py`).** Each optimisation is a setting, so it can be measured on and off. Three are **on by default, provisionally** (DEC-089): they were accepted on local qwen2.5:3b and offline, and the Groq batch on the frozen version confirms them or switches the riskiest off.
+
+| Option | Default | What it does |
+|---|---|---|
+| `OPT_CATALOGUE_SHORTLIST` | on (provisional) | The classifier sees only the top 12 concepts from fused full-text and embedding search instead of the full catalogue. It is used only when the embedding search worked; otherwise the classifier gets the full catalogue (BUG-074). |
+| `OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT` | on (provisional) | On a first question, the LLM classifier is skipped when full-text and embedding search agree on one concept above the tuned similarity and margin. It works only with the embedding model the thresholds were tuned for (`SKIP_CLASSIFIER_EMBEDDING_MODEL`); with any other model it does nothing. |
+| `OPT_PROMPT_TRIM` | on (provisional) | Shorter system prompts with the same rules (classifier, controller and answer; `app/tutor/trimmed_prompts.py`). |
+| `OPT_PROMPT_CACHE_ORDER` | off (rejected) | Keep system prompts identical across turns (dynamic parts in the user message) for provider prefix caching. |
+| `OPT_HISTORY_COMPACT` | off (rejected) | Keep the last 2 exchanges verbatim and summarise older ones. |
+| `OPT_INTENT_BUDGET` | off (rejected offline) | Context budget per intent. |
+| `OPT_REASONING_EFFORT` | empty | Reasoning effort for classifier and controller calls. |
+
+Measurements and decisions are in `evaluation/reports/20261212-token-optimisation/summary.md`, which is marked provisional.
+
 **Why it works on the canonical case:** "Why does my recursive function crash for big inputs?" never says "stack". The classifier maps it to `recursion` (alias and keyword matching plus the LLM), and the traversal walks `call_stack -[:PREREQUISITE_OF]-> recursion` backwards, so Call Stack content enters the context. If the student's `call_stack` mastery is low, it is ranked first and the answer explains it before recursion.
 
 ## 4. The recommender (R1-R5)
