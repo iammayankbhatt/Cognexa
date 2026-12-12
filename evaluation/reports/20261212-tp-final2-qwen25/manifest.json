@@ -1,0 +1,332 @@
+{
+  "run_id": "20261212-tp-final2-qwen25",
+  "kind": "token_profile",
+  "started": "2026-12-12T04:15:03+00:00",
+  "git_sha": "4edb033e33238b38ecf29ae32a4e63dcc9bc4df7",
+  "testset": "data\\subjects\\dsa\\eval\\testset.v1.jsonl",
+  "testset_sha16": "6587b71b50faf941",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "reasoning_effort": {
+    "classifier": "provider default (not sent)",
+    "controller": "provider default (not sent)",
+    "answer": "provider default (not sent)"
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "retrieval_only": false,
+  "classifier_only": false,
+  "response_cache": false,
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "replay": {
+    "store": "evaluation\\replay",
+    "mode": "record",
+    "calls_real": 56,
+    "calls_replayed": 17,
+    "tokens_real": 124677,
+    "tokens_replayed": 10667,
+    "reuses": [
+      {
+        "item_id": "ts-002",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "9c5a355e7c1e018fea3a4b3d35556e99413ce039a6d0110bcb1acc15fe855f7c",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:32:09+00:00"
+      },
+      {
+        "item_id": "ts-003",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "e97bb96d5d3e7278ad8e9a9a7eee343f67deea1834e06a1c519932021f26dbe2",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:32:41+00:00"
+      },
+      {
+        "item_id": "ts-007",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "2a389a20009307e961f5ad46b4406861610ed5a4fa2e89afe85bf1eab2c9bc58",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:33:12+00:00"
+      },
+      {
+        "item_id": "ts-009",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "3d996d33539d5080b217a1d88b7eb54e72252408aa65f661edd7fc5acc76f5a7",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:33:33+00:00"
+      },
+      {
+        "item_id": "ts-010",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "8ec5059440d9867eefe9f1826b25ff82161a33bf7b4092da1545834d632d7cda",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:33:53+00:00"
+      },
+      {
+        "item_id": "ts-029",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "2f5e5ace9e4c0ca563cd67ad98eadb14e6ed1fd0c3bcfe46bbe8c9d878112d40",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:35:17+00:00"
+      },
+      {
+        "item_id": "ts-031",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "6fdcfef64ab31d4fbc6689e6fc1a29cfee4938caac8e03d802b92a20b34f102a",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:36:06+00:00"
+      },
+      {
+        "item_id": "ts-033",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "42f875e303d856cacae8e7478bebe01acc867a1bcaf59d434e4be3358571e252",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:36:41+00:00"
+      },
+      {
+        "item_id": "ts-040",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "ed4c21f540ffac0993ddacffa92e51234126bfdceb527aadf5dbdd51a46bd2eb",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:37:49+00:00"
+      },
+      {
+        "item_id": "ts-043",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "25f9e802219bc98e9a48c661c5d82aee3988b0304313307e9cda8727843f4931",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:38:20+00:00"
+      },
+      {
+        "item_id": "ts-049",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "b3e58dc270b6db1b69a01e5675fd8aec7a0f13ebec2e8f68f47fe4934bbfcaf5",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:39:54+00:00"
+      },
+      {
+        "item_id": "ts-052",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "bd5821c789bc7f6155473efa7af001e154e02b215c0e34c58632a669e1d1690f",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:40:57+00:00"
+      },
+      {
+        "item_id": "ts-055",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "7b2e8e9651f39ad24e847d5a1f021e21f30c4165db65c3db7993fd22a0f2097f",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:42:01+00:00"
+      },
+      {
+        "item_id": "ts-063",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "4e1b16dadd64e2a59615659ec20309101cf3fa316622b2018dd11156887f1e77",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:42:31+00:00"
+      },
+      {
+        "item_id": "ts-066",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "fbb8b545ed1b3fe2c29a7756bb876e9c09b65549763226e1f7784b5aa2cc63a5",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:42:47+00:00"
+      },
+      {
+        "item_id": "ts-069",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "c0d2b11650aef6a35ae8bbf7ce84e351e115c5a7ad9e7774fd6e1f511de9de28",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:43:16+00:00"
+      },
+      {
+        "item_id": "ts-071",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "key": "1f1361ed11dd76d53c7b60994837394fadcef5cb32773ca4babb9eb0bf97c087",
+        "source_run": "20261212-tp-final-qwen25",
+        "source_created": "2026-12-12T02:43:46+00:00"
+      }
+    ],
+    "embeddings_reused_last_session": 99,
+    "embeddings_new_last_session": 0
+  },
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 0,
+    "rpm": 0
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 10000
+  },
+  "cli": {
+    "force": false,
+    "label": "run",
+    "all": false,
+    "ids": null,
+    "testset": "data/subjects/dsa/eval/testset.v1.jsonl",
+    "baseline": true,
+    "opt": [
+      "opt_catalogue_shortlist=true",
+      "opt_prompt_trim=true",
+      "opt_skip_classifier_when_confident=true",
+      "skip_min_similarity=0.71",
+      "skip_min_margin=0.02",
+      "skip_embedding_model=gemini:gemini-embedding-001"
+    ],
+    "no_agentic": false,
+    "retrieval_only": false,
+    "classifier_only": false,
+    "no_replay": false,
+    "wait_daily": false,
+    "replay_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 0,
+    "rpm": 0
+  },
+  "finished": "2026-12-12T04:28:19+00:00",
+  "status": "complete",
+  "items_planned": 30,
+  "items_finished": 30,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 30,
+  "diagnostic_rate": {
+    "n": 27,
+    "rate": 0.4074074074074074
+  },
+  "daily_waits": [],
+  "reasoning_effort_reported": {}
+}

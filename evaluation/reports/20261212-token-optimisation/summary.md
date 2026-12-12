@@ -9,7 +9,8 @@ Deviations from the F2 prompt: flags are accepted on a local 3B model instead of
 ## Runs
 
 - **qwen2.5:3b baseline (flags off)** `20261211-tp-baseline-qwen25`: status complete, 30/30 finished, 0 failed; git 747d9ed; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: none; retrieval only: False; history turns: 0
-- **qwen2.5:3b provisional final** `20261212-tp-final-qwen25`: status complete, 30/30 finished, 0 failed; git 6d386b9; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: opt_catalogue_shortlist, opt_skip_classifier_when_confident, opt_prompt_trim, opt_prompt_cache_order; retrieval only: False; history turns: 0
+- **qwen2.5:3b final, attempt 1 (with cache order)** `20261212-tp-final-qwen25`: status complete, 30/30 finished, 0 failed; git 6d386b9; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: opt_catalogue_shortlist, opt_skip_classifier_when_confident, opt_prompt_trim, opt_prompt_cache_order; retrieval only: False; history turns: 0
+- **qwen2.5:3b provisional final (shortlist, skip, trim)** `20261212-tp-final2-qwen25`: status complete, 30/30 finished, 0 failed; git 4edb033; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: opt_catalogue_shortlist, opt_skip_classifier_when_confident, opt_prompt_trim; retrieval only: False; history turns: 0
 - **pre-screen baseline** `20261211-pre-qwen25-base`: status complete, 30/30 finished, 0 failed; git 747d9ed; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: none; retrieval only: True; history turns: 0
 - **pre-screen shortlist** `20261211-pre-qwen25-shortlist`: status complete, 30/30 finished, 0 failed; git 747d9ed; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: opt_catalogue_shortlist; retrieval only: True; history turns: 0
 - **pre-screen trim** `20261211-pre-qwen25-trim`: status complete, 30/30 finished, 0 failed; git 747d9ed; generator ollama:qwen2.5:3b, embeddings gemini:gemini-embedding-001 (dim 768); flags on: opt_prompt_trim; retrieval only: True; history turns: 0
@@ -22,10 +23,12 @@ Deviations from the F2 prompt: flags are accepted on a local 3B model instead of
 
 | Optimisation | Compared with | Items | Δ acc@1 (pp) | Δ PHR (pp) | Δ classifier in | Δ controller in | Δ answer in | Δ input / turn | Decision |
 |---|---|---|---|---|---|---|---|---|---|
-| All provisional flags (shortlist, skip, trim, cache order) (qwen2.5:3b provisional final) | qwen2.5:3b baseline (flags off) | 30 | +22.2 | +22.2 | -84.4% | -11.3% | +2.8% | -49.4% | **accepted** |
+| Provisional final: shortlist, skip, trim (qwen2.5:3b provisional final (shortlist, skip, trim)) | qwen2.5:3b baseline (flags off) | 30 | +25.9 | +0.0 | -84.6% | -12.7% | +0.6% | -50.3% | **accepted** |
+| Attempt 1: shortlist, skip, trim, cache order (qwen2.5:3b final, attempt 1 (with cache order)) | qwen2.5:3b baseline (flags off) | 30 | +22.2 | +22.2 | -84.4% | -11.3% | +2.8% | -49.4% | **accepted** |
 | OPT_CATALOGUE_SHORTLIST (pre-screen shortlist) | pre-screen baseline | 30 | +14.8 | +22.2 | -73.4% | n/a | n/a | -73.4% | **accepted** |
 | OPT_PROMPT_TRIM (pre-screen trim) | pre-screen baseline | 30 | +7.4 | +0.0 | -2.3% | n/a | n/a | -2.3% | **accepted** |
-| OPT_PROMPT_CACHE_ORDER (on top of the shortlist) (pre-screen shortlist + cache order) | pre-screen shortlist | 30 | -11.1 | +11.1 | +0.9% | n/a | n/a | +0.9% | rejected |
+| OPT_PROMPT_CACHE_ORDER, its own effect (on top of the shortlist) (pre-screen shortlist + cache order) | pre-screen shortlist | 30 | -11.1 | +11.1 | +0.9% | n/a | n/a | +0.9% | rejected |
+| OPT_PROMPT_CACHE_ORDER with the shortlist, against no flags (pre-screen shortlist + cache order) | pre-screen baseline | 30 | +3.7 | +33.3 | -73.2% | n/a | n/a | -73.2% | **accepted** |
 | OPT_HISTORY_COMPACT (pre-screen 4 history turns + compaction) | pre-screen 4 history turns | 30 | -7.4 | -22.2 | -1.6% | n/a | n/a | -1.6% | rejected |
 
 ## Offline decisions (no LLM calls; classifications held fixed from the source run)
@@ -44,21 +47,24 @@ Deviations from the F2 prompt: flags are accepted on a local 3B model instead of
 | Configuration | Items | Input tokens / turn (mean / median / p95) | Output tokens / turn (mean / median / p95) | Cached input (mean) | Latency ms (mean / median / p95) | Raw files |
 |---|---|---|---|---|---|---|
 | qwen2.5:3b baseline (flags off) | 30 | 8,314 / 8,714 / 9,265 | 390 / 424 / 607 | 0 | 16,540 / 21,461 / 34,500 | [items](../20261211-tp-baseline-qwen25/raw/items.jsonl) · [calls](../20261211-tp-baseline-qwen25/raw/calls.jsonl) · [manifest](../20261211-tp-baseline-qwen25/manifest.json) |
-| qwen2.5:3b provisional final | 30 | 4,209 / 4,694 / 5,413 | 400 / 368 / 831 | 0 | 27,762 / 31,304 / 46,468 | [items](../20261212-tp-final-qwen25/raw/items.jsonl) · [calls](../20261212-tp-final-qwen25/raw/calls.jsonl) · [manifest](../20261212-tp-final-qwen25/manifest.json) |
+| qwen2.5:3b final, attempt 1 (with cache order) | 30 | 4,209 / 4,694 / 5,413 | 400 / 368 / 831 | 0 | 27,762 / 31,304 / 46,468 | [items](../20261212-tp-final-qwen25/raw/items.jsonl) · [calls](../20261212-tp-final-qwen25/raw/calls.jsonl) · [manifest](../20261212-tp-final-qwen25/manifest.json) |
+| qwen2.5:3b provisional final (shortlist, skip, trim) | 30 | 4,129 / 4,708 / 5,398 | 382 / 382 / 671 | 0 | 26,531 / 28,796 / 41,671 | [items](../20261212-tp-final2-qwen25/raw/items.jsonl) · [calls](../20261212-tp-final2-qwen25/raw/calls.jsonl) · [manifest](../20261212-tp-final2-qwen25/manifest.json) |
 
 ### Input tokens by call role: full turns, qwen2.5:3b
 
 | Configuration | Classifier in | Controller in | Answer in | Answer out (incl. reasoning) |
 |---|---|---|---|---|
 | qwen2.5:3b baseline (flags off) | 4,877 / 4,876 / 4,885 | 602 / 650 / 781 | 2,836 / 3,180 / 3,649 | 227 / 198 / 500 |
-| qwen2.5:3b provisional final | 759 / 1,176 / 1,245 | 534 / 538 / 694 | 2,916 / 3,172 / 3,538 | 275 / 214 / 637 |
+| qwen2.5:3b final, attempt 1 (with cache order) | 759 / 1,176 / 1,245 | 534 / 538 / 694 | 2,916 / 3,172 / 3,538 | 275 / 214 / 637 |
+| qwen2.5:3b provisional final (shortlist, skip, trim) | 751 / 1,164 / 1,233 | 525 / 562 / 696 | 2,852 / 3,321 / 3,538 | 260 / 204 / 613 |
 
 ### Quality: full turns, qwen2.5:3b
 
 | Configuration | Items | Concept acc@1 | acc@3 | Prerequisite hit rate | Off-topic declined | Off-topic override (all / on off-topic items) | Shortlist recall | Classifier skipped |
 |---|---|---|---|---|---|---|---|---|
 | qwen2.5:3b baseline (flags off) | 27 | 59.3% | 63.0% | 55.6% | 100.0% (n=3) | 0 / 0 | n/a | 0 |
-| qwen2.5:3b provisional final | 27 | 81.5% | 96.3% | 77.8% | 66.7% (n=3) | 1 / 1 | 100.0% | 11 |
+| qwen2.5:3b final, attempt 1 (with cache order) | 27 | 81.5% | 96.3% | 77.8% | 66.7% (n=3) | 1 / 1 | 100.0% | 11 |
+| qwen2.5:3b provisional final (shortlist, skip, trim) | 27 | 85.2% | 96.3% | 55.6% | 100.0% (n=3) | 0 / 0 | 100.0% | 11 |
 
 ## Tokens per turn: classifier-only pre-screens, qwen2.5:3b
 
@@ -113,8 +119,10 @@ Deviations from the F2 prompt: flags are accepted on a local 3B model instead of
 
 ## Provisional decisions
 
-- **Provisionally accepted, on by default in the frozen version:** `OPT_CATALOGUE_SHORTLIST` (K = 12), `OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT` (thresholds 0.71 / 0.02 for `gemini:gemini-embedding-001`, tuned on the dev split), `OPT_PROMPT_TRIM`, `OPT_PROMPT_CACHE_ORDER`. Each passed its own check above and the four passed together in the full-turn qwen2.5:3b run.
-- **Rejected:** `OPT_INTENT_BUDGET` (prerequisite hit rate falls by more than the tolerance in the offline evaluation: smaller budgets cut the prerequisite chunks first) and `OPT_HISTORY_COMPACT` (both metrics fall in the 4-history-turn pre-screen). Both stay in the code, off, so F5 can still measure them.
+- **Provisionally accepted, on by default in the frozen version:** `OPT_CATALOGUE_SHORTLIST` (K = 12), `OPT_SKIP_CLASSIFIER_WHEN_CONFIDENT` (thresholds 0.71 / 0.02 for `gemini:gemini-embedding-001`, tuned on the dev split) and `OPT_PROMPT_TRIM`. Each passed its own check above, and the three passed together in the full-turn provisional final.
+- **Rejected:** `OPT_PROMPT_CACHE_ORDER` fails its own check: against the shortlist alone (the comparison that isolates it) accuracy@1 falls by more than the tolerance; it passes only against the flags-off baseline, where the shortlist's gain hides it, and it saves nothing on Ollama. `OPT_INTENT_BUDGET` lowers the prerequisite hit rate in the offline evaluation (smaller budgets cut the prerequisite chunks first). `OPT_HISTORY_COMPACT` lowers both metrics in the 4-history-turn pre-screen. All three stay in the code, off, so F5 can still measure them.
+- **Final configuration, two attempts (both reported):** attempt 1 included `OPT_PROMPT_CACHE_ORDER` before its isolating comparison was read; it is kept as run `20261212-tp-final-qwen25`. Its latency is not comparable: the backend test suite ran on the same laptop during the run. The provisional final is attempt 2, without cache order, run with nothing else running.
+- **What else differs between the baseline and attempt 2:** attempt 2 ran after the F3 content review, so 13 concepts' notes (and hence some retrieved chunks in answer prompts) changed slightly; the classifier catalogue (`concepts.yaml`) did not change. To keep the questions and gold labels identical, attempt 2 used `testset.v1.jsonl`, the version the baseline ran on (the F3 adjudication changed ts-043's wording and ts-075's labels, both in the sample); the file and its hash are in the manifest. Two code fixes landed in between and only matter when something fails: BUG-071 (batched cache I/O) and BUG-074 (no shortlist when the embedding search fails). Controller calls whose prompt was identical to attempt 1 were replayed from it (DEC-086, listed in the manifest's `replay.reuses`), so the latency figures for attempt 2 include replayed calls and are not a clean latency measurement.
 - **Not decided before the Groq batch:** `OPT_REASONING_EFFORT=low`. It cannot be pre-screened locally (qwen2.5:3b takes no reasoning effort), so it stays off (the provider default) and is tested in the Groq batch as part of the final configuration; it is the first flag to drop if the final misses the tolerance.
 - The skip flag raises accuracy on qwen2.5:3b because the hybrid ranking is more accurate than this small model's classifier on decisive items. On a stronger classifier the same skip can lower accuracy; the Groq batch decides.
 
@@ -133,6 +141,7 @@ Fitted by `scripts/fit_token_estimator.py` on the provider-reported prompt token
 ## Off-topic questions and the BUG-066 override
 
 The quality tables report off-topic declines and the BUG-066 override counts. The override accepts a question that the classifier calls off-topic when retrieval finds a strong on-topic match, so a truly off-topic question can be answered. F5 reports off-topic refusal accuracy with these counts for every run.
+In attempt 1, item ts-079 ("What is the capital of Australia?") went through this way: qwen2.5:3b marked it off-topic but also picked `complexity_classes` with high confidence (its stated reason was that the question is about geography), so the override accepted it; the answer step then declined in its text. The quality tables count such an item as not declined.
 
 ---
 Generated by `scripts/token_report.py` from the spec `evaluation/configs/f2_report.json`. Every number above is computed from the linked raw files.
