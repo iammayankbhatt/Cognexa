@@ -1,4 +1,12 @@
 concept_id: binary_search
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [binary_search-q09, binary_search-q10]
 questions:
   - id: binary_search-q01
     type: mcq
@@ -117,3 +125,38 @@ questions:
       partial_credit: true
     misconception_tag: why_logarithmic
     diagnoses_prereq: time_complexity
+
+  - id: binary_search-q09
+    type: mcq
+    difficulty: 2
+    prompt: "values = [1, 3, 3, 3, 7]. What does Python's bisect.bisect_left(values, 3) return?"
+    options:
+      - {id: a, text: "1"}
+      - {id: b, text: "3", why_wrong: "Index 3 is the last 3; bisect_left returns the first position."}
+      - {id: c, text: "4", why_wrong: "That is bisect_right, the position just after the last 3."}
+      - {id: d, text: "2", why_wrong: "It does not return the middle of the run of equal values."}
+    answer: a
+    explanation: "bisect_left returns the first index whose value is not less than the target, which is the first occurrence of 3 at index 1."
+    misconception_tag: lower_bound
+    diagnoses_prereq: arrays
+
+  - id: binary_search-q10
+    type: code_output
+    difficulty: 3
+    prompt: "What does this program print?"
+    code: |
+      def isqrt(n):
+          lo, hi = 0, n
+          while lo < hi:
+              mid = (lo + hi + 1) // 2
+              if mid * mid <= n:
+                  lo = mid
+              else:
+                  hi = mid - 1
+          return lo
+
+      print(isqrt(30), isqrt(49))
+    answer: "5 7"
+    explanation: "This is binary search on the answer: it finds the largest mid with mid * mid <= n. 5 * 5 = 25 <= 30 < 36, and 7 * 7 = 49. Rounding mid up keeps lo = mid from looping forever."
+    misconception_tag: binary_search_on_answer
+    diagnoses_prereq: null

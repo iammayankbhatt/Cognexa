@@ -6,6 +6,13 @@ reviewed: false
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 8.1 (Two pointers method)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (3-sum and 2-sum on sorted arrays)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

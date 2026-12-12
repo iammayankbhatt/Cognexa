@@ -4,8 +4,15 @@ name: "Hash Tables (chaining, open addressing)"
 cluster: searching_hashing
 reviewed: false
 sources:
-  - "CLRS, Chapter 11 (Hash Tables), Sections 11.2 and 11.4"
+  - "CLRS 3rd ed., Chapter 11 (Hash Tables), Sections 11.2 and 11.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.4 (Hash Tables)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

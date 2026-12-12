@@ -1,4 +1,11 @@
 concept_id: two_pointers
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 1
+  open_flags: []
 questions:
   - id: two_pointers-q01
     type: mcq
@@ -31,14 +38,14 @@ questions:
   - id: two_pointers-q03
     type: mcq
     difficulty: 2
-    prompt: "A student applies the opposite-end two-pointer pair-sum method to the unsorted array [5, 1, 9, 3] with target 8. What is the risk?"
+    prompt: "A student applies the opposite-end two-pointer pair-sum method to the unsorted array [5, 9, 3, 1] with target 8. What is the risk?"
     options:
       - {id: a, text: "Moving a pointer can skip valid pairs, so a correct pair may be missed silently"}
       - {id: b, text: "The program raises an IndexError", why_wrong: "The indexes stay in range; the logic is what fails."}
       - {id: c, text: "The method becomes O(n squared)", why_wrong: "It still runs in linear time; it is merely incorrect."}
       - {id: d, text: "There is no risk; sorting is optional", why_wrong: "Sorted order is exactly what justifies discarding candidates."}
     answer: a
-    explanation: "Without sorted order a larger or smaller sum does not tell you which pointer to move, so valid pairs (here 5 and 3) can be skipped."
+    explanation: "Without sorted order a larger or smaller sum does not tell you which pointer to move, so valid pairs can be skipped. Here 5 + 1 = 6 is too small, so the left pointer moves past 5, and the pair 5 + 3 = 8 is never checked."
     misconception_tag: needs_sorted
     diagnoses_prereq: arrays
 

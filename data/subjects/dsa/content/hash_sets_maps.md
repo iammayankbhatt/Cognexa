@@ -5,7 +5,14 @@ cluster: searching_hashing
 reviewed: false
 sources:
   - "Python documentation, Data Structures: Sets and Dictionaries"
-  - "CLRS, Chapter 11 and Sedgewick and Wayne, Algorithms 4th ed., Section 3.5 (Applications of sets and maps)"
+  - "CLRS 3rd ed., Chapter 11 and Sedgewick and Wayne, Algorithms 4th ed., Section 3.5 (Applications of sets and maps)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

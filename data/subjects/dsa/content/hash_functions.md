@@ -4,8 +4,15 @@ name: "Hash Functions"
 cluster: searching_hashing
 reviewed: false
 sources:
-  - "CLRS, Section 11.3 (Hash functions)"
+  - "CLRS 3rd ed., Section 11.3 (Hash functions)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.4 (Hash tables: hash functions)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

@@ -1,4 +1,12 @@
 concept_id: hash_tables
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [hash_tables-q09, hash_tables-q10]
 questions:
   - id: hash_tables-q01
     type: mcq
@@ -108,4 +116,38 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: collision_strategies
+    diagnoses_prereq: hash_functions
+
+  - id: hash_tables-q09
+    type: mcq
+    difficulty: 2
+    prompt: "A table of size 7 uses hash(k) = k % 7 and linear probing. The keys 10, 17 and 24 are inserted in that order. In which slot does 24 end up?"
+    options:
+      - {id: a, text: "5"}
+      - {id: b, text: "3", why_wrong: "Slot 3 is 24's home slot, but 10 already occupies it."}
+      - {id: c, text: "4", why_wrong: "Slot 4 was taken by 17 when it collided at slot 3."}
+      - {id: d, text: "6", why_wrong: "Probing stops at the first free slot, which is 5."}
+    answer: a
+    explanation: "All three keys hash to 3. 10 takes slot 3, 17 probes to 4, and 24 probes 3 and 4 before landing in 5. This build-up of a run is called clustering."
+    misconception_tag: linear_probing_trace
+    diagnoses_prereq: hash_functions
+
+  - id: hash_tables-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      m = 4
+      table = [[] for _ in range(m)]
+      for k in [3, 7, 11]:
+          table[k % m].append(k)
+      m = 8
+      bigger = [[] for _ in range(m)]
+      for chain in table:
+          for k in chain:
+              bigger[k % m].append(k)
+      print([len(c) for c in table], [len(c) for c in bigger])
+    answer: "[0, 0, 0, 3] [0, 0, 0, 2, 0, 0, 0, 1]"
+    explanation: "With 4 slots all three keys leave remainder 3. After resizing to 8 every key is rehashed: 3 and 11 go to slot 3 and 7 goes to slot 7, so the longest chain shrinks."
+    misconception_tag: resize_rehash
     diagnoses_prereq: hash_functions

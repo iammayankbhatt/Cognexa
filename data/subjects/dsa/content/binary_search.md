@@ -4,8 +4,15 @@ name: "Binary Search"
 cluster: searching_hashing
 reviewed: false
 sources:
-  - "CLRS, Exercise 2.3-5 (Binary search) and Section 2.3"
+  - "CLRS 3rd ed., Exercise 2.3-5 (Binary search) and Section 2.3"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Binary search)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

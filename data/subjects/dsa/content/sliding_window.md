@@ -4,8 +4,16 @@ name: "Sliding Window"
 cluster: searching_hashing
 reviewed: false
 sources:
-  - "Competitive Programmer's Handbook (Laaksonen), Section 8.1 (Sliding window)"
+  - "Competitive Programmer's Handbook (Laaksonen), Section 8.3 (Sliding window minimum)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (running totals over contiguous subarrays)"
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags:
+    - "Source 'Sedgewick and Wayne, Section 1.4 (running totals over contiguous subarrays)' could not be confirmed; Section 1.4 is analysis of algorithms. Consider dropping it"
 ---
 
 ## Overview
