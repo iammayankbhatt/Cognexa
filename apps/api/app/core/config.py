@@ -87,22 +87,25 @@ class Settings(BaseSettings):
     tutor_history_turns: int = 4
 
     # Token optimisation (Finish Mode F2, app/tutor/options.py). Each OPT_* flag is measured on
-    # and off in evaluation/reports/*-token-optimisation/summary.md.
+    # and off in evaluation/reports/*-token-optimisation/summary.md. Shortlist, skip and trim are
+    # on by default, accepted PROVISIONALLY on qwen2.5:3b and offline (DEC-089); the Groq batch on
+    # the frozen version confirms them or switches the riskiest off.
     token_estimator: str = "chars4"  # "chars4" | "calibrated" (app/llm/tokens.py)
-    opt_catalogue_shortlist: bool = False
+    opt_catalogue_shortlist: bool = True
     shortlist_k: int = 12
-    opt_skip_classifier_when_confident: bool = False
+    opt_skip_classifier_when_confident: bool = True
     # Tuned on the dev split for one embedding model (scripts/tune_skip_classifier.py); skipping
-    # never happens with another embedding model.
-    skip_classifier_min_similarity: float = 1.0
-    skip_classifier_min_margin: float = 1.0
+    # never happens with another embedding model. Model ids come only from env (CLAUDE.md §3), so
+    # SKIP_CLASSIFIER_EMBEDDING_MODEL must name that model (.env.example) or the skip stays inert.
+    skip_classifier_min_similarity: float = 0.71
+    skip_classifier_min_margin: float = 0.02
     skip_classifier_embedding_model: str | None = None
     opt_intent_budget: bool = False
     intent_budgets: dict[str, int] = {}  # JSON, e.g. {"explain": 2000}; missing intents: defaults
     opt_history_compact: bool = False
     history_keep_turns: int = 2
-    opt_prompt_trim: bool = False
-    opt_prompt_cache_order: bool = False
+    opt_prompt_trim: bool = True
+    opt_prompt_cache_order: bool = False  # rejected on its pre-screen (F2 summary)
     opt_reasoning_effort: Literal["", "low", "medium", "high"] = ""
 
     # Mastery model (Phase 8, docs/ARCHITECTURE.md "Mastery model").
