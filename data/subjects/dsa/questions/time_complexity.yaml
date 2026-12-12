@@ -1,4 +1,12 @@
 concept_id: time_complexity
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [time_complexity-q09, time_complexity-q10]
 questions:
   - id: time_complexity-q01
     type: mcq
@@ -115,3 +123,33 @@ questions:
       partial_credit: true
     misconception_tag: scalability
     diagnoses_prereq: control_flow
+
+  - id: time_complexity-q09
+    type: mcq
+    difficulty: 2
+    prompt: "What is the time complexity of: for i in range(n): j = 1; while j < n: j *= 2 (constant work inside)?"
+    options:
+      - {id: a, text: "O(n log n)"}
+      - {id: b, text: "O(n squared)", why_wrong: "The inner loop doubles j, so it runs about log2 n times, not n."}
+      - {id: c, text: "O(n)", why_wrong: "The inner loop runs more than a constant number of times."}
+      - {id: d, text: "O(log n)", why_wrong: "The outer loop alone runs n times."}
+    answer: a
+    explanation: "The outer loop runs n times and the doubling inner loop about log2 n times, so the total is O(n log n)."
+    misconception_tag: log_inner_loop
+    diagnoses_prereq: discrete_math_basics
+
+  - id: time_complexity-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      n = 5
+      steps = 0
+      for i in range(n):
+          for j in range(i):
+              steps += 1
+      print(steps)
+    answer: "10"
+    explanation: "The inner loop runs 0 + 1 + 2 + 3 + 4 = n(n - 1)/2 = 10 times. The triangular sum is still O(n squared), only half of n * n."
+    misconception_tag: triangular_loop
+    diagnoses_prereq: discrete_math_basics

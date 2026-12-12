@@ -4,8 +4,15 @@ name: "Recurrence Relations & Master Theorem"
 cluster: complexity
 reviewed: false
 sources:
-  - "CLRS, Chapter 4 (Divide-and-Conquer), Sections 4.3 to 4.5 (substitution method, recursion tree, Master Theorem)"
+  - "CLRS 3rd ed., Chapter 4 (Divide-and-Conquer), Sections 4.3 to 4.5 (substitution method, recursion tree, Master Theorem)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (proposition on mergesort)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

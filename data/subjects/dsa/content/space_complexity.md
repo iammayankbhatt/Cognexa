@@ -4,12 +4,19 @@ name: "Space Complexity"
 cluster: complexity
 reviewed: false
 sources:
-  - "CLRS, Section 2.2 (Analyzing algorithms) and the discussion of in-place sorting in Chapter 2"
+  - "CLRS 3rd ed., Section 2.2 (Analyzing algorithms) and the discussion of in-place sorting in Chapter 2"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Memory)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
-Space complexity measures how much memory an algorithm needs as a function of its input size n. Like time complexity it is stated with Big-O and ignores constants. We usually count the extra, or auxiliary, space the algorithm allocates beyond the input itself, including the memory used by its recursion. An algorithm that needs only a constant amount of extra memory is called in place. Memory limits are real: a solution that is fast but needs a billion extra cells will crash a judge with a 256 MB limit.
+Space complexity measures how much memory an algorithm needs as a function of its input size n. Like time complexity it is stated with Big-O and ignores constants. We usually count the extra, or auxiliary, space the algorithm allocates beyond the input itself, including the memory used by its recursion. An algorithm that needs only a constant amount of extra memory is called in place (many texts also call an algorithm in place when its only extra memory is O(log n) of recursion stack, as with quicksort). Memory limits are real: a solution that is fast but needs a billion extra cells will crash a judge with a 256 MB limit.
 
 ## Intuition
 Imagine sorting a deck of cards on a small desk. You could shuffle cards around within the deck, using only a free spot or two on the desk: that is in-place work with constant extra space. Or you could lay out a complete second copy of the deck and build the sorted order there: that needs space proportional to the deck. Both produce the same result, but they need very different amounts of desk. Recursion is a hidden desk cost too, because every pending call keeps a note of where it stopped.

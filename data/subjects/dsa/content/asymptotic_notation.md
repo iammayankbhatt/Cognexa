@@ -4,8 +4,15 @@ name: "Asymptotic Notation (O, Θ, Ω; best/avg/worst)"
 cluster: complexity
 reviewed: false
 sources:
-  - "CLRS, Section 3.2 (Asymptotic notation)"
+  - "CLRS 3rd ed., Section 3.1 (Asymptotic notation)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Order-of-growth classifications)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 2
+  open_flags: []
 ---
 
 ## Overview
@@ -102,7 +109,7 @@ int main() {
 ```
 
 ## Complexity
-The notation itself has no running time, but each symbol answers a different question about an algorithm's cost function T(n). Big-O answers "how bad can it get at most", Omega answers "how good can it be at best, at minimum", and Theta answers "what is the exact growth rate". For common algorithms: linear search is O(n) worst case and O(1) best case; binary search is Theta(log n) in the worst case; insertion sort is Theta(n) best and Theta(n squared) worst; merge sort is Theta(n log n) in every case. The space needed to state a Theta bound is nothing, but proving one needs both an upper and a lower argument.
+The notation itself has no running time, but each symbol answers a different question about an algorithm's cost function T(n). Big-O answers "at most how fast does T(n) grow", Omega answers "at least how fast does it grow", and Theta answers "exactly how fast does it grow, up to constant factors". Each can be applied to the best-case, average-case or worst-case cost function. For common algorithms: linear search is O(n) worst case and O(1) best case; binary search is Theta(log n) in the worst case; insertion sort is Theta(n) best and Theta(n squared) worst; merge sort is Theta(n log n) in every case. The space needed to state a Theta bound is nothing, but proving one needs both an upper and a lower argument.
 
 ## Common Mistakes & Misconceptions
 A very common mistake is equating Big-O with the worst case and Omega with the best case. They are bounds on functions, so each case has its own O, Omega and Theta. Another is claiming "O(n squared) means exactly quadratic": O is only an upper bound, so a linear algorithm is also technically O(n squared), although saying so is unhelpful. Students write "the algorithm is Theta(n)" when only the worst case is linear, or add constants and lower terms inside the notation. They also forget that the definition needs a threshold n0, and that "for large enough n" is part of the claim. Finally, comparing the average case against another algorithm's worst case, or mixing log bases as if they mattered, produces misleading conclusions.

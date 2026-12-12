@@ -1,4 +1,12 @@
 concept_id: asymptotic_notation
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [asymptotic_notation-q09, asymptotic_notation-q10]
 questions:
   - id: asymptotic_notation-q01
     type: mcq
@@ -110,3 +118,26 @@ questions:
       partial_credit: true
     misconception_tag: bounds_vs_cases
     diagnoses_prereq: time_complexity
+
+  - id: asymptotic_notation-q09
+    type: mcq
+    difficulty: 2
+    prompt: "To show that f(n) = 3n + 10 is O(n), you need constants c and n0 with 3n + 10 <= c * n for all n >= n0. Which pair works?"
+    options:
+      - {id: a, text: "c = 4 and n0 = 10"}
+      - {id: b, text: "c = 3 and n0 = 1", why_wrong: "3n + 10 is always larger than 3n, so c = 3 never works."}
+      - {id: c, text: "c = 4 and n0 = 1", why_wrong: "At n = 1 the left side is 13 and the right side is 4, so the inequality fails for small n."}
+      - {id: d, text: "c = 1 and n0 = 100", why_wrong: "3n + 10 is larger than n for every positive n."}
+    answer: a
+    explanation: "3n + 10 <= 4n holds exactly when n >= 10, so c = 4 and n0 = 10 satisfy the definition. Big-O only needs the bound from some n0 onward."
+    misconception_tag: big_o_definition
+    diagnoses_prereq: null
+
+  - id: asymptotic_notation-q10
+    type: true_false
+    difficulty: 2
+    prompt: "True or false: 2^(n+1) is O(2^n)."
+    answer: true
+    explanation: "2^(n+1) = 2 * 2^n, a constant multiple of 2^n, so it is O(2^n). By contrast 2^(2n) = 4^n is not O(2^n), because the ratio 2^n grows without bound."
+    misconception_tag: constant_factor_in_exponent
+    diagnoses_prereq: discrete_math_basics

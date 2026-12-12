@@ -4,8 +4,15 @@ name: "Time Complexity & Big-O"
 cluster: complexity
 reviewed: false
 sources:
-  - "CLRS, Chapter 3 (Characterizing Running Times) and Section 2.2 (Analyzing algorithms)"
+  - "CLRS 3rd ed., Chapter 3 (Growth of Functions) and Section 2.2 (Analyzing algorithms)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Analysis of Algorithms)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview

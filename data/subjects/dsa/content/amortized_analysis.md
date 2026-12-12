@@ -4,8 +4,15 @@ name: "Amortized Analysis"
 cluster: complexity
 reviewed: false
 sources:
-  - "CLRS, Chapter 16 (Amortized Analysis): aggregate, accounting and potential methods"
+  - "CLRS 3rd ed., Chapter 17 (Amortized Analysis): aggregate, accounting and potential methods"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Amortized analysis) and resizing arrays"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
