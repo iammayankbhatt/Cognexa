@@ -33,6 +33,48 @@ class CacheRepository:
         ).first()
         return dict(row[0]) if row else None
 
+    async def get_many(self, keys: Iterable[str], now: dt.datetime) -> dict[str, dict[str, Any]]:
+        """Payloads of the live entries among `keys` (each hit counted), in one statement."""
+        wanted = sorted(set(keys))
+        if not wanted:
+            return {}
+        rows = await self._s.execute(
+            update(response_cache)
+            .where(
+                response_cache.c.key_hash.in_(wanted),
+                response_cache.c.invalidated.is_(False),
+                response_cache.c.expires_at > now,
+            )
+            .values(hits=response_cache.c.hits + 1)
+            .returning(response_cache.c.key_hash, response_cache.c.payload)
+        )
+        return {str(k): dict(p) for k, p in rows}
+
+    async def put_many(
+        self, items: Iterable[tuple[str, dict[str, Any]]], expires_at: dt.datetime
+    ) -> None:
+        """Upsert entries without concept ids (embeddings) in one statement."""
+        values = [
+            {"key_hash": k, "payload": p, "concept_ids": [], "expires_at": expires_at}
+            for k, p in dict(items).items()
+        ]
+        if not values:
+            return
+        stmt = insert(response_cache).values(values)
+        await self._s.execute(
+            stmt.on_conflict_do_update(
+                index_elements=[response_cache.c.key_hash],
+                set_={
+                    "payload": stmt.excluded.payload,
+                    "concept_ids": stmt.excluded.concept_ids,
+                    "expires_at": stmt.excluded.expires_at,
+                    "created_at": func.now(),
+                    "invalidated": False,
+                    "hits": 0,
+                },
+            )
+        )
+
     async def put(
         self,
         key: str,

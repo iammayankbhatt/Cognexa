@@ -21,6 +21,8 @@ from app.db.repositories import DEFAULT_APP_SETTINGS, AppSettingsRepository
 from app.db.session import Database
 from app.llm.embeddings import EmbeddingProvider
 
+BATCH = 500  # keys per batched cache statement
+
 
 class LLMCache:
     def __init__(self, db: Database, now: Callable[[], dt.datetime] | None = None) -> None:
@@ -48,6 +50,27 @@ class LLMCache:
         expires = self._now() + dt.timedelta(days=float(cfg[ttl_field]))
         async with self.db.sessions()() as session, session.begin():
             await CacheRepository(session).put(key, payload, concept_ids, expires)
+
+    async def _get_many(self, keys: list[str]) -> dict[str, dict[str, Any]]:
+        cfg = await self.config()
+        if not cfg["enabled"] or not keys:
+            return {}
+        out: dict[str, dict[str, Any]] = {}
+        async with self.db.sessions()() as session, session.begin():
+            repo = CacheRepository(session)
+            for i in range(0, len(keys), BATCH):  # stay far below Postgres' 32767 parameters
+                out.update(await repo.get_many(keys[i : i + BATCH], self._now()))
+        return out
+
+    async def _put_many(self, items: list[tuple[str, dict[str, Any]]], ttl_field: str) -> None:
+        cfg = await self.config()
+        if not cfg["enabled"] or not items:
+            return
+        expires = self._now() + dt.timedelta(days=float(cfg[ttl_field]))
+        async with self.db.sessions()() as session, session.begin():
+            repo = CacheRepository(session)
+            for i in range(0, len(items), BATCH):
+                await repo.put_many(items[i : i + BATCH], expires)
 
     # ---------------------------------------------------------------- answers
     async def get_response(self, key: str) -> dict[str, Any] | None:
@@ -125,15 +148,18 @@ class CachedQueryEmbedder(EmbeddingProvider):
         kind: str,
         compute: Callable[[list[str]], Awaitable[list[list[float]]]],
     ) -> list[list[float]]:
+        # One DB read for every key not in the LRU and one write for every miss, so embedding a
+        # whole catalogue costs two round trips instead of a few per text (BUG-071).
         keys = [self._key(t, kind) for t in texts]
         found: dict[str, list[float]] = {}
         for key in keys:
             if key in self._lru:
                 self._lru.move_to_end(key)
                 found[key] = self._lru[key]
-            elif (hit := await self.cache._get(key)) is not None:
-                found[key] = [float(v) for v in hit["v"]]
-                self._remember(key, found[key])
+        stored = await self.cache._get_many([k for k in dict.fromkeys(keys) if k not in found])
+        for key, hit in stored.items():
+            found[key] = [float(v) for v in hit["v"]]
+            self._remember(key, found[key])
         missing = [(k, t) for k, t in zip(keys, texts, strict=True) if k not in found]
         unique = list(dict.fromkeys(missing))
         if unique:
@@ -142,7 +168,9 @@ class CachedQueryEmbedder(EmbeddingProvider):
             for (key, _), vector in zip(unique, vectors, strict=True):
                 found[key] = vector
                 self._remember(key, vector)
-                await self.cache._put(key, {"v": vector}, (), "embedding_ttl_days")
+            await self.cache._put_many(
+                [(key, {"v": found[key]}) for key, _ in unique], "embedding_ttl_days"
+            )
         return [found[k] for k in keys]
 
     async def aclose(self) -> None:

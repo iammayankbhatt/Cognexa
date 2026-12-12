@@ -149,6 +149,34 @@ async def test_query_embeddings_are_cached_in_memory_and_in_the_database(env: En
 
 
 @requires_postgres
+async def test_embedding_a_catalogue_uses_batched_cache_reads_and_writes(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BUG-071: one read and one write for a whole batch, not a few round trips per text."""
+    import app.cache.service as service
+
+    monkeypatch.setattr(service, "BATCH", 7)  # several chunks for 20 texts
+    calls: list[str] = []
+    for name in ("_get", "_put", "_get_many", "_put_many"):
+        orig = getattr(env.cache, name)
+
+        def spy(*a: object, _orig: object = orig, _name: str = name) -> object:
+            calls.append(_name)
+            return _orig(*a)  # type: ignore[operator]
+
+        monkeypatch.setattr(env.cache, name, spy)
+    inner = FakeEmbeddingProvider(dim=8)
+    texts = [f"concept {i}" for i in range(20)]
+    first = await CachedQueryEmbedder(inner, env.cache).embed(texts)
+    assert calls == ["_get_many", "_put_many"]
+    calls.clear()
+    fresh = CachedQueryEmbedder(inner, env.cache)
+    assert await fresh.embed(texts) == first and fresh.misses == 0
+    assert calls == ["_get_many"]
+    assert (await env.cache.stats())["emb"]["entries"] == 20
+
+
+@requires_postgres
 async def test_changed_concepts_detects_new_edited_and_removed_chunks(env: Env) -> None:
     await env.conn.execute("insert into subjects (id, name) values ('dsa', 'DSA')")
     for cid in ("stack", "queue"):
