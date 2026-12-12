@@ -1,13 +1,13 @@
 concept_id: quick_sort
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q03 (sorted input with a last-element pivot gives unbalanced splits) tags diagnoses_prereq elementary_sorts; the misconception is about unbalanced divide-and-conquer splits, so divide_and_conquer fits better"
+  issues_fixed: 1
+  open_flags: []
   ai_written: [quick_sort-q09, quick_sort-q10]
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: quick_sort-q01
     type: mcq
@@ -49,7 +49,7 @@ questions:
     answer: a
     explanation: "The last element is the maximum, so one side is empty and the other has n - 1 items. Random or median-of-three pivots avoid this."
     misconception_tag: bad_pivot
-    diagnoses_prereq: elementary_sorts
+    diagnoses_prereq: divide_and_conquer
 
   - id: quick_sort-q04
     type: mcq

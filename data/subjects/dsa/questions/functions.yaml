@@ -1,12 +1,12 @@
 concept_id: functions
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q03, q04 and q07 tag diagnoses_prereq control_flow, but mutable-argument sharing, rebinding and mutable defaults are about references (pointers_references, not a prerequisite of functions); consider null"
+  issues_fixed: 3
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: functions-q01
     type: mcq
@@ -48,7 +48,7 @@ questions:
     answer: b
     explanation: "Python passes object references, and a list is mutable, so appending inside the function changes the caller's list."
     misconception_tag: mutable_argument_sharing
-    diagnoses_prereq: control_flow
+    diagnoses_prereq: variables_memory
 
   - id: functions-q04
     type: mcq
@@ -62,7 +62,7 @@ questions:
     answer: c
     explanation: "Integers are immutable and n is a local name, so x stays 5 while the function returns 6."
     misconception_tag: rebinding_vs_mutation
-    diagnoses_prereq: control_flow
+    diagnoses_prereq: variables_memory
 
   - id: functions-q05
     type: multi_select
@@ -102,7 +102,7 @@ questions:
     answer: "1 2 [1, 2]"
     explanation: "The default list extra is shared, so its length grows across calls: 1 then 2. The list a receives both values."
     misconception_tag: mutable_default
-    diagnoses_prereq: control_flow
+    diagnoses_prereq: variables_memory
 
   - id: functions-q08
     type: short_answer

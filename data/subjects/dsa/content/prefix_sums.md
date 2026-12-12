@@ -5,15 +5,14 @@ cluster: searching_hashing
 reviewed: false
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 9.1 (Sum queries)"
-  - "CLRS 3rd ed., Chapter 24 exercises on cumulative sums; Sedgewick and Wayne, Algorithms 4th ed., Section 1.4"
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 0
-  open_flags:
-    - "Source 'CLRS 3rd ed., Chapter 24 exercises on cumulative sums' is wrong: Chapter 24 is single-source shortest paths. The Sedgewick and Wayne Section 1.4 part is also unconfirmed. Replace with a checked source or drop the line (Laaksonen 9.1 remains)"
+  issues_fixed: 1
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview

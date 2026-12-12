@@ -7,12 +7,13 @@ sources:
   - "CLRS 3rd ed., Chapter 11 (Hash Tables), Sections 11.2 and 11.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.4 (Hash Tables)"
 ai_review:
-  status: passed
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 0
+  issues_fixed: 1
   open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview
@@ -219,7 +220,7 @@ With a good hash function and a bounded load factor, insert, lookup and delete a
 A frequent symptom is a hash-based collection that becomes slow as it fills, caused by a load factor that never triggers a resize or by a poor hash function that creates long chains or probe runs. With open addressing, emptying a slot on delete instead of leaving a tombstone makes later keys unreachable, so lookups fail for keys that are present. Students forget that resizing changes every key's index and must reinsert rather than copy. Another misconception is that lookups are always O(1): that is the expected cost, and the worst case is linear. People also expect iteration in insertion or sorted order, which hash tables do not guarantee in general, although Python dictionaries preserve insertion order as a language feature. Using mutable keys breaks the table when the key changes after insertion.
 
 ## Builds On
-This concept builds on Hash Functions: the table is only as good as the function that turns keys into indexes, and the requirements of determinism and uniform spread are what keep chains short. It also builds on Singly Linked List because separate chaining stores the colliding keys of a slot in a linked list, inserting at the head or scanning the list in O(chain length).
+This concept builds on Hash Functions: the table is only as good as the function that turns keys into indexes, and the requirements of determinism and uniform spread are what keep chains short. It also builds on Singly Linked List because separate chaining stores the colliding keys of a slot in a linked list, inserting at the head or scanning the list in O(chain length). It also builds on Amortized Analysis: resizing costs O(n) but happens rarely, and the claim that insertion is O(1) amortized is the same doubling argument as for dynamic arrays.
 
 ## Leads To
 Hash Sets & Maps in Practice shows how built-in dictionaries and sets use these ideas for counting, grouping and membership tests. The same structures underlie caches and symbol tables, and hash-based partitioning is used in databases and distributed systems.

@@ -5,15 +5,16 @@ cluster: linear
 reviewed: false
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Dijkstra's two-stack algorithm)"
-  - "Knuth, The Art of Computer Programming Vol. 1, Section 2.2.1 (Stacks, queues and deques) and Dijkstra's shunting-yard algorithm"
+  - "Knuth, The Art of Computer Programming Vol. 1, Section 2.2.1 (Stacks, queues and deques)"
+  - "Dijkstra, Algol 60 translation (Mathematisch Centrum report MR 34/61, 1961), the original description of the shunting-yard algorithm"
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 0
-  open_flags:
-    - "Source line attributes 'Dijkstra's shunting-yard algorithm' to Knuth TAOCP Vol. 1 Section 2.2.1; that section covers stacks, queues and deques, but could not be checked to describe shunting-yard. Consider citing Dijkstra (1961) separately or dropping the clause"
+  issues_fixed: 1
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview

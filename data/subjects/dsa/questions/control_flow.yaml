@@ -1,12 +1,12 @@
 concept_id: control_flow
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 1
-  open_flags:
-    - "q01, q02 and q04 tag diagnoses_prereq variables_memory, but range bounds and nested-loop counts do not depend on that prerequisite; consider null (changes what the diagnosis recommends)"
+  issues_fixed: 4
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: control_flow-q01
     type: mcq
@@ -20,7 +20,7 @@ questions:
     answer: b
     explanation: "range(a, b) yields a, a+1, ..., b-1, so it starts at 1 and stops before 5."
     misconception_tag: range_upper_bound
-    diagnoses_prereq: variables_memory
+    diagnoses_prereq: null
 
   - id: control_flow-q02
     type: mcq
@@ -34,7 +34,7 @@ questions:
     answer: c
     explanation: "range(3, 7) yields 3, 4, 5, 6: the start is included and the end is excluded."
     misconception_tag: range_upper_bound
-    diagnoses_prereq: variables_memory
+    diagnoses_prereq: null
 
   - id: control_flow-q03
     type: mcq
@@ -62,7 +62,7 @@ questions:
     answer: c
     explanation: "The inner loop runs n times for each of the n outer iterations, so the body runs n times n."
     misconception_tag: nested_loops_multiply
-    diagnoses_prereq: variables_memory
+    diagnoses_prereq: null
 
   - id: control_flow-q05
     type: multi_select

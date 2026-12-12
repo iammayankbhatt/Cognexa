@@ -1,12 +1,12 @@
 concept_id: non_comparison_sorts
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q01 (counting sort is O(n + k)), q02 (when counting sort fits) and q04 (huge key range) tag diagnoses_prereq elementary_sorts, which does not explain key-range or counting-array misconceptions; consider null (q03 and q08 on stability fit the tag)"
+  issues_fixed: 3
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: non_comparison_sorts-q01
     type: mcq
@@ -20,7 +20,7 @@ questions:
     answer: a
     explanation: "One pass counts the n items and one pass walks the k + 1 counters."
     misconception_tag: counting_sort_complexity
-    diagnoses_prereq: elementary_sorts
+    diagnoses_prereq: null
 
   - id: non_comparison_sorts-q02
     type: mcq
@@ -34,7 +34,7 @@ questions:
     answer: a
     explanation: "Counting sort uses keys as indexes, so it needs a key range k that is not much larger than n."
     misconception_tag: counting_sort_assumptions
-    diagnoses_prereq: elementary_sorts
+    diagnoses_prereq: null
 
   - id: non_comparison_sorts-q03
     type: mcq
@@ -62,7 +62,7 @@ questions:
     answer: a
     explanation: "Time and space are O(n + k), so a huge range k dominates and wastes memory."
     misconception_tag: large_key_range
-    diagnoses_prereq: elementary_sorts
+    diagnoses_prereq: null
 
   - id: non_comparison_sorts-q05
     type: multi_select

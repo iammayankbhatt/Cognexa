@@ -1,12 +1,13 @@
 concept_id: hash_tables
 ai_review:
-  status: passed
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
+  issues_fixed: 1
   open_flags: []
   ai_written: [hash_tables-q09, hash_tables-q10]
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: hash_tables-q01
     type: mcq
@@ -85,7 +86,7 @@ questions:
     answer: true
     explanation: "Resizes are rare and double each time, so the total reinsertion work is O(n), the same argument as for dynamic arrays."
     misconception_tag: amortized_insert
-    diagnoses_prereq: null
+    diagnoses_prereq: amortized_analysis
 
   - id: hash_tables-q07
     type: code_output

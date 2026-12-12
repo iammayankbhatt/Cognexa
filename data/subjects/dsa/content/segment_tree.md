@@ -4,16 +4,15 @@ name: "Segment Tree"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS 3rd ed., Section 14.3 (Interval trees, augmenting data structures)"
   - "Competitive Programmer's Handbook (Laaksonen), Chapter 9 (Range queries), Section 9.3 (Segment trees)"
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 1
-  open_flags:
-    - "Source 'CLRS 3rd ed., Section 14.3 (Interval trees, augmenting data structures)': interval trees are a different structure (an augmented red-black tree), and CLRS does not cover segment trees. Replace with a source that covers segment trees or drop it (Laaksonen 9.3 remains)"
+  issues_fixed: 2
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview

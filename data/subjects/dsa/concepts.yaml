@@ -364,7 +364,7 @@ concepts:
     description: "A table that stores key-value pairs at hashed positions, resolving collisions by chaining or probing, for expected constant-time lookup."
     aliases: [hash table, hash map internals, chaining, open addressing, linear probing, load factor]
     keywords: [collision resolution, load factor, rehashing, linear probing, separate chaining, clustering, O(1) lookup, resize table]
-    prerequisites: [hash_functions, singly_linked_list]
+    prerequisites: [hash_functions, singly_linked_list, amortized_analysis]
     related: []
 
   - id: hash_sets_maps

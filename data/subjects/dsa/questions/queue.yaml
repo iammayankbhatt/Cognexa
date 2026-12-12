@@ -1,13 +1,13 @@
 concept_id: queue
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q01 (dequeue returns the oldest item) and q02 (which structure is FIFO) tag diagnoses_prereq arrays, but confusing FIFO with LIFO is not explained by arrays; consider null (judgement call)"
+  issues_fixed: 2
+  open_flags: []
   ai_written: [queue-q09, queue-q10]
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: queue-q01
     type: mcq
@@ -21,7 +21,7 @@ questions:
     answer: a
     explanation: "A queue is first in, first out, so A, which arrived first, leaves first."
     misconception_tag: fifo_order
-    diagnoses_prereq: arrays
+    diagnoses_prereq: null
 
   - id: queue-q02
     type: mcq
@@ -35,7 +35,7 @@ questions:
     answer: b
     explanation: "First in, first out is the defining behaviour of a queue."
     misconception_tag: queue_vs_stack
-    diagnoses_prereq: arrays
+    diagnoses_prereq: null
 
   - id: queue-q03
     type: mcq

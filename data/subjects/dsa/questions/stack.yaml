@@ -1,13 +1,13 @@
 concept_id: stack
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q01 (LIFO pop order), q03 (bracket checker must test for an empty stack at the end) and q08 (bracket balancing) tag diagnoses_prereq arrays, but these misconceptions are about the stack's own LIFO discipline, not about arrays; consider null"
+  issues_fixed: 3
+  open_flags: []
   ai_written: [stack-q09, stack-q10]
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: stack-q01
     type: mcq
@@ -21,7 +21,7 @@ questions:
     answer: c
     explanation: "A stack is last in, first out, so the most recently pushed item, 3, is popped first."
     misconception_tag: lifo_order
-    diagnoses_prereq: arrays
+    diagnoses_prereq: null
 
   - id: stack-q02
     type: mcq
@@ -49,7 +49,7 @@ questions:
     answer: a
     explanation: "After processing, any leftover opening brackets mean they were never closed, so the stack must be empty for the input to be balanced."
     misconception_tag: final_empty_check
-    diagnoses_prereq: arrays
+    diagnoses_prereq: null
 
   - id: stack-q04
     type: mcq
@@ -118,7 +118,7 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: bracket_matching
-    diagnoses_prereq: arrays
+    diagnoses_prereq: null
 
   - id: stack-q09
     type: mcq

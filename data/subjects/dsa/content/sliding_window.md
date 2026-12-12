@@ -5,15 +5,14 @@ cluster: searching_hashing
 reviewed: false
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 8.3 (Sliding window minimum)"
-  - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (running totals over contiguous subarrays)"
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 1
-  open_flags:
-    - "Source 'Sedgewick and Wayne, Section 1.4 (running totals over contiguous subarrays)' could not be confirmed; Section 1.4 is analysis of algorithms. Consider dropping it"
+  issues_fixed: 2
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview

@@ -5,15 +5,15 @@ cluster: searching_hashing
 reviewed: false
 sources:
   - "CLRS 3rd ed., Exercise 2.1-3 (Linear search) and Section 2.1 (loop invariants)"
-  - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (sequential search)"
+  - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.1 (sequential search in an unordered linked list)"
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [facts, complexity, snippets, links, mistakes, clarity, template]
-  issues_fixed: 0
-  open_flags:
-    - "Source 'Sedgewick and Wayne, Section 1.1 (sequential search)': sequential search is presented in Section 3.1 (SequentialSearchST); Section 1.1 has binary search. Check and correct the section"
+  issues_fixed: 1
+  open_flags: []
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 ---
 
 ## Overview

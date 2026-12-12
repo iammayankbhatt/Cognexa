@@ -1,13 +1,13 @@
 concept_id: arrays
 ai_review:
-  status: flagged
+  status: fixed
   reviewer: "Claude Code (claude-opus-5-5)"
   date: "2026-12-12"
   checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
-  issues_fixed: 0
-  open_flags:
-    - "q03 (why indexing is O(1)) and q07 (list aliasing) tag diagnoses_prereq control_flow, which does not explain either misconception; consider null"
+  issues_fixed: 2
+  open_flags: []
   ai_written: [arrays-q09, arrays-q10]
+  second_pass: "claude-sonnet-5-5, 2026-12-12"
 questions:
   - id: arrays-q01
     type: mcq
@@ -49,7 +49,7 @@ questions:
     answer: b
     explanation: "Contiguous layout plus equal-size elements means the location of element i is a single arithmetic calculation."
     misconception_tag: why_random_access_is_fast
-    diagnoses_prereq: control_flow
+    diagnoses_prereq: variables_memory
 
   - id: arrays-q04
     type: mcq
@@ -100,7 +100,7 @@ questions:
     answer: "99 4 40"
     explanation: "b is another name for the same list, so changing b[0] changes a[0]. The length stays 4 and a[-1] is the last element, 40."
     misconception_tag: array_aliasing
-    diagnoses_prereq: control_flow
+    diagnoses_prereq: variables_memory
 
   - id: arrays-q08
     type: short_answer
