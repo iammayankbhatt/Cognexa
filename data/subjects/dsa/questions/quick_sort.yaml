@@ -1,4 +1,13 @@
 concept_id: quick_sort
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q03 (sorted input with a last-element pivot gives unbalanced splits) tags diagnoses_prereq elementary_sorts; the misconception is about unbalanced divide-and-conquer splits, so divide_and_conquer fits better"
+  ai_written: [quick_sort-q09, quick_sort-q10]
 questions:
   - id: quick_sort-q01
     type: mcq
@@ -112,4 +121,41 @@ questions:
       max_score: 1
       partial_credit: true
     misconception_tag: quick_sort_worst_case
+    diagnoses_prereq: divide_and_conquer
+
+  - id: quick_sort-q09
+    type: mcq
+    difficulty: 2
+    prompt: "Lomuto partition (pivot = last element; only items strictly smaller than the pivot move left) is used on an array where all n values are equal. What is quick sort's running time?"
+    options:
+      - {id: a, text: "O(n squared)"}
+      - {id: b, text: "O(n log n)", why_wrong: "Every partition leaves the pivot at the left end, so the splits are as unbalanced as possible."}
+      - {id: c, text: "O(n)", why_wrong: "Each partition still scans its whole range."}
+      - {id: d, text: "O(log n)", why_wrong: "Every element must be examined at least once."}
+    answer: a
+    explanation: "No element is smaller than the pivot, so each partition produces an empty left side and a right side of size n - 1, giving T(n) = T(n - 1) + n. Three-way partitioning fixes this."
+    misconception_tag: duplicates_degenerate
+    diagnoses_prereq: divide_and_conquer
+
+  - id: quick_sort-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      def quickselect(a, k):
+          pivot = a[len(a) // 2]
+          smaller = [x for x in a if x < pivot]
+          equal = [x for x in a if x == pivot]
+          larger = [x for x in a if x > pivot]
+          if k < len(smaller):
+              return quickselect(smaller, k)
+          if k < len(smaller) + len(equal):
+              return pivot
+          return quickselect(larger, k - len(smaller) - len(equal))
+
+      data = [7, 2, 9, 4, 4, 1]
+      print(quickselect(data, 0), quickselect(data, 2), quickselect(data, 5))
+    answer: "1 4 9"
+    explanation: "Quickselect returns the k-th smallest element (counting from 0) by partitioning and recursing into one side only. In sorted order the data is 1, 2, 4, 4, 7, 9."
+    misconception_tag: quickselect
     diagnoses_prereq: divide_and_conquer

@@ -4,8 +4,15 @@ name: "Counting, Radix & Bucket Sort"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Chapter 8 (Sorting in Linear Time), Sections 8.2 to 8.4"
+  - "CLRS 3rd ed., Chapter 8 (Sorting in Linear Time), Sections 8.2 to 8.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 5.1 (String Sorts: key-indexed counting, LSD radix sort)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

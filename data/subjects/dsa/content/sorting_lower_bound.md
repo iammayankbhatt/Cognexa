@@ -4,8 +4,15 @@ name: "Comparison Sorting Lower Bound"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Section 8.1 (Lower bounds for sorting)"
+  - "CLRS 3rd ed., Section 8.1 (Lower bounds for sorting)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (Proposition I: sorting lower bound)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -124,7 +131,7 @@ int main() {
 ```
 
 ## Complexity
-The lower bound is Omega(n log n) comparisons in the worst case (and on average) for any comparison-based sorting algorithm. Precisely, at least ceiling(log2(n!)) comparisons are needed, which is about n log2 n minus 1.44 n. Merge sort uses at most n log2 n minus n + 1 comparisons, within a few percent of that minimum, and heap sort and quick sort (on average) are within small constant factors, so all are asymptotically optimal. The proof itself takes O(1) space on paper; computing log2(n!) numerically takes O(n) time. Beating the bound requires leaving the comparison model, for example with counting sort in O(n + k) time.
+The lower bound is Omega(n log n) comparisons in the worst case (and on average) for any comparison-based sorting algorithm. Precisely, at least ceiling(log2(n!)) comparisons are needed, which is about n log2 n minus 1.44 n. Merge sort uses at most about n log2 n minus n comparisons (exactly n log2 n minus n + 1 in the worst case when n is a power of two), within a few percent of that minimum, and heap sort and quick sort (on average) are within small constant factors, so all are asymptotically optimal. The proof itself takes O(1) space on paper; computing log2(n!) numerically takes O(n) time. Beating the bound requires leaving the comparison model, for example with counting sort in O(n + k) time.
 
 ## Common Mistakes & Misconceptions
 The most common misunderstanding is believing the bound applies to all sorting algorithms; it only restricts comparison-based sorts, and counting, radix and bucket sorts run in linear time under assumptions. Students also read it as "no sort can ever be faster than n log n on any input", forgetting that it is a worst-case (and average-case) statement: insertion sort is O(n) on sorted input and the decision tree simply has some short paths. Others confuse the number of leaves (n!) with the number of comparisons (the tree's height, log2 of the leaf count). Another error is claiming the tree has n leaves, because the leaves correspond to permutations, not elements. Finally, some forget that the argument needs the algorithm to be correct for every input, which is why every permutation must appear as a leaf.

@@ -4,8 +4,15 @@ name: "Divide & Conquer"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Section 2.3 (Designing algorithms) and Chapter 4 (Divide-and-Conquer)"
+  - "CLRS 3rd ed., Section 2.3 (Designing algorithms) and Chapter 4 (Divide-and-Conquer)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (Mergesort)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

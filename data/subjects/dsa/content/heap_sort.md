@@ -4,8 +4,15 @@ name: "Heap Sort"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Chapter 6 (Heapsort), Sections 6.2 to 6.4"
+  - "CLRS 3rd ed., Chapter 6 (Heapsort), Sections 6.2 to 6.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.4 (Heapsort)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

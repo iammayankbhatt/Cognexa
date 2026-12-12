@@ -4,8 +4,15 @@ name: "Elementary Sorts (bubble, selection, insertion; stability)"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Section 2.1 (Insertion sort) and Problem 2-2 (Correctness of bubblesort)"
+  - "CLRS 3rd ed., Section 2.1 (Insertion sort) and Problem 2-2 (Correctness of bubblesort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.1 (Elementary Sorts)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -30,7 +37,7 @@ Insertion sort on [5, 2, 4, 1].
 
 Start with sorted prefix [5]. Take 2: shift 5 right, insert 2: [2, 5, 4, 1]. Take 4: shift 5 right, insert 4 after 2: [2, 4, 5, 1]. Take 1: shift 5, 4 and 2 right, insert at front: [1, 2, 4, 5]. The number of shifts was 1 + 1 + 3 = 5, the number of inversions in the input.
 
-Stability: sort the records (2, "a"), (1, "b"), (2, "c") by number. A stable sort gives (1, b), (2, a), (2, c), keeping a before c. Selection sort on three items could swap (2, a) to the end and produce (1, b), (2, c), (2, a), losing the original order of the equal keys.
+Stability: sort the records (2, "a"), (1, "b"), (2, "c") by number. A stable sort gives (1, b), (2, a), (2, c), keeping a before c. Selection sort keeps that order here, but not on (2, "a"), (2, "c"), (1, "b"): its first step swaps the minimum (1, b) with (2, a), giving (1, b), (2, c), (2, a), and the equal keys have changed order.
 
 ## Code
 ```python

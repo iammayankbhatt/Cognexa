@@ -1,4 +1,12 @@
 concept_id: non_comparison_sorts
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags:
+    - "q01 (counting sort is O(n + k)), q02 (when counting sort fits) and q04 (huge key range) tag diagnoses_prereq elementary_sorts, which does not explain key-range or counting-array misconceptions; consider null (q03 and q08 on stability fit the tag)"
 questions:
   - id: non_comparison_sorts-q01
     type: mcq

@@ -4,8 +4,15 @@ name: "Quick Sort"
 cluster: sorting
 reviewed: false
 sources:
-  - "CLRS, Chapter 7 (Quicksort)"
+  - "CLRS 3rd ed., Chapter 7 (Quicksort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.3 (Quicksort)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview
