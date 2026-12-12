@@ -1,4 +1,12 @@
 concept_id: bst
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [bst-q09, bst-q10]
 questions:
   - id: bst-q01
     type: mcq
@@ -124,3 +132,45 @@ questions:
       partial_credit: true
     misconception_tag: bst_worst_case
     diagnoses_prereq: binary_search
+
+  - id: bst-q09
+    type: mcq
+    difficulty: 2
+    prompt: "The keys 50, 30, 70, 20, 40, 60, 80 are inserted in this order into an empty BST. What is the inorder successor of 40?"
+    options:
+      - {id: a, text: "50"}
+      - {id: b, text: "30", why_wrong: "30 is the parent of 40 but is smaller than it."}
+      - {id: c, text: "60", why_wrong: "60 is the successor of 50, the minimum of 50's right subtree."}
+      - {id: d, text: "40 has no successor", why_wrong: "Larger keys exist; 40 has no right subtree, so its successor is an ancestor."}
+    answer: a
+    explanation: "40 has no right subtree, so its successor is the nearest ancestor whose left subtree contains 40, which is the root 50."
+    misconception_tag: successor_without_right_subtree
+    diagnoses_prereq: binary_tree
+
+  - id: bst-q10
+    type: code_output
+    difficulty: 2
+    prompt: "What does this program print?"
+    code: |
+      def insert(t, k):
+          if t is None:
+              return [k, None, None]
+          if k < t[0]:
+              t[1] = insert(t[1], k)
+          else:
+              t[2] = insert(t[2], k)
+          return t
+
+      def height(t):
+          return -1 if t is None else 1 + max(height(t[1]), height(t[2]))
+
+      a = b = None
+      for k in [4, 2, 6, 1, 3, 5, 7]:
+          a = insert(a, k)
+      for k in [1, 2, 3, 4, 5, 6, 7]:
+          b = insert(b, k)
+      print(height(a), height(b))
+    answer: "2 6"
+    explanation: "The same seven keys give a perfect tree of height 2 when inserted middle-first, but a chain of height 6 when inserted in sorted order. The shape of a plain BST depends on insertion order."
+    misconception_tag: insertion_order_shape
+    diagnoses_prereq: null

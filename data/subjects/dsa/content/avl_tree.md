@@ -4,8 +4,15 @@ name: "AVL Trees"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Problem 13-3 (AVL trees) and Chapter 13 introduction (balanced search trees)"
+  - "CLRS 3rd ed., Problem 13-3 (AVL trees) and Chapter 13 introduction (balanced search trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.3 (Balanced Search Trees, rotations)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

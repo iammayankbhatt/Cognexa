@@ -1,4 +1,12 @@
 concept_id: binary_tree
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
+  ai_written: [binary_tree-q09, binary_tree-q10]
 questions:
   - id: binary_tree-q01
     type: mcq
@@ -120,3 +128,26 @@ questions:
       partial_credit: true
     misconception_tag: array_layout_tradeoff
     diagnoses_prereq: tree_basics
+
+  - id: binary_tree-q09
+    type: mcq
+    difficulty: 2
+    prompt: "What is the smallest possible height (in edges) of a binary tree with 20 nodes?"
+    options:
+      - {id: a, text: "4"}
+      - {id: b, text: "5", why_wrong: "5 counts levels (nodes on the path), not edges."}
+      - {id: c, text: "19", why_wrong: "19 is the largest possible height, a chain."}
+      - {id: d, text: "3", why_wrong: "A tree of height 3 holds at most 15 nodes, fewer than 20."}
+    answer: a
+    explanation: "A binary tree of height h holds at most 2^(h+1) - 1 nodes. Height 3 allows 15 and height 4 allows 31, so 20 nodes need height at least 4 = floor(log2 20)."
+    misconception_tag: min_height
+    diagnoses_prereq: tree_basics
+
+  - id: binary_tree-q10
+    type: true_false
+    difficulty: 2
+    prompt: "True or false: every complete binary tree is also a full binary tree."
+    answer: false
+    explanation: "A complete tree can have a node with one child. The tree with root 1, children 2 and 3, and a left child 4 under 2 is complete, but node 2 has exactly one child, so it is not full."
+    misconception_tag: complete_vs_full
+    diagnoses_prereq: null

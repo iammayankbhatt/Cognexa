@@ -4,8 +4,15 @@ name: "Trie"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Problem 12-2 (Radix trees)"
+  - "CLRS 3rd ed., Problem 12-2 (Radix trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 5.2 (Tries)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

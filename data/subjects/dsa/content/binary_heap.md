@@ -4,8 +4,15 @@ name: "Binary Heap"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Chapter 6 (Heapsort), Sections 6.1 to 6.5 (heaps and priority queues)"
+  - "CLRS 3rd ed., Chapter 6 (Heapsort), Sections 6.1 to 6.5 (heaps and priority queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.4 (Priority Queues)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

@@ -4,8 +4,15 @@ name: "Disjoint Set Union (Union-Find)"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Chapter 19 (Data Structures for Disjoint Sets)"
+  - "CLRS 3rd ed., Chapter 21 (Data Structures for Disjoint Sets)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.5 (Case Study: Union-Find)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview

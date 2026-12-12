@@ -4,8 +4,15 @@ name: "B-Trees"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Chapter 18 (B-Trees)"
+  - "CLRS 3rd ed., Chapter 18 (B-Trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 6.2 (B-Trees)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
@@ -224,7 +231,7 @@ Students think a B-tree is just a binary search tree with extra keys, and miss t
 This concept builds on Binary Search Trees. It keeps the central idea, that sorted keys guide a search to the right subtree, but widens each node from one key to many, so the "left or right" choice becomes "which of the k + 1 gaps". The balance rule is stricter than for a plain BST: all leaves share one depth, which is maintained by splitting rather than by the rotations used in AVL trees.
 
 ## Leads To
-B+ trees and the indexes of relational databases and file systems (for example NTFS and ext4 directories) are variants of this design. The same idea of high branching to cut expensive accesses appears in LSM trees and in cache-aware data structures. 2-3 trees and 2-3-4 trees are B-trees with t = 2, and red-black trees can be seen as their binary encoding.
+B+ trees and the indexes of relational databases and file systems (for example NTFS and ext4 directories) are variants of this design. The same idea of high branching to cut expensive accesses appears in LSM trees and in cache-aware data structures. 2-3-4 trees are exactly B-trees with t = 2 (2-3 trees are B-trees of order 3 in Knuth's definition, which the minimum-degree definition cannot express), and red-black trees can be seen as their binary encoding.
 
 ## Check Yourself
 **Q1.** Why does a B-tree use nodes with many keys?

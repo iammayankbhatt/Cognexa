@@ -1,4 +1,11 @@
 concept_id: fenwick_tree
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 0
+  open_flags: []
 questions:
   - id: fenwick_tree-q01
     type: mcq

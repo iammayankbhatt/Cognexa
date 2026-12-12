@@ -6,13 +6,20 @@ reviewed: false
 sources:
   - "Fenwick, P. M. (1994), A new data structure for cumulative frequency tables, Software: Practice and Experience"
   - "Competitive Programmer's Handbook (Laaksonen), Section 9.2 (Binary indexed trees)"
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags: []
 ---
 
 ## Overview
 A Fenwick tree, also called a binary indexed tree (BIT), is a compact array that supports two operations on a sequence of numbers in O(log n) time each: add a value to one position (point update) and compute the sum of the first i elements (prefix sum). From prefix sums one gets any range sum as prefix(r) - prefix(l - 1). It uses just one array of n + 1 numbers and a few lines of code, with no explicit tree pointers, because the tree structure is hidden in the binary representation of the indexes. It is the lightweight alternative to a segment tree when only sums (or other invertible operations) are needed.
 
 ## Intuition
-Imagine keeping a ledger of daily sales, but instead of a running total for every day, which would be expensive to fix when an early day is corrected, you keep subtotals over blocks of different sizes: a block of 1 day, a block of 2 days, a block of 4 days, and so on, each aligned in a binary pattern. To get the total for the first 7 days you add three block totals (days 5 to 7 broken as block of 4 + block of 2 + block of 1). To correct one day you fix only the few blocks that contain it. The binary indexed tree is this system of power-of-two blocks.
+Imagine keeping a ledger of daily sales, but instead of a running total for every day, which would be expensive to fix when an early day is corrected, you keep subtotals over blocks of different sizes: a block of 1 day, a block of 2 days, a block of 4 days, and so on, each aligned in a binary pattern. To get the total for the first 7 days you add three block totals: days 1 to 4 (a block of 4), days 5 and 6 (a block of 2) and day 7 (a block of 1). To correct one day you fix only the few blocks that contain it. The binary indexed tree is this system of power-of-two blocks.
 
 ## How It Works
 Key idea. Use 1-based indexes. Let lowbit(i) = i & -i be the value of the lowest set bit of i, for example lowbit(6) = 2 because 6 is 110 in binary. The entry tree[i] stores the sum of the lowbit(i) elements ending at position i, that is the range (i - lowbit(i), i]. So tree[4] covers positions 1 to 4, tree[6] covers positions 5 to 6, and tree[7] covers position 7 alone.

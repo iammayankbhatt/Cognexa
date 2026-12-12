@@ -1,4 +1,11 @@
 concept_id: segment_tree
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 1
+  open_flags: []
 questions:
   - id: segment_tree-q01
     type: mcq
@@ -31,14 +38,14 @@ questions:
   - id: segment_tree-q03
     type: mcq
     difficulty: 2
-    prompt: "A recursive segment tree is allocated with an array of size 2n. For n = 5 it raises IndexError. What is the standard fix?"
+    prompt: "A recursive segment tree is allocated with an array of size 2n. For n = 6 it raises IndexError. What is the standard fix?"
     options:
       - {id: a, text: "Allocate 4n entries"}
       - {id: b, text: "Allocate n entries", why_wrong: "That is even smaller."}
       - {id: c, text: "Use a linked list instead", why_wrong: "This is a layout problem, not a data-type problem."}
       - {id: d, text: "Only use powers of two for n", why_wrong: "Padding works but 4n entries is the simple general fix."}
     answer: a
-    explanation: "When n is not a power of two, the recursive layout can use indexes up to nearly 4n, so 4n slots are safe."
+    explanation: "When n is not a power of two, the recursive layout can use indexes beyond 2n (for n = 6 the largest node index is 13), and in general up to nearly 4n, so 4n slots are safe."
     misconception_tag: segtree_array_size
     diagnoses_prereq: dfs_tree_traversals
 

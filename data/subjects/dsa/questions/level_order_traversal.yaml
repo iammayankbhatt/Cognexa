@@ -1,4 +1,11 @@
 concept_id: level_order_traversal
+ai_review:
+  status: fixed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [single_correct, answer_key, distractor_tags, difficulty, duplicates, study_form_overlap]
+  issues_fixed: 1
+  open_flags: []
 questions:
   - id: level_order_traversal-q01
     type: mcq
@@ -45,7 +52,7 @@ questions:
   - id: level_order_traversal-q04
     type: mcq
     difficulty: 2
-    prompt: "A student's level-order code mixes nodes from different levels in the same inner list. Their loop is `while queue: for _ in range(len(queue)): ...` but they wrote `while len(queue) > 0: node = queue.popleft(); level.append(node.value)` with no inner loop. What is missing?"
+    prompt: "A student's level-order code should return one inner list per level, but it mixes nodes from different levels in the same list. They wrote `while len(queue) > 0: node = queue.popleft(); level.append(node.value)` with no inner loop. What is missing?"
     options:
       - {id: a, text: "A snapshot of the queue size at the start of each level, used to process exactly that many nodes"}
       - {id: b, text: "A recursive call for each child", why_wrong: "Level-order is iterative and does not need recursion."}

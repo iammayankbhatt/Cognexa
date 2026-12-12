@@ -4,8 +4,15 @@ name: "Binary Trees"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Section 10.4 (Representing rooted trees) and Appendix B.5.3 (Binary and positional trees)"
+  - "CLRS 3rd ed., Section 10.4 (Representing rooted trees) and Appendix B.5.3 (Binary and positional trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Binary search trees, node structure)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

@@ -4,8 +4,15 @@ name: "Red-Black Trees"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Chapter 13 (Red-Black Trees)"
+  - "CLRS 3rd ed., Chapter 13 (Red-Black Trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.3 (left-leaning red-black BSTs)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

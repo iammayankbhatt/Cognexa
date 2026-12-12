@@ -4,8 +4,16 @@ name: "Segment Tree"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Section 14.3 (Interval trees, augmenting data structures)"
+  - "CLRS 3rd ed., Section 14.3 (Interval trees, augmenting data structures)"
   - "Competitive Programmer's Handbook (Laaksonen), Chapter 9 (Range queries), Section 9.3 (Segment trees)"
+ai_review:
+  status: flagged
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 1
+  open_flags:
+    - "Source 'CLRS 3rd ed., Section 14.3 (Interval trees, augmenting data structures)': interval trees are a different structure (an augmented red-black tree), and CLRS does not cover segment trees. Replace with a source that covers segment trees or drop it (Laaksonen 9.3 remains)"
 ---
 
 ## Overview
@@ -161,7 +169,7 @@ int main() {
 Building takes O(n) time. Both point update and range query take O(log n) time, because they visit at most about 4 log n nodes. Memory is O(n): a recursive layout needs an array of 4n entries to be safe, about 2n nodes are actually used. With lazy propagation range updates are also O(log n). Compared with prefix sums (O(n) build, O(1) query, O(n) update), the segment tree balances the two operations when both queries and updates are frequent. The Fenwick tree achieves the same bounds for sums with less memory and simpler code, but supports fewer operations.
 
 ## Common Mistakes & Misconceptions
-A common bug is allocating only 2n slots for a recursive tree, which causes an IndexError when n is not a power of two; 4n is the safe size. Off-by-one errors in the midpoint split (using [l, mid) with a closed-interval query, or recursing on mid instead of mid + 1) lead to wrong sums or infinite recursion. Returning 0 as the identity is right for sums but wrong for minimum, where the identity is infinity. Students forget to recompute the parent after an update, so queries return stale values. Another mistake is treating partial overlap as full overlap, which makes the query read a node whose range is larger than requested. Some assume a segment tree is only for sums, but any associative combine works, including min, max, gcd and matrix products.
+A common bug is allocating only 2n slots for a recursive tree, which can cause an IndexError when n is not a power of two (n = 6 already uses node index 13); 4n is the safe size. Off-by-one errors in the midpoint split (using [l, mid) with a closed-interval query, or recursing on mid instead of mid + 1) lead to wrong sums or infinite recursion. Returning 0 as the identity is right for sums but wrong for minimum, where the identity is infinity. Students forget to recompute the parent after an update, so queries return stale values. Another mistake is treating partial overlap as full overlap, which makes the query read a node whose range is larger than requested. Some assume a segment tree is only for sums, but any associative combine works, including min, max, gcd and matrix products.
 
 ## Builds On
 This concept builds on Tree Traversals (pre/in/post-order): the build is a postorder traversal (children first, then the parent's value), and queries and updates are guided depth-first walks down the tree. It builds on Prefix Sums, which solve the static range-sum problem and show why precomputed summaries help; the segment tree keeps the same idea of stored summaries but makes them cheap to update. It builds on Divide & Conquer, since each node splits its range into two halves, solves each half, and combines the results, exactly the recurrence T(n) = 2T(n / 2) + O(1) that gives O(n) build time.

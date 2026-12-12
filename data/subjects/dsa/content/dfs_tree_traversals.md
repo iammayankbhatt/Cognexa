@@ -4,8 +4,15 @@ name: "Tree Traversals (pre/in/post-order)"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Section 12.1 (What is a binary search tree?, inorder tree walk)"
+  - "CLRS 3rd ed., Section 12.1 (What is a binary search tree?, inorder tree walk)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Ordered operations) and Section 4.2 (depth-first search)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview

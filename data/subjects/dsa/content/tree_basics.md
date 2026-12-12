@@ -4,8 +4,15 @@ name: "Tree Terminology & Properties"
 cluster: trees
 reviewed: false
 sources:
-  - "CLRS, Appendix B.5 (Graphs and trees) and Chapter 10.4 (Representing rooted trees)"
+  - "CLRS 3rd ed., Appendix B.5 (Graphs and trees) and Chapter 10.4 (Representing rooted trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Binary search trees, tree vocabulary)"
+ai_review:
+  status: passed
+  reviewer: "Claude Code (claude-opus-5-5)"
+  date: "2026-12-12"
+  checks: [facts, complexity, snippets, links, mistakes, clarity, template]
+  issues_fixed: 0
+  open_flags: []
 ---
 
 ## Overview
