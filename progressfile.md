@@ -1258,6 +1258,7 @@ ALL CHECKS PASSED
 - Fix a factual error everywhere it is repeated: the segment-tree n = 5 claim lived in a note, a question and a test item.
 - Recording AI review in its own field keeps `reviewed: true` meaningful for the human spot-check.
 **F2 wrap-up (same session, after the F3 commits):** `token_profile.py --testset` added (`4edb033`); provisional final attempt 2 `20261212-tp-final2-qwen25` on qwen2.5:3b with shortlist, skip and trim, on `testset.v1.jsonl` (30/30, 0 failed; 56 real and 17 replayed calls); `token_report.py evaluation/configs/f2_report.json` regenerated; ARCHITECTURE §3 token-options table.
+**CI:** run 48931031179 failed on e2e (BUG-075, outdated quiz length); fixed in `05a423f`, run 48934496917 green on all four jobs.
 **Next step:** team completes `docs/review/HUMAN_SPOTCHECK.md` and decides the open flags and graph proposals (manual); then F4.
 
 ## 7. Bug Log
