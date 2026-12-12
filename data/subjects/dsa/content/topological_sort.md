@@ -2,7 +2,7 @@
 id: topological_sort
 name: "Topological Sort"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.4 (Topological sort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.2 (Directed acyclic graphs and topological order)"

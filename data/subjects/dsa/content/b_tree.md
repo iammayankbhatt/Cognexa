@@ -2,7 +2,7 @@
 id: b_tree
 name: "B-Trees"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 18 (B-Trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 6.2 (B-Trees)"

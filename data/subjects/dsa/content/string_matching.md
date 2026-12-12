@@ -2,7 +2,7 @@
 id: string_matching
 name: "String Matching (KMP, Rabin-Karp)"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 32 (String Matching), Sections 32.1, 32.2 and 32.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 5.3 (Substring Search)"

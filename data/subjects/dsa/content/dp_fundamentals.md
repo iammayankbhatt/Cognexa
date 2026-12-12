@@ -2,7 +2,7 @@
 id: dp_fundamentals
 name: "Dynamic Programming (memoization & tabulation)"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 15 (Dynamic Programming), Sections 15.1 and 15.3"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 6 (Dynamic Programming)"

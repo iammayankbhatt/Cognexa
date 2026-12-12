@@ -2,7 +2,7 @@
 id: priority_queue_adt
 name: "Priority Queue (ADT)"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 6.5 (Priority queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.4 (Priority queues)"

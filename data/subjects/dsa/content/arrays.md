@@ -2,7 +2,7 @@
 id: arrays
 name: "Arrays"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.1 (Stacks and queues; array basics) and Chapter 2 (sorting arrays)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Arrays)"

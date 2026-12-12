@@ -2,7 +2,7 @@
 id: dfs
 name: "Depth-First Search"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.3 (Depth-first search)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Depth-first search) and Section 4.2"

@@ -2,7 +2,7 @@
 id: dp_classic
 name: "Classic DP (knapsack, LCS, LIS, edit distance)"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 15 (Dynamic Programming), Section 15.4 (Longest common subsequence) and Problem 15-5 (Edit distance)"
   - "Kleinberg and Tardos, Algorithm Design, Sections 6.4 (Subset sums and knapsacks) and 6.6 (Sequence alignment)"

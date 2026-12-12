@@ -2,7 +2,7 @@
 id: prefix_sums
 name: "Prefix Sums"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 9.1 (Sum queries)"
 ai_review:

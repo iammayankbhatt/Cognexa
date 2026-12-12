@@ -2,7 +2,7 @@
 id: avl_tree
 name: "AVL Trees"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Problem 13-3 (AVL trees) and Chapter 13 introduction (balanced search trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.3 (Balanced Search Trees, rotations)"

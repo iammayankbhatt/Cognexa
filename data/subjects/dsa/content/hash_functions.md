@@ -2,7 +2,7 @@
 id: hash_functions
 name: "Hash Functions"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 11.3 (Hash functions)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.4 (Hash tables: hash functions)"

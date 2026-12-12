@@ -2,7 +2,7 @@
 id: sliding_window
 name: "Sliding Window"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 8.3 (Sliding window minimum)"
 ai_review:

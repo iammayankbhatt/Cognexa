@@ -2,7 +2,7 @@
 id: bellman_ford
 name: "Bellman-Ford"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 24.1 (The Bellman-Ford algorithm)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.4 (Negative weights, Bellman-Ford)"

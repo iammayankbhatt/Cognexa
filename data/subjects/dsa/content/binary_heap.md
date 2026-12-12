@@ -2,7 +2,7 @@
 id: binary_heap
 name: "Binary Heap"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 6 (Heapsort), Sections 6.1 to 6.5 (heaps and priority queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.4 (Priority Queues)"

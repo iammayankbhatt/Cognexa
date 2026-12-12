@@ -2,7 +2,7 @@
 id: binary_tree
 name: "Binary Trees"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.4 (Representing rooted trees) and Appendix B.5.3 (Binary and positional trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Binary search trees, node structure)"

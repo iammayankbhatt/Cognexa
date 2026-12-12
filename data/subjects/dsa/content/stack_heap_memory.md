@@ -2,7 +2,7 @@
 id: stack_heap_memory
 name: "Stack vs Heap Memory"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Bryant and O'Hallaron, Computer Systems: A Programmer's Perspective, Chapter 3 (procedures) and Chapter 9 (dynamic memory allocation)"
   - "Stroustrup, A Tour of C++, Chapter on resource management"

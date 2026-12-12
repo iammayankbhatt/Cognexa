@@ -2,7 +2,7 @@
 id: binary_search
 name: "Binary Search"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Exercise 2.3-5 (Binary search) and Section 2.3"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Binary search)"

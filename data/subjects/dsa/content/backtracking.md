@@ -2,7 +2,7 @@
 id: backtracking
 name: "Backtracking"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "Skiena, The Algorithm Design Manual, 2nd ed., Section 7.1 (Backtracking)"
 ai_review:

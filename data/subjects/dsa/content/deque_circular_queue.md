@@ -2,7 +2,7 @@
 id: deque_circular_queue
 name: "Deque & Circular Queue"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.1 (Exercises on deques and queues in arrays)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Queues; resizing arrays)"

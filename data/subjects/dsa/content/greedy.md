@@ -2,7 +2,7 @@
 id: greedy
 name: "Greedy Algorithms"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 16 (Greedy Algorithms), Sections 16.1 and 16.2"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 4 (Greedy Algorithms)"

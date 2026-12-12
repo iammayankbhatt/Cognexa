@@ -2,7 +2,7 @@
 id: variables_memory
 name: "Variables, Data Types & Memory"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Basic Programming Model)"
   - "Bryant and O'Hallaron, Computer Systems: A Programmer's Perspective, Chapter 2 (Representing and Manipulating Information)"

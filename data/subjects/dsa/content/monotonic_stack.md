@@ -2,7 +2,7 @@
 id: monotonic_stack
 name: "Monotonic Stack"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 8.2 (Nearest smaller elements)"
 ai_review:

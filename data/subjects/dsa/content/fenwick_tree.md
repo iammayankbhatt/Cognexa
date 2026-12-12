@@ -2,7 +2,7 @@
 id: fenwick_tree
 name: "Fenwick Tree (BIT)"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "Fenwick, P. M. (1994), A new data structure for cumulative frequency tables, Software: Practice and Experience"
   - "Competitive Programmer's Handbook (Laaksonen), Section 9.2 (Binary indexed trees)"

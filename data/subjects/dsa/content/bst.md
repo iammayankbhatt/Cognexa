@@ -2,7 +2,7 @@
 id: bst
 name: "Binary Search Trees"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 12 (Binary Search Trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Binary Search Trees)"

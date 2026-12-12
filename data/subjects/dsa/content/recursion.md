@@ -2,7 +2,7 @@
 id: recursion
 name: "Recursion"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 2.3 (Designing algorithms: divide and conquer) and Chapter 4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Recursion)"

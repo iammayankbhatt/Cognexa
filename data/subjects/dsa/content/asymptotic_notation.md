@@ -2,7 +2,7 @@
 id: asymptotic_notation
 name: "Asymptotic Notation (O, Θ, Ω; best/avg/worst)"
 cluster: complexity
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 3.1 (Asymptotic notation)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Order-of-growth classifications)"

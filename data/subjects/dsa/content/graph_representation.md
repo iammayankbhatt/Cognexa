@@ -2,7 +2,7 @@
 id: graph_representation
 name: "Graph Basics & Representations"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.1 (Representations of graphs) and Appendix B.4 (Graphs)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Undirected Graphs) and Section 4.2 (Directed Graphs)"

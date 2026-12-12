@@ -2,7 +2,7 @@
 id: sorting_lower_bound
 name: "Comparison Sorting Lower Bound"
 cluster: sorting
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 8.1 (Lower bounds for sorting)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (Proposition I: sorting lower bound)"

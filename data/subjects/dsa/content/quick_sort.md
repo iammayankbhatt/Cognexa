@@ -2,7 +2,7 @@
 id: quick_sort
 name: "Quick Sort"
 cluster: sorting
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 7 (Quicksort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.3 (Quicksort)"

@@ -2,7 +2,7 @@
 id: hash_sets_maps
 name: "Hash Sets & Maps in Practice"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "Python documentation, Data Structures: Sets and Dictionaries"
   - "CLRS 3rd ed., Chapter 11 and Sedgewick and Wayne, Algorithms 4th ed., Section 3.5 (Applications of sets and maps)"

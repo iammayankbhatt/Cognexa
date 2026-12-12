@@ -2,7 +2,7 @@
 id: expression_evaluation
 name: "Expression Evaluation (infix/postfix)"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Dijkstra's two-stack algorithm)"
   - "Knuth, The Art of Computer Programming Vol. 1, Section 2.2.1 (Stacks, queues and deques)"

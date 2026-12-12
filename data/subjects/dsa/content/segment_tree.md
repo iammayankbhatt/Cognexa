@@ -2,7 +2,7 @@
 id: segment_tree
 name: "Segment Tree"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Chapter 9 (Range queries), Section 9.3 (Segment trees)"
 ai_review:

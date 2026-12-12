@@ -2,7 +2,7 @@
 id: bfs
 name: "Breadth-First Search"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.2 (Breadth-first search)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Breadth-first search, shortest paths)"

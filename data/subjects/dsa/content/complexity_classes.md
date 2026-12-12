@@ -2,7 +2,7 @@
 id: complexity_classes
 name: "P, NP & NP-Completeness"
 cluster: paradigms
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 34 (NP-Completeness), Sections 34.1 to 34.3"
   - "Kleinberg and Tardos, Algorithm Design, Chapter 8 (NP and Computational Intractability)"

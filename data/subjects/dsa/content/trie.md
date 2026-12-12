@@ -2,7 +2,7 @@
 id: trie
 name: "Trie"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Problem 12-2 (Radix trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 5.2 (Tries)"

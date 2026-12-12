@@ -2,7 +2,7 @@
 id: dfs_tree_traversals
 name: "Tree Traversals (pre/in/post-order)"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 12.1 (What is a binary search tree?, inorder tree walk)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (Ordered operations) and Section 4.2 (depth-first search)"

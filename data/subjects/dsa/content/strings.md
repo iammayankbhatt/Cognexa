@@ -2,7 +2,7 @@
 id: strings
 name: "Strings"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 and Chapter 5 (Strings)"
   - "CLRS 3rd ed., Chapter 32 (String Matching), introductory material on strings as arrays of characters"

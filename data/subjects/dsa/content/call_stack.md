@@ -2,7 +2,7 @@
 id: call_stack
 name: "Function Calls & the Call Stack"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Bryant and O'Hallaron, Computer Systems: A Programmer's Perspective, Section 3.7 (Procedures)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Recursion) and Section 1.3 (Stacks)"

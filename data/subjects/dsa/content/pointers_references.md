@@ -2,7 +2,7 @@
 id: pointers_references
 name: "Pointers & References"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Kernighan and Ritchie, The C Programming Language, Chapter 5 (Pointers and Arrays)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (references to objects)"

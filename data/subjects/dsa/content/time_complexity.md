@@ -2,7 +2,7 @@
 id: time_complexity
 name: "Time Complexity & Big-O"
 cluster: complexity
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 3 (Growth of Functions) and Section 2.2 (Analyzing algorithms)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Analysis of Algorithms)"

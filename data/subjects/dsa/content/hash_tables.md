@@ -2,7 +2,7 @@
 id: hash_tables
 name: "Hash Tables (chaining, open addressing)"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 11 (Hash Tables), Sections 11.2 and 11.4"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.4 (Hash Tables)"

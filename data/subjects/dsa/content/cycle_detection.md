@@ -2,7 +2,7 @@
 id: cycle_detection
 name: "Cycle Detection"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.3 (Depth-first search, classification of edges, Lemma 22.11)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Cycle detection) and Section 4.2 (Directed cycle detection)"

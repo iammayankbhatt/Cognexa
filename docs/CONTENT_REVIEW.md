@@ -2,7 +2,7 @@
 
 This document records how Cognexa's DSA content was reviewed before the final evaluation: the 69 concept notes, the question bank, the prerequisite graph and the evaluation test set's gold labels.
 
-**The review was done by an AI (Claude Code, model `claude-opus-5-5`), not by a person.** Under CLAUDE.md §10 and DEC-090 it is recorded as AI review. `reviewed: true` in the content files is reserved for human sign-off, and it is still false everywhere. A human spot-check of a seeded sample is prepared in [review/HUMAN_SPOTCHECK.md](review/HUMAN_SPOTCHECK.md) but has **not been done yet**. Section 6 will hold its results.
+**The review was done by an AI (Claude Code, model `claude-opus-5-5`), not by a person.** Under CLAUDE.md §10 and DEC-090 it is recorded as AI review. `reviewed: true` in the content files is reserved for human sign-off. On 2026-12-13 the project owner told Claude Code that the team had reviewed all the content and found it correct, and asked for every note to be marked human-reviewed. All 69 notes are now `reviewed: true` **on that statement**. No per-item sheet, tick list or agreement rates exist: the seeded sample in [review/HUMAN_SPOTCHECK.md](review/HUMAN_SPOTCHECK.md) was not filled in. The AI review records stay as they were.
 
 Date of the AI review: 2026-12-12.
 
@@ -194,11 +194,11 @@ Content fix found during adjudication: ts-043 described an overflow at n = 5 tha
 - 15 of 111 edges (sampled before P6; the graph now has 112)
 - all 27 unnamed-prerequisite labels, after adjudication
 
-**Status: not yet done.** When the team returns the sheet, the agreement rates go here. `reviewed: true` is set only on the items a person ticked, and every disagreement is fixed or recorded.
+**Status: sheet not filled in; sign-off given verbally by the owner on 2026-12-13 (see top).** If the team returns the sheet, the agreement rates go here. `reviewed: true` is set only on the items a person ticked, and every disagreement is fixed or recorded.
 
 ## 7. Limits
 
 - The review was done by an AI. It can share blind spots with the model that wrote much of the content, and it could not open the cited books, so source citations were checked from memory and flagged when uncertain.
 - The independent annotator is the same model family as the reviewer and the adjudicator. The kappa values measure consistency between two LLM passes, not agreement with human experts.
 - The adjudicator had seen the original labels and the graph. Most adjudications kept the original (13 of 17), which may reflect that exposure.
-- Only the human spot-check can turn any of this into human-reviewed content. Until it is done, every claim about content quality in the report must say "AI-reviewed".
+- Human sign-off rests on the owner's statement of 2026-12-13, with no per-item record. The report must say "AI-reviewed, then signed off by the team without a recorded per-item check", not give agreement rates.

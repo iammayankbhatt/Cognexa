@@ -2,7 +2,7 @@
 id: functions
 name: "Functions & Parameters"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (Static methods)"
   - "CLRS 3rd ed., Chapter 2 (pseudocode conventions for procedures)"

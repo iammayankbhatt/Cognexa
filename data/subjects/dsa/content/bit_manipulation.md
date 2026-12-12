@@ -2,7 +2,7 @@
 id: bit_manipulation
 name: "Bit Manipulation"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Warren, Hacker's Delight, Chapter 2 (Basics)"
   - "CLRS 3rd ed., Section 31.1 and exercises on binary representation; Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (bitwise operators)"

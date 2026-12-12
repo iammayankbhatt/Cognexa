@@ -2,7 +2,7 @@
 id: space_complexity
 name: "Space Complexity"
 cluster: complexity
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 2.2 (Analyzing algorithms) and the discussion of in-place sorting in Chapter 2"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Memory)"

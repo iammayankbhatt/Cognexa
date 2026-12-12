@@ -2,7 +2,7 @@
 id: amortized_analysis
 name: "Amortized Analysis"
 cluster: complexity
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 17 (Amortized Analysis): aggregate, accounting and potential methods"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Amortized analysis) and resizing arrays"

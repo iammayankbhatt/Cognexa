@@ -2,7 +2,7 @@
 id: doubly_circular_linked_list
 name: "Doubly & Circular Linked Lists"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.2 (Linked lists: doubly linked lists and sentinels)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Doubly linked lists)"

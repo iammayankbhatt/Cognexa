@@ -2,7 +2,7 @@
 id: floyd_warshall
 name: "Floyd-Warshall"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 25.2 (The Floyd-Warshall algorithm)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.4 (All-pairs shortest paths, exercises)"

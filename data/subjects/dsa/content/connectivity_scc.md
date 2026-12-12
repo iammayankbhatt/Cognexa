@@ -2,7 +2,7 @@
 id: connectivity_scc
 name: "Connected & Strongly Connected Components"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 22.5 (Strongly connected components)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.1 (Connected components) and Section 4.2 (Strong connectivity, Kosaraju-Sharir)"

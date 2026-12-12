@@ -2,7 +2,7 @@
 id: red_black_tree
 name: "Red-Black Trees"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 13 (Red-Black Trees)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.3 (left-leaning red-black BSTs)"

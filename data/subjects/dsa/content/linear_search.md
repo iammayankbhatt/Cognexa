@@ -2,7 +2,7 @@
 id: linear_search
 name: "Linear Search"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Exercise 2.1-3 (Linear search) and Section 2.1 (loop invariants)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.1 (sequential search in an unordered linked list)"

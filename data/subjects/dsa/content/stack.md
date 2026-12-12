@@ -2,7 +2,7 @@
 id: stack
 name: "Stack (ADT & implementations)"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.1 (Stacks and queues)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Bags, Queues, and Stacks)"

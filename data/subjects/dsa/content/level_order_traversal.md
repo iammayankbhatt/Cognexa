@@ -2,7 +2,7 @@
 id: level_order_traversal
 name: "Level-Order Traversal"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 10.1 (Stacks and queues) and Section 22.2 (Breadth-first search)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 3.2 (level-order traversal) and Section 4.1"

@@ -2,7 +2,7 @@
 id: merge_sort
 name: "Merge Sort"
 cluster: sorting
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 2.3.1 (The divide-and-conquer approach: merge sort)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (Mergesort)"

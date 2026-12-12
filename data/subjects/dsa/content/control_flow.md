@@ -2,7 +2,7 @@
 id: control_flow
 name: "Conditionals & Loops"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.1 (conditionals and loops)"
   - "CLRS 3rd ed., Section 2.1 (Insertion sort, loop invariants)"

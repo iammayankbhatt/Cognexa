@@ -2,7 +2,7 @@
 id: two_pointers
 name: "Two Pointers"
 cluster: searching_hashing
-reviewed: false
+reviewed: true
 sources:
   - "Competitive Programmer's Handbook (Laaksonen), Section 8.1 (Two pointers method)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (3-sum and 2-sum on sorted arrays)"

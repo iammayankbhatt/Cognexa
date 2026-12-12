@@ -2,7 +2,7 @@
 id: recurrence_relations
 name: "Recurrence Relations & Master Theorem"
 cluster: complexity
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 4 (Divide-and-Conquer), Sections 4.3 to 4.5 (substitution method, recursion tree, Master Theorem)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 2.2 (proposition on mergesort)"

@@ -2,7 +2,7 @@
 id: dynamic_arrays
 name: "Dynamic Arrays"
 cluster: linear
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Section 17.4 (Dynamic tables)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.3 (Resizing arrays)"

@@ -2,7 +2,7 @@
 id: disjoint_set_union
 name: "Disjoint Set Union (Union-Find)"
 cluster: trees
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 21 (Data Structures for Disjoint Sets)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.5 (Case Study: Union-Find)"

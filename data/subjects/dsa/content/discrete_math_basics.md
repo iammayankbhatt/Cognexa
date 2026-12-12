@@ -2,7 +2,7 @@
 id: discrete_math_basics
 name: "Discrete Math Basics (logs, sums, modular arithmetic)"
 cluster: foundations
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Appendix A (Summations) and Section 3.2 (Standard notations and common functions)"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 1.4 (Analysis of Algorithms)"

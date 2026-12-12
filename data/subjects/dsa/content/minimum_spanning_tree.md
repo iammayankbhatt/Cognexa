@@ -2,7 +2,7 @@
 id: minimum_spanning_tree
 name: "Minimum Spanning Tree (Kruskal & Prim)"
 cluster: graphs
-reviewed: false
+reviewed: true
 sources:
   - "CLRS 3rd ed., Chapter 23 (Minimum Spanning Trees), Sections 23.1 and 23.2"
   - "Sedgewick and Wayne, Algorithms 4th ed., Section 4.3 (Minimum Spanning Trees)"

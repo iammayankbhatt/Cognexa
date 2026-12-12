@@ -2588,3 +2588,6 @@ Engineering: FastAPI + Next.js on free tiers (Render, Vercel, Supabase, Neo4j Au
 3. **Diagram parsing:** extend document ingestion to figures and diagrams (today text-based PDFs and Markdown only; scanned PDFs are refused).
 4. **Learning from moderation:** turn thumbs-down reports and proposal decisions into suggested content fixes and edge changes, still approved by a human.
 5. **Scale:** paid tiers remove cold starts; a streaming-capable cache and a per-course token budget would bound cost for larger classes.
+
+### Human sign-off (2026-12-13)
+- Owner stated the team reviewed all content and found it correct; all 69 notes set to `reviewed: true` on that statement (DEC-094). No per-item sheet or agreement rates exist; HUMAN_SPOTCHECK.md was not filled in. AI review records unchanged. Report wording: "AI-reviewed, then signed off by the team without a recorded per-item check".
