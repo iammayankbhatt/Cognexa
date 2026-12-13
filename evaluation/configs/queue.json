@@ -1,0 +1,76 @@
+{
+  "date": "20261213",
+  "note": "Order = priority; the bottom is dropped first when the wall-clock budget ends. Estimates are from the 3-item dry runs on 2026-12-13 (seconds per item x items); real timings are in each run's raw files.",
+  "stages": {
+    "1": {
+      "description": "Retrieval-only RO-1, RO-2, RO-3 on all 85 items (no generation model)",
+      "budget_hours": 1,
+      "configs": [
+        "ro1",
+        "ro2",
+        "ro3"
+      ],
+      "estimates_min": {
+        "ro1": 3,
+        "ro2": 2,
+        "ro3": 2
+      }
+    },
+    "2": {
+      "description": "Generation on local qwen2.5:3b",
+      "budget_hours": 5,
+      "configs": [
+        "g2-r1",
+        "g1-r1",
+        "g0-r1",
+        "inj",
+        "hist-off",
+        "hist-on",
+        "g3",
+        "g4",
+        "g5",
+        "g2-r2",
+        "g2-r3",
+        "g1-r2",
+        "g1-r3",
+        "grade"
+      ],
+      "estimates_min": {
+        "g2-r1": 57,
+        "g1-r1": 21,
+        "g0-r1": 19,
+        "inj": 10,
+        "hist-off": 6,
+        "hist-on": 6,
+        "g3": 23,
+        "g4": 17,
+        "g5": 37,
+        "g2-r2": 18,
+        "g2-r3": 18,
+        "g1-r2": 7,
+        "g1-r3": 7,
+        "grade": 18
+      }
+    },
+    "3": {
+      "description": "RAGAs judging of G-0/G-1/G-2 with llama3.2:3b",
+      "budget_hours": 3,
+      "configs": [
+        "judge"
+      ],
+      "estimates_min": {
+        "judge": 180
+      }
+    },
+    "4": {
+      "description": "Groq batch (Part D plan; NOT run until the user says so): G-2, G-1, G-0 on the 55-item set, gpt-oss-120b",
+      "budget_hours": 240,
+      "configs": [
+        "groq-g2",
+        "groq-g1",
+        "groq-g0"
+      ],
+      "estimates_min": {}
+    }
+  }
+}

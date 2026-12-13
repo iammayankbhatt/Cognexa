@@ -55,3 +55,6 @@ backups/
 demo/output/
 demo/voice/
 demo/.tools/
+
+# dry runs and judge dry runs are pipeline checks, never results
+evaluation/reports/*-dry/
