@@ -129,6 +129,8 @@ Off-topic questions get a polite decline with no further model calls. If Neo4j i
 
 Measurements and decisions are in `evaluation/reports/20261212-token-optimisation/summary.md`, which is marked provisional.
 
+**Evaluation harness (Finish Mode F5).** `scripts/eval_run.py` runs one config from `evaluation/configs/*.yaml` through the same `TutorPipeline` the API uses, without changing it: conditions G-0 to G-5 and RO-1 to RO-3 differ only by config (retrieval mode, classifier, traversal, agentic step, flags) plus three evaluation-side stand-ins: a closed-book prompt (G-0), a classifier router whose calls fail so `classify()` takes its existing hybrid path (G-3, RO-2, RO-3), and a traversal that returns only the matched concepts (RO-3). Every item is checkpointed, every run writes a manifest, `scripts/eval_queue.py` runs ordered configs under a time budget and resumes, `scripts/eval_judge.py` scores faithfulness, answer relevancy and answer correctness with a different local judge model (`evaluation/judge_metrics.py`), and `evaluation/matrix_report.py` produces statistics and the report from the raw files. See [EVALUATION.md](EVALUATION.md).
+
 **Why it works on the canonical case:** "Why does my recursive function crash for big inputs?" never says "stack". The classifier maps it to `recursion` (alias and keyword matching plus the LLM), and the traversal walks `call_stack -[:PREREQUISITE_OF]-> recursion` backwards, so Call Stack content enters the context. If the student's `call_stack` mastery is low, it is ranked first and the answer explains it before recursion.
 
 ## 4. The recommender (R1-R5)
@@ -291,12 +293,13 @@ flowchart LR
   sn --> neo[("Neo4j")]
   sp --> pg[("Postgres")]
   sv --> pg
-  ts --> ev["evaluation/ragas_eval.py"]
+  ts --> ev["scripts/eval_run.py<br/>evaluation matrix"]
   adm["Admin console edits<br/>source = admin"] --> neo
   adm --> pg
+  adm -. "export_admin_content.py<br/>(read-only, dry run first)" .-> Git
 ```
 
-Seeds are idempotent and additive (DEC-018); every script refuses a non-local database without `--allow-remote`, and demo packs (`data/subjects/_*`) are never seeded remotely. Adding a subject: [ADDING_A_SUBJECT.md](ADDING_A_SUBJECT.md).
+Admin content edits are written back to git by `scripts/export_admin_content.py` ([CONTENT_EXPORT.md](CONTENT_EXPORT.md)). Seeds are idempotent and additive (DEC-018); every script refuses a non-local database without `--allow-remote`, and demo packs (`data/subjects/_*`) are never seeded remotely. Adding a subject: [ADDING_A_SUBJECT.md](ADDING_A_SUBJECT.md).
 
 ## 8. Design decisions
 

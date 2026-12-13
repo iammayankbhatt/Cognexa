@@ -8,7 +8,7 @@
 - [ ] A **student** demo account that has completed onboarding, with low mastery on Call Stack (take a Call Stack quiz and get most answers wrong the day before). This makes the quick check and the root-cause recommendation appear.
 - [ ] An **admin** account (promoted with `scripts/promote_admin.py`), signed in on a second browser profile.
 - [ ] A short text-based DSA PDF (5-10 pages) on the desktop for the ingestion step.
-- [ ] One finished evaluation run visible on `/admin/evaluation` (the real-model run from `evaluation/ragas_eval.py --push`, Human Action 18; otherwise the committed fake-mode run).
+- [ ] One finished evaluation run visible on `/admin/evaluation` (a real-model run; a fake-model run is only a pipeline check and must not be presented as a result).
 
 **Warm-up**
 - [ ] Open the Render API URL `/health/deep` **2 minutes before** (Render Free sleeps after 15 minutes idle; the first request takes about a minute). Status must be `ok` for Postgres and Neo4j.
@@ -62,7 +62,7 @@ If time runs short, drop the usage step and the knowledge map; never drop the tu
 
 **Why not a multi-agent system?** A bounded controller with at most two steps gives the useful agentic behaviour (check the student first, widen the search) without unbounded loops, latency or cost on free tiers, and it is testable. Multi-agent frameworks add calls and failure modes without a clear gain for one tutoring turn.
 
-**How do you know GraphRAG is better?** Two ways. Offline: 85 test questions in five categories, both modes on the same chunks and model, with prerequisite hit rate, concept accuracy and RAGAs metrics (faithfulness, answer relevance, context precision), with significance tests. Online: a user study mode with random assignment to adaptive vs non-adaptive groups and matched pre/post-tests, reported as normalized gain.
+**How do you know GraphRAG is better?** Two ways. Offline: 85 test questions in five categories, plain RAG and GraphRAG over the same chunks, retrieval-only and with a model (closed book, plain RAG, full system, three ablations), with prerequisite hit rate, concept accuracy, judged faithfulness, relevancy and correctness (a weak local judge, stated as a limit), paired significance tests with Holm correction. Quote only numbers from `evaluation/reports/LATEST.md`; the Groq column is pending until its batch has run. Online: a user study mode with random assignment to adaptive vs non-adaptive groups and matched pre/post-tests, reported as normalized gain.
 
 **How would you add a new subject?** Write a content pack: `concepts.yaml`, one note per concept, questions, optionally a test set; validate and seed. No code changes, because every row carries `subject_id`. We proved it with a 5-concept Number Systems demo pack (docs/ADDING_A_SUBJECT.md). Prompt wording and a subject picker in the web app are the remaining DSA-specific parts.
 
@@ -70,6 +70,17 @@ If time runs short, drop the usage step and the knowledge map; never drop the tu
 
 **What about prompt injection?** Student text is cleaned and wrapped in delimiters in every prompt (current and earlier turns), the system prompt says text inside them is data, and an injection suite of 15 attacks runs in CI.
 
-**Limitations?** Content is AI-assisted and needs expert review (every note is `reviewed: false` until a person checks it); free tiers sleep and rate-limit; the evaluation numbers depend on the real-model run; the study needs enough participants (about 64 per group for a medium effect at 80 % power).
+**Limitations?** Content was reviewed by an AI and then signed off by the team without a recorded per-item check (DEC-094), so say "AI-reviewed, team-signed-off", not "expert-reviewed"; free tiers sleep and rate-limit; the first evaluation numbers come from a small local model (qwen2.5:3b) and the Groq results come later; mobile Lighthouse performance is 71 to 84; the study needs enough participants (about 64 per group for a medium effect at 80 % power).
 
 **What would it cost at scale?** The free tiers cover a class. Beyond that the main cost is LLM tokens: the usage page shows tokens and estimated cost per request (a few thousand input tokens per answer). Caching identical first questions, the per-user quota and a global daily cap keep it bounded; paid Render and Aura tiers remove the sleep.
+
+## Demo video: steps for the team (not generated here)
+
+The automated pipeline `demo/make_video.py` (narrated, 5 to 6 minutes, offline mode) already exists and was last built before the content review and deployment. To refresh it, or to record a live one by hand:
+
+1. Start the local stack: `docker compose up -d`, the local Supabase stack, API (`uv run uvicorn app.main:app --port 8000` in `apps/api`) and web (`npm run dev` in `apps/web`), with `seed_demo.py` data.
+2. Decide the provider: offline (fake or Ollama, answers are assembled or slow) or real (Groq key in `apps/api/.env`). Do **not** record with Groq while the Groq batch is running (shared daily quota).
+3. Regenerate: `uv run --project apps/api python demo/make_video.py` (optionally `--voice-dir demo/voice` with your own narration, `demo/narration.md`). The mode chip in the video shows which provider answered.
+4. Or record by hand, following the minute-by-minute table above (Titanium Light, zoom 125 %): landing, sign in, the recursion question, quick check, Why this answer, compare view, quiz, next best step, knowledge map, proposals, evaluation page, usage page.
+5. Check the video for: the live URLs, no secrets or e-mails on screen, no fake-model numbers shown as results.
+6. Save to `demo/output/` and update the link in progressfile.md.
