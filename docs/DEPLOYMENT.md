@@ -170,7 +170,10 @@ and not the SQL editor (it does not record which migrations ran).
 Supabase → `cognexa-prod`:
 
 1. **Authentication → URL Configuration:** Site URL = `https://<vercel-url>`. Redirect URLs:
-   `https://<vercel-url>/auth/callback` (add the custom domain's callback too). Do not add
+   `https://<vercel-url>/auth/callback**` (add the custom domain's callback too). **The trailing
+   `**` matters:** the password-reset request sends `/auth/callback?next=/reset-password`, and the
+   bare path does not match it, so Supabase drops the code and the user sees "We couldn't complete
+   sign-in" (found in the F4 live test). Do not add
    localhost to the production project.
 2. **Authentication → Sign In / Providers → Google:** enabled with the Google OAuth client.
    In Google Cloud Console → APIs & Services → Credentials → your OAuth client: Authorized
