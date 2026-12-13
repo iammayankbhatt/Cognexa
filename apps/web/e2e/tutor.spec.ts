@@ -64,6 +64,29 @@ async function ask(page: Page, text: string) {
   await box.press("Enter");
 }
 
+test("the tutor page does not scroll beyond the viewport (BUG-076 guard)", async ({ page }) => {
+  await signInAs(page);
+  await page.goto("/app/tutor");
+  await ask(page, CANONICAL); // a long answer with the Why panel open, as in the bug report
+  await expect(page.getByText(/Here is what the course notes say/)).toBeVisible({
+    timeout: NAV_TIMEOUT,
+  });
+  await expect(page.getByRole("complementary", { name: "Why this answer" })).toBeVisible();
+  for (const height of [900, 500]) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.mouse.wheel(0, 4000);
+    await page.evaluate(() => window.scrollTo(0, 100_000));
+    const m = await page.evaluate(() => ({
+      y: window.scrollY,
+      doc: document.documentElement.scrollHeight,
+      view: window.innerHeight,
+    }));
+    expect(m.y).toBe(0);
+    expect(m.doc).toBeLessThanOrEqual(m.view);
+    await expect(page.locator("#tutor-input")).toBeInViewport();
+  }
+});
+
 test("ask → trace → answer → why panel → report → persists after reload", async ({ page }) => {
   await signInAs(page);
   await page.goto("/app/tutor");

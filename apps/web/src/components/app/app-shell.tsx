@@ -7,7 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { ConceptSearch } from "@/components/app/concept-search";
 import { useMe, useSignOut } from "@/components/app/me-provider";
-import { adminNavFor, MAIN_NAV, type NavItem } from "@/components/app/nav";
+import { adminNavFor, isFullHeightRoute, MAIN_NAV, type NavItem } from "@/components/app/nav";
 import { ThemeSync } from "@/components/app/theme-sync";
 import { UsageMeter } from "@/components/app/usage-meter";
 import { WakingBanner } from "@/components/app/waking-banner";
@@ -218,12 +218,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const adminItems = adminNavFor(me?.role);
+  const fullHeight = isFullHeightRoute(pathname);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-text">
+    <div
+      className={cn(
+        "flex flex-col bg-bg text-text",
+        fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh",
+      )}
+    >
       <ThemeSync />
       <WakingBanner />
-      <div className="flex flex-1">
+      <div className={cn("flex flex-1", fullHeight && "min-h-0")}>
         <aside
           className={cn(
             "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 md:flex",
@@ -304,8 +310,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={cn(
               "w-full flex-1",
               // The tutor is a full-height workspace with its own panels.
-              pathname.startsWith("/app/tutor")
-                ? "min-h-0 overflow-hidden"
+              fullHeight
+                ? "flex min-h-0 flex-col overflow-hidden"
                 : "mx-auto max-w-6xl px-4 py-6 sm:px-6",
             )}
           >

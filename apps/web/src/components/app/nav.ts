@@ -59,3 +59,12 @@ export function adminNavFor(role: keyof typeof RANK | undefined): NavItem[] {
   if (!role) return [];
   return ADMIN_NAV.filter((i) => RANK[role] >= RANK[i.minRole ?? "admin"]);
 }
+
+/**
+ * Routes that fill the viewport with their own scrolling panels (the tutor). The page itself must
+ * not scroll there: the shell is locked to the viewport height so it can never be scrolled past
+ * into a blank area (BUG-076).
+ */
+export function isFullHeightRoute(pathname: string): boolean {
+  return pathname === "/app/tutor" || pathname.startsWith("/app/tutor/");
+}

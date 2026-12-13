@@ -56,7 +56,7 @@ script that writes to a database refuses a non-local host unless you add `--allo
 | `SUPABASE_SERVICE_ROLE_KEY` | service-role / secret key | ask |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | keys | ask |
 | `LLM_PRIMARY_MODEL` | a current Groq chat model id | ask |
-| `LLM_FALLBACK_MODEL`, `LLM_JUDGE_MODEL` | a current Gemini chat model id | ask |
+| `LLM_FALLBACK_MODEL`, `LLM_JUDGE_MODEL` | a current Gemini chat model id. F4 used `gemini-3.5-flash` (checked with a live call; `gemini-2.5-flash` returned 404 "no longer available to new users"). List what a key can use with `GET https://generativelanguage.googleapis.com/v1beta/models` | ask |
 | `EMBEDDING_MODEL` | a current Gemini embedding model that can output 768 dimensions | ask |
 | `SUPABASE_JWT_SECRET` | only if the project still signs tokens with the legacy HS256 secret | dashboard, optional |
 | `GEMINI_API_VERSION` | `v1beta` only if `llm_smoke.py` reports HTTP 400 on the Gemini JSON check | dashboard, optional |
@@ -98,6 +98,10 @@ and not the SQL editor (it does not record which migrations ran).
 3. `npx supabase db push --dry-run` and read the list: it must be exactly the files in
    `supabase/migrations/` (the test-only `supabase/shim/` is never pushed).
 4. `npx supabase db push`.
+   Reality (F4, 2026-12-13): `link` asks for the DB password at an interactive prompt, so an
+   agent or script cannot do it. `npx supabase db push --db-url <session-pooler URL, scheme
+   postgresql://>` needs neither `login` nor `link`, and in an agent run it also needs `--yes`
+   (otherwise it stops with `HostedMutationConsentRequiredError`). Always `--dry-run` first.
 5. Check: Supabase → Table Editor shows `profiles`, `concepts`, `content_chunks`, …;
    Database → Extensions shows `vector` enabled.
 
@@ -117,6 +121,12 @@ and not the SQL editor (it does not record which migrations ran).
    uv run --project apps/api python scripts/seed_vectors.py --allow-remote   # real embeddings; resumable
    unset COGNEXA_ENV_FILE
    ```
+   **Windows note:** if `seed_neo4j.py` fails with `CERTIFICATE_VERIFY_FAILED ... self-signed
+   certificate in chain`, Python's trust store lacks the Aura CA. The server certificate is a
+   normal SSL.com one. Set `SSL_CERT_FILE` to certifi's bundle for that command:
+   `export SSL_CERT_FILE=$(uv run --project apps/api python -c "import certifi;print(certifi.where())")`.
+   (The first cycle check on an empty database prints a harmless "relationship type does not
+   exist" notification.)
    `seed_vectors.py` stops cleanly on free-tier limits; run the same command again later and it
    continues where it stopped (chunks are tracked by content hash).
 3. Keep `.env.production` only as long as you need it, or keep it in the password manager instead.
@@ -126,7 +136,7 @@ and not the SQL editor (it does not record which migrations ran).
 1. Render → **New → Blueprint** → connect the GitHub repo → it finds `render.yaml`.
 2. Fill in every **ask** variable from §2.1. Leave `ALLOWED_ORIGINS` as
    `https://placeholder.invalid` for now if you do not know the Vercel URL yet (step 3.5 fixes it).
-3. **Apply.** The first build takes a few minutes. When it is live, open
+3. **Apply.** (Render gives the service a suffixed URL, e.g. `cognexa-api-v4gm.onrender.com`; use the one shown on the service page.) The first build takes a few minutes. When it is live, open
    `https://<render-url>/health` → `{"status":"ok"}` and `/health/deep` → both dependencies `ok`.
 4. Render → cognexa-api → Logs: read the `production config:` warnings, if any, and fix them in
    Render → cognexa-api → Environment (saving redeploys).

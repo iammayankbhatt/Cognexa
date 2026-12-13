@@ -2,7 +2,7 @@
 .env
 .env.*
 !.env.example
-
+.env.production
 # Node / Next.js
 node_modules/
 .next/

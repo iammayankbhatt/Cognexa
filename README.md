@@ -2,6 +2,8 @@
 
 **A knowledge-graph-grounded AI tutor for Data Structures & Algorithms.**
 
+**Live:** web <https://cognexa-one.vercel.app> · API <https://cognexa-api-v4gm.onrender.com> (free tiers: the first request after a quiet spell can take about a minute).
+
 A student asks *"why does my recursive function crash for big inputs?"* without ever saying "stack". Cognexa maps the question to a concept in a **prerequisite graph** (Neo4j), walks the graph to collect that concept's notes **plus its prerequisites**, and has an LLM answer using only that content. So the answer explains the **call stack** first, the real cause. The same graph powers a **rule-based adaptive recommender** that walks prerequisite edges backwards from a student's weak concepts to the first real gap.
 
 Cognexa is the full product implementation of the B.Tech project *"Towards Agentic GraphRAG: A Knowledge-Graph-Grounded Tutoring System for Adaptive Computer Science Education"* (Team CSE27-125, Graphic Era Hill University). DSA is the first subject; every row carries a `subject_id`, so new subjects are content packs, not code changes.

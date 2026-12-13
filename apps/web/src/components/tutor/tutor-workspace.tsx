@@ -155,7 +155,7 @@ export function TutorWorkspace() {
   const threadError = chat.thread.error;
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0">
+    <div className="flex min-h-0 flex-1">
       {/* thread list: side panel on desktop, drawer on mobile */}
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface md:block">
         <ThreadList activeId={threadId} onSelect={select} />
