@@ -1,44 +1,76 @@
 import type { Metadata } from "next";
 
+import { ContactEmail } from "@/components/marketing/contact-email";
 import { LegalPage } from "@/components/marketing/legal-page";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata: Metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
     <LegalPage
-      title="Terms of use"
-      updated="19 November 2026"
-      intro="By creating an account you agree to these terms. Cognexa is an educational project provided free of charge."
+      title="Terms of Service"
+      updated="13 December 2026"
       sections={[
         {
-          heading: "Educational use",
+          heading: "1. About",
           body: [
-            "Cognexa helps you study Data Structures & Algorithms. It is a learning aid, not a substitute for your course materials, teachers or textbooks.",
+            "Cognexa is a free educational project by team CSE27-125 at Graphic Era Hill University. By using it you agree to these terms.",
           ],
         },
         {
-          heading: "AI answers can be wrong",
+          heading: "2. Use",
           body: [
-            "Answers are written by a language model from the study notes we provide, and they cite the concepts used. They can still contain mistakes or miss nuance. Check important facts against a textbook, and use the report button if an answer looks wrong.",
+            "Use Cognexa for learning. Do not misuse it: no attempts to break, overload or probe the service, bypass limits, access other users' data, or submit unlawful or abusive content.",
           ],
         },
         {
-          heading: "Fair use and limits",
+          heading: "3. Accounts",
           body: [
-            "Each account has a daily and per-minute limit on AI requests, and there is a global daily cap, because we run on free tiers. Do not try to bypass the limits, overload the service, probe it for weaknesses or submit harmful or unlawful content.",
+            "You are responsible for activity on your account. Provide accurate information and sign in only with your own account.",
           ],
         },
         {
-          heading: "Your account",
+          heading: "4. AI answers",
           body: [
-            "Keep your password private. You can delete your account at any time from Settings. We may suspend accounts that abuse the service.",
+            "Tutor answers are generated with AI and course notes and can contain mistakes. Verify important material against textbooks and your instructor. Cognexa is not a substitute for your course.",
           ],
         },
         {
-          heading: "No warranty",
+          heading: "5. Availability",
           body: [
-            "The service is provided as is, without warranties of any kind, and may change, pause or stop without notice. To the extent the law allows, the project team is not liable for losses arising from its use.",
+            "This is a student project running on free hosting. It may be slow, change, or be unavailable at any time, and we give no guarantee of uptime.",
+          ],
+        },
+        {
+          heading: "6. Research",
+          body: [
+            "If you take part in the research study, you will be asked for consent separately. Using Cognexa does not by itself enrol you.",
+          ],
+        },
+        {
+          heading: "7. Intellectual property",
+          body: [
+            "Course notes are summaries written by the team. Cognexa's code and content remain with the team. Do not copy the service for commercial use.",
+          ],
+        },
+        {
+          heading: "8. Disclaimer and liability",
+          body: [
+            "The service is provided as is, without warranties. To the extent allowed by law, the team is not liable for losses from using it.",
+          ],
+        },
+        {
+          heading: "9. Changes and ending",
+          body: [
+            "We may change these terms or end the service. Continued use means you accept the changes.",
+          ],
+        },
+        {
+          heading: "10. Contact",
+          body: [
+            <>
+              <ContactEmail />.
+            </>,
           ],
         },
       ]}

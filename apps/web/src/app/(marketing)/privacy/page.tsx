@@ -1,47 +1,73 @@
 import type { Metadata } from "next";
 
+import { ContactEmail } from "@/components/marketing/contact-email";
 import { LegalPage } from "@/components/marketing/legal-page";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
   return (
     <LegalPage
-      title="Privacy"
-      updated="19 November 2026"
-      intro="Cognexa is a student project. This page says plainly what we collect, who processes it and how you can remove it."
+      title="Privacy Policy"
+      updated="13 December 2026"
+      intro="Cognexa is a student project built at Graphic Era Hill University, Dehradun, by team CSE27-125 (Ansh Karki, Mayank Bhatt, Divyanshi Kaushik, Harshita Pant) under the guidance of Mr. Akash Chauhan. It is a tutoring system for data structures and algorithms and is also used for academic research."
       sections={[
         {
-          heading: "What we store",
+          heading: "1. What we collect",
           body: [
-            "Your email address and display name (through our sign-in provider, Supabase), your chosen theme and experience level, your quiz answers and mastery scores, your tutor conversations and notes, and counts of how many AI requests you make each day.",
-            "We do not use advertising or third-party analytics trackers. Sign-in uses cookies that keep you signed in; a small preference (the colour theme) is also kept in your browser.",
+            "Account data: your email address, and your name and profile picture if you sign in with Google. Learning data: the questions you ask the tutor, your answers to practice questions, your mastery scores per topic, and timestamps of activity. Technical data: basic server logs such as request time and error information. We do not collect payment information, contacts or precise location.",
           ],
         },
         {
-          heading: "AI providers process your questions",
+          heading: "2. How we use it",
           body: [
-            "When you ask the tutor something, the text of your question and the relevant study notes are sent to a large-language-model provider to write the answer. Our primary provider is Groq; if it is unavailable we fall back to Google's Gemini API.",
-            "We do not send your name or email address to these providers. Do not put personal or sensitive information into your questions. Google's free Gemini tier may use prompts and responses to improve its products, so avoid submitting anything you would not want used that way.",
+            "To sign you in, run the tutor, adapt practice questions to your level, and show your progress. With your consent, de-identified learning data may be used in research and reported only in aggregate, for example in a research paper. We do not sell your data and do not show ads.",
           ],
         },
         {
-          heading: "Where it lives",
+          heading: "3. Google sign-in",
           body: [
-            "Account and learning data are stored in a Supabase Postgres database. The concept graph and study notes are stored in a Neo4j database. The website is hosted on Vercel and the API on Render. Each acts as a processor for us under its own terms.",
+            "We receive only your email address, name and profile picture from Google. We do not access your Google Drive, Gmail, contacts or any other Google data.",
           ],
         },
         {
-          heading: "Your controls",
+          heading: "4. Third-party services",
           body: [
-            "Settings, then Your data, lets you download everything we hold about you as a JSON file and permanently delete your account. Deleting your account removes your profile, quiz history, mastery, conversations and notes.",
-            "A small record that an account was deleted (with no personal content) is kept in our audit log so administrators can see that the action happened.",
+            "Your data is processed by: Supabase (authentication and database), Neo4j AuraDB (topic knowledge graph, no personal data), Render (API hosting), Vercel (website hosting), and AI providers Groq and Google Gemini or a local model, which receive your tutor questions and relevant course notes to generate answers. Please do not enter personal or sensitive information in tutor questions.",
           ],
         },
         {
-          heading: "Contact",
+          heading: "5. Retention and deletion",
           body: [
-            "Questions or requests about your data can be sent to the project team listed on the About page.",
+            <>
+              We keep your data while your account exists. To delete your account and data, email{" "}
+              <ContactEmail /> and we will remove it within 30 days. Aggregated, de-identified
+              research results may remain.
+            </>,
+          ],
+        },
+        {
+          heading: "6. Security",
+          body: [
+            "Data is sent over HTTPS and stored with access controls. No system is perfectly secure.",
+          ],
+        },
+        {
+          heading: "7. Children",
+          body: [
+            "Cognexa is intended for university students and is not directed at children under 13.",
+          ],
+        },
+        {
+          heading: "8. Changes",
+          body: ["We may update this policy and will change the date above."],
+        },
+        {
+          heading: "9. Contact",
+          body: [
+            <>
+              <ContactEmail />.
+            </>,
           ],
         },
       ]}
