@@ -2608,4 +2608,5 @@ Engineering: FastAPI + Next.js on free tiers (Render, Vercel, Supabase, Neo4j Au
 - Lighthouse reports in `docs/lighthouse/`; `robots.txt` added (landing SEO 91 -> 100 expected).
 - Auth fixes found live: password reset failed until the Supabase Redirect URL was changed to `.../auth/callback**` (BUG-077, docs/DEPLOYMENT.md §3.6); callback now shows the expired-link message for `otp_expired`.
 - Owner-confirmed on the live site (2026-12-13): email sign-up, password reset, Google login and other-address logins work; the tutor answered with the Why panel and a usage meter (screenshots).
-- Still open: the owner's manual checklist results (quiz mastery change, dashboard/map, quota message, report flag) and (outside-address sign-up, reset, Google, tutor answer, quiz, quota), backup schedule decision, recording results here.
+- Owner-confirmed working live (2026-12-13, no screenshots): quiz with mastery change, dashboard Next best step, Knowledge Map, report flag visible in Admin → Moderation, tutor black-screen gone after hard refresh (BUG-076 closed on the owner's report).
+- Still open: the quota message check (quota set to 1, ask twice) and (outside-address sign-up, reset, Google, tutor answer, quiz, quota), backup schedule decision, recording results here.
