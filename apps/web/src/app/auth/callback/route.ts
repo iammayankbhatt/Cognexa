@@ -13,6 +13,12 @@ export async function GET(request: NextRequest) {
   const next = safeNext(searchParams.get("next"));
   const fail = (reason: string) => NextResponse.redirect(`${origin}/login?error=${reason}`);
 
+  // Supabase sends ?error=...&error_code=otp_expired when a link was already used (mail
+  // scanners often open links first) or has timed out.
+  const errorCode = searchParams.get("error_code");
+  if (errorCode === "otp_expired" || errorCode === "flow_state_expired") {
+    return fail("auth_link_expired");
+  }
   if (searchParams.get("error")) return fail("auth_callback_failed");
   if (!code) return fail("auth_callback_failed");
 
