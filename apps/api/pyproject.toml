@@ -52,6 +52,12 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # Test files contain long SQL / Cypher strings; only line length is relaxed there.
 "tests/**" = ["E501"]
+# Evaluation harness files carry long prompt / table strings.
+"../../evaluation/eval_items.py" = ["E501"]
+"../../evaluation/judge_metrics.py" = ["E501"]
+"../../evaluation/make_configs.py" = ["E501"]
+"../../evaluation/matrix_report.py" = ["E501"]
+"../../evaluation/study_stats.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

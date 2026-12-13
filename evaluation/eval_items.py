@@ -69,7 +69,8 @@ def build(items: list[dict[str, Any]], seed: int = SEED) -> dict[str, Any]:
         "method": __doc__.split("\n\n")[0],
         "testset": str(TESTSET.relative_to(REPO)),
         "others_order": order,
-        "category_counts": {k: counts(v) for k, v in sets.items()} | {"others_order": counts(order)},
+        "category_counts": {k: counts(v) for k, v in sets.items()}
+        | {"others_order": counts(order)},
         "sets": sets,
     }
 

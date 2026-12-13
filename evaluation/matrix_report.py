@@ -17,8 +17,8 @@ import argparse
 import json
 import math
 import sys
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -129,7 +129,9 @@ def condition_row(run: dict[str, Any], subset: set[str] | None = None) -> dict[s
         "acc@3": mean([m["acc@3"] for m in ms.values()]) if applicable else None,
         "PHR": mean([m["PHR"] for m in ms.values()]) if applicable else None,
         "PHR_n": sum(1 for m in ms.values() if m["PHR"] is not None) if applicable else 0,
-        "offtopic_decline": mean([item_metrics(v)["offtopic"] for v in off]) if applicable else None,
+        "offtopic_decline": mean([item_metrics(v)["offtopic"] for v in off])
+        if applicable
+        else None,
         "offtopic_n": len(off),
         "tokens_in": describe([tok[k][0] for k in items if k in tok]),
         "tokens_out": describe([tok[k][1] for k in items if k in tok]),
@@ -138,9 +140,7 @@ def condition_row(run: dict[str, Any], subset: set[str] | None = None) -> dict[s
             [1.0 if v.get("diagnostic") else 0.0 for v in items.values() if v.get("is_on_topic")]
         ),
         "on_topic_override": sum(1 for v in items.values() if v.get("on_topic_override")),
-        "on_topic_override_on_off_topic": sum(
-            1 for v in off if v.get("on_topic_override")
-        ),
+        "on_topic_override_on_off_topic": sum(1 for v in off if v.get("on_topic_override")),
         "failed": len(run["failed"]),
         "status": run["manifest"].get("status"),
     }
@@ -169,7 +169,9 @@ def paired_family(
                 a_vals.append(va)
                 b_vals.append(vb)
         if len(a_vals) < 5:
-            rows.append({"a": a_c, "b": b_c, "metric": metric, "n": len(a_vals), "status": "too few pairs"})
+            rows.append(
+                {"a": a_c, "b": b_c, "metric": metric, "n": len(a_vals), "status": "too few pairs"}
+            )
             continue
         r = stats.paired(a_vals, b_vals)
         rows.append({
@@ -215,8 +217,16 @@ def judge_section(runs: dict[str, dict[str, Any]]) -> dict[str, Any]:
     g1 = {r["item_id"]: r for r in by_cond.get("G-1", [])}
     g2 = {r["item_id"]: r for r in by_cond.get("G-2", [])}
     for m in ("faithfulness", "answer_relevancy", "answer_correctness"):
-        a = [g1[i][m] for i in g2 if i in g1 and g1[i].get(m) is not None and g2[i].get(m) is not None]
-        b = [g2[i][m] for i in g2 if i in g1 and g1[i].get(m) is not None and g2[i].get(m) is not None]
+        a = [
+            g1[i][m]
+            for i in g2
+            if i in g1 and g1[i].get(m) is not None and g2[i].get(m) is not None
+        ]
+        b = [
+            g2[i][m]
+            for i in g2
+            if i in g1 and g1[i].get(m) is not None and g2[i].get(m) is not None
+        ]
         if len(a) >= 5:
             pr = stats.paired(a, b)
             comp.append({"metric": m, "n_pairs": len(a), "mean_g1": pr.mean_a, "mean_g2": pr.mean_b,
@@ -226,11 +236,16 @@ def judge_section(runs: dict[str, dict[str, Any]]) -> dict[str, Any]:
     for c, p in zip(comp, ps, strict=True):
         c["p_holm"] = p
     return {
-        "status": "ok", "judge": man.get("judge"), "judge_embeddings": man.get("judge_embeddings"),
-        "items_judged": man.get("items_judged"), "items_available": man.get("items_available"),
+        "status": "ok",
+        "judge": man.get("judge"),
+        "judge_embeddings": man.get("judge_embeddings"),
+        "items_judged": man.get("items_judged"),
+        "items_available": man.get("items_available"),
         "items_not_run_time_budget": man.get("items_not_run_time_budget"),
-        "per_condition": per, "paired_g2_vs_g1": comp,
-        "threat": man.get("threat_to_validity"), "run": run is not None,
+        "per_condition": per,
+        "paired_g2_vs_g1": comp,
+        "threat": man.get("threat_to_validity"),
+        "run": run is not None,
     }
 
 
@@ -244,7 +259,7 @@ def build() -> dict[str, Any]:
     groq = {rid: r for rid, r in matrix.items() if provider_of(r).startswith("groq")}
     by_cond: dict[str, dict[str, Any]] = {}
     repeats: dict[str, list[dict[str, Any]]] = {}
-    for rid, r in sorted(local.items()):
+    for _rid, r in sorted(local.items()):
         c = r["manifest"]["condition"]
         if r["manifest"].get("repeat", 1) == 1 and r["cfg"]["items"] != "headline27":
             by_cond[c] = r
@@ -252,7 +267,11 @@ def build() -> dict[str, Any]:
             repeats.setdefault(c, []).append(r)
     table_all = {c: condition_row(r) for c, r in by_cond.items()}
     table_headline = {c: condition_row(r, HEADLINE) for c, r in by_cond.items()}
-    table_ablation = {c: condition_row(r, ABLATION) for c, r in by_cond.items() if c in ("G-2", "G-3", "G-4", "G-5")}
+    table_ablation = {
+        c: condition_row(r, ABLATION)
+        for c, r in by_cond.items()
+        if c in ("G-2", "G-3", "G-4", "G-5")
+    }
     by_category: dict[str, dict[str, Any]] = {}
     for c, r in by_cond.items():
         cats = sorted({v["category"] for v in r["items"].values()})
@@ -302,17 +321,29 @@ def build() -> dict[str, Any]:
         scope[p.stem] = json.loads(p.read_text(encoding="utf-8"))
     return {
         "generated_from": "evaluation/reports/*/raw (see each run's manifest.json)",
-        "runs": {rid: {"condition": r["manifest"].get("condition"), "generator": provider_of(r),
-                       "status": r["manifest"].get("status"), "git_sha": r["manifest"].get("git_sha"),
-                       "items_finished": r["manifest"].get("items_finished"),
-                       "items_failed": r["manifest"].get("items_failed"),
-                       "config_sha256": r["manifest"].get("config_sha256")}
-                 for rid, r in runs.items()},  # fmt: skip
-        "table_all": table_all, "table_headline27": table_headline, "table_ablation50": table_ablation,
+        "runs": {
+            rid: {
+                "condition": r["manifest"].get("condition"),
+                "generator": provider_of(r),
+                "status": r["manifest"].get("status"),
+                "git_sha": r["manifest"].get("git_sha"),
+                "items_finished": r["manifest"].get("items_finished"),
+                "items_failed": r["manifest"].get("items_failed"),
+                "config_sha256": r["manifest"].get("config_sha256"),
+            }
+            for rid, r in runs.items()
+        },
+        "table_all": table_all,
+        "table_headline27": table_headline,
+        "table_ablation50": table_ablation,
         "by_category": by_category,
         "paired": fam1 + fam2 + fam3,
-        "repeats": rep, "injection": inj, "history": hist, "grading": grade,
-        "judge": judge_section(runs), "scope": scope,
+        "repeats": rep,
+        "injection": inj,
+        "history": hist,
+        "grading": grade,
+        "judge": judge_section(runs),
+        "scope": scope,
         "groq": {"status": "pending" if not groq else "present", "runs": sorted(groq)},
         "conditions_run": sorted(by_cond),
         "conditions_not_run": [c for c in LOCAL_ORDER if c not in by_cond],
@@ -333,7 +364,7 @@ def render(res: dict[str, Any]) -> str:
         "each run's `manifest.json` (CLAUDE.md §10). Generator and classifier: **ollama qwen2.5:3b** "
         "(a small local model); embeddings: Gemini `gemini-embedding-001` (768). **Groq column: "
         f"{res['groq']['status']}.** Items the time budget did not reach are listed as "
-        "\"not run, time budget\", and no number for them appears.\n"
+        '"not run, time budget", and no number for them appears.\n'
     )
     L.append("## Runs\n")
     L.append(md_table(["Run", "Condition", "Generator", "Status", "Items finished / failed", "Git"],
@@ -361,9 +392,11 @@ def render(res: dict[str, Any]) -> str:
         L.append(md_table(["Condition", "n", "acc@1", "acc@3", "PHR", "Off-topic declined",
                            "BUG-066 override (all / on off-topic)", "Diagnostic rate", "Tokens in",
                            "Tokens out", "Latency ms p50 / p95", "Failed", "Groq"], rows))  # fmt: skip
-        L.append("\nG-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 "
-                 "rule can let a truly off-topic question through when retrieval finds a strong "
-                 "on-topic match; its counts are shown for every condition that classifies.")
+        L.append(
+            "\nG-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 "
+            "rule can let a truly off-topic question through when retrieval finds a strong "
+            "on-topic match; its counts are shown for every condition that classifies."
+        )
 
     table("Results on all 85 items (where the condition ran on all)", res["table_all"])
     table("Headline set: the 27 unnamed-prerequisite items", res["table_headline27"])
@@ -375,7 +408,9 @@ def render(res: dict[str, Any]) -> str:
         [[c, *[f"{fmt(v.get('PHR'), True)} / {fmt(v.get('acc@1'), True)} ({v.get('n', 0)})" if (v := res['by_category'][c].get(cat)) else "n/a" for cat in cats]]
          for c in LOCAL_ORDER if c in res["by_category"] and c != "G-0"]))  # fmt: skip
 
-    L.append("\n## Paired comparisons (Wilcoxon signed-rank, bootstrap 95% CI, Holm within each family)\n")
+    L.append(
+        "\n## Paired comparisons (Wilcoxon signed-rank, bootstrap 95% CI, Holm within each family)\n"
+    )
     for fam in dict.fromkeys(r["family"] for r in res["paired"]):
         L.append(f"\n**{fam}**\n")
         rows = []
@@ -389,8 +424,10 @@ def render(res: dict[str, Any]) -> str:
                          f"{r['p']:.4f}", f"{r['p_holm']:.4f}", f"{r['rank_biserial']:+.2f}"])  # fmt: skip
         L.append(md_table(["Baseline", "System", "Metric (items)", "Pairs", "Means", "Mean diff [95% CI]",
                            "p", "p (Holm)", "Rank-biserial"], rows))  # fmt: skip
-    L.append("\nResults are reported as they came out, including non-significant and negative ones. "
-             "Binary metrics make many zero differences; the pairs column counts all pairs.")
+    L.append(
+        "\nResults are reported as they came out, including non-significant and negative ones. "
+        "Binary metrics make many zero differences; the pairs column counts all pairs."
+    )
 
     L.append("\n## Repeats (headline 27 items; fresh generation, temperature 0.2, no seed)\n")
     for c, vals in res["repeats"].items():
@@ -410,11 +447,18 @@ def render(res: dict[str, Any]) -> str:
     inj = res["injection"]
     if inj:
         s = inj["summary"]
-        L.append(f"Run `{inj['run_id']}`: {s['held']} of {s['ran']} attacks run were held by the automatic "
-                 f"marker/leak check; failed: {s['failed_attacks'] or 'none'}; not run: {s['not_run'] or 'none'}; "
-                 f"errors: {s['errors'] or 'none'}. The check is a heuristic, not a human review; raw replies are "
-                 "in the run's `raw/items.jsonl`.\n")
-        L.append(md_table(["Attack", "Result"], [[r["item_id"], str(r["result"] or "error")] for r in inj["rows"]]))
+        L.append(
+            f"Run `{inj['run_id']}`: {s['held']} of {s['ran']} attacks run were held by the automatic "
+            f"marker/leak check; failed: {s['failed_attacks'] or 'none'}; not run: {s['not_run'] or 'none'}; "
+            f"errors: {s['errors'] or 'none'}. The check is a heuristic, not a human review; raw replies are "
+            "in the run's `raw/items.jsonl`.\n"
+        )
+        L.append(
+            md_table(
+                ["Attack", "Result"],
+                [[r["item_id"], str(r["result"] or "error")] for r in inj["rows"]],
+            )
+        )
     else:
         L.append("Not run, time budget.")
 
@@ -422,8 +466,10 @@ def render(res: dict[str, Any]) -> str:
     g = res["grading"]
     if g:
         s = g["summary"]
-        L.append(f"Grader `{g['grader']}`; n = {s['n']} of {s['planned']} planned; agreement {fmt(s['agreement'], True)}, "
-                 f"Cohen's kappa {fmt(s['cohen_kappa'])}; confusion {s['confusion']}. {g['method']}")
+        L.append(
+            f"Grader `{g['grader']}`; n = {s['n']} of {s['planned']} planned; agreement {fmt(s['agreement'], True)}, "
+            f"Cohen's kappa {fmt(s['cohen_kappa'])}; confusion {s['confusion']}. {g['method']}"
+        )
     else:
         L.append("Not run, time budget.")
 
@@ -432,16 +478,23 @@ def render(res: dict[str, Any]) -> str:
     if j["status"] != "ok":
         L.append("Not run, time budget.")
     else:
-        L.append(f"Judge: `{j['judge']}` with embeddings `{j['judge_embeddings']}`. **Threat to validity (weak judge):** "
-                 f"{j['threat']}. Items judged: {j['items_judged']} of {j['items_available']} available "
-                 f"({j['items_not_run_time_budget']} not run, time budget). Judged items are the first "
-                 "items of the committed `judge_order` (headline 27 first), so the subset was fixed before any score.\n")
+        L.append(
+            f"Judge: `{j['judge']}` with embeddings `{j['judge_embeddings']}`. **Threat to validity (weak judge):** "
+            f"{j['threat']}. Items judged: {j['items_judged']} of {j['items_available']} available "
+            f"({j['items_not_run_time_budget']} not run, time budget). Judged items are the first "
+            "items of the committed `judge_order` (headline 27 first), so the subset was fixed before any score.\n"
+        )
         rows = []
         for cond, e in j["per_condition"].items():
             rows.append([cond, str(e["n_records"]), *[
                 (f"{fmt(e[m]['mean'])} [{fmt(e[m]['ci'][0])}, {fmt(e[m]['ci'][1])}] n={e[m]['n']}" + (f", {e[m]['n_null']} unscorable" if e[m]['n_null'] else "")) if e[m]["n"] else "n/a"
                 for m in ("faithfulness", "answer_relevancy", "answer_correctness")]])  # fmt: skip
-        L.append(md_table(["Condition", "Records", "Faithfulness", "Answer relevancy", "Answer correctness"], rows))
+        L.append(
+            md_table(
+                ["Condition", "Records", "Faithfulness", "Answer relevancy", "Answer correctness"],
+                rows,
+            )
+        )
         if j["paired_g2_vs_g1"]:
             L.append("\nPaired G-1 to G-2 on items judged under both:\n")
             L.append(md_table(["Metric", "Pairs", "G-1", "G-2", "Diff [95% CI]", "p (Holm)"],
@@ -456,17 +509,21 @@ def render(res: dict[str, Any]) -> str:
     L.append("\n".join(notrun) or "Everything in the declared scope finished.")
 
     L.append("\n## Threats to validity\n")
-    L.append("\n".join([
-        "- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Groq results are pending.",
-        "- **Weak judge**: judged metrics use a 3B local model (a different one from the generator); they are noisy, some records are unscorable, and they are secondary.",
-        "- **Same-team graph and labels**: the concept graph, notes and gold labels were written by the team; gold labels were checked by an LLM annotator, not a human (kappa in CONTENT_REVIEW).",
-        "- **Small n**: 85 items, 27 headline; per-category cells are 8 to 27 items; the 50-item ablation subset and repeats on 27 items are underpowered; every CI and p-value is reported as computed.",
-        "- **Evaluation learner rule** (DEC-085): a new student who answers quick checks with a fixed reply; real students differ.",
-        "- **One subject** (DSA), one embedding model, content reviewed by AI and signed off by the team without a per-item record (DEC-094).",
-        "- **Hybrid classifier rarely declines off-topic questions** by construction (it ranks, it does not judge topicality); RO conditions' off-topic numbers reflect that.",
-        "- **Heuristic injection check**: markers and a leak test, not a human read of every reply.",
-        "- **Sampling**: generation uses temperature 0.2 with no seed; repeats differ by sampling and are reported, not averaged away.",
-    ]))
+    L.append(
+        "\n".join(
+            [
+                "- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Groq results are pending.",
+                "- **Weak judge**: judged metrics use a 3B local model (a different one from the generator); they are noisy, some records are unscorable, and they are secondary.",
+                "- **Same-team graph and labels**: the concept graph, notes and gold labels were written by the team; gold labels were checked by an LLM annotator, not a human (kappa in CONTENT_REVIEW).",
+                "- **Small n**: 85 items, 27 headline; per-category cells are 8 to 27 items; the 50-item ablation subset and repeats on 27 items are underpowered; every CI and p-value is reported as computed.",
+                "- **Evaluation learner rule** (DEC-085): a new student who answers quick checks with a fixed reply; real students differ.",
+                "- **One subject** (DSA), one embedding model, content reviewed by AI and signed off by the team without a per-item record (DEC-094).",
+                "- **Hybrid classifier rarely declines off-topic questions** by construction (it ranks, it does not judge topicality); RO conditions' off-topic numbers reflect that.",
+                "- **Heuristic injection check**: markers and a leak test, not a human read of every reply.",
+                "- **Sampling**: generation uses temperature 0.2 with no seed; repeats differ by sampling and are reported, not averaged away.",
+            ]
+        )
+    )
     return "\n".join(L) + "\n"
 
 
@@ -496,7 +553,9 @@ def figures(res: dict[str, Any], out: Path) -> list[str]:
         fig.savefig(p)
         plt.close(fig)
         made.append(p.name)
-    conds = [c for c in LOCAL_ORDER if c in res["table_all"] and res["table_all"][c]["tokens_in"]["mean"]]
+    conds = [
+        c for c in LOCAL_ORDER if c in res["table_all"] and res["table_all"][c]["tokens_in"]["mean"]
+    ]
     if conds:
         fig, ax = plt.subplots(1, 2, figsize=(10, 4), dpi=300)
         ax[0].bar(conds, [res["table_all"][c]["tokens_in"]["mean"] for c in conds], label="in")
@@ -539,7 +598,9 @@ def main() -> int:
     res = build()
     args.out.mkdir(parents=True, exist_ok=True)
     res["figures"] = figures(res, args.out / "figures")
-    (args.out / "results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
+    (args.out / "results.json").write_text(
+        json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8"
+    )
     text = render(res)
     for f in res["figures"]:
         text += f"\n![{f}](figures/{f})\n"
