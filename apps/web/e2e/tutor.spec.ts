@@ -83,6 +83,21 @@ test("the tutor page does not scroll beyond the viewport (BUG-076 guard)", async
     }));
     expect(m.y).toBe(0);
     expect(m.doc).toBeLessThanOrEqual(m.view);
+    // Even if something makes the page taller, the app must stay pinned to the viewport.
+    await page.evaluate(() => {
+      const pad = document.createElement("div");
+      pad.style.cssText = "height:3000px;width:1px";
+      document.body.appendChild(pad);
+      window.scrollTo(0, 100_000);
+      document.querySelector("main#main")?.scrollTo?.(0, 100_000);
+      document.getElementById("tutor-input")?.focus();
+    });
+    const box = await page.locator("main#main").boundingBox();
+    const top = await page.getByRole("banner").boundingBox();
+    expect(top?.y).toBe(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height + 1);
+    await expect(page.locator("#tutor-input")).toBeInViewport();
+    await page.evaluate(() => document.body.lastElementChild?.remove());
     await expect(page.locator("#tutor-input")).toBeInViewport();
   }
 });

@@ -224,7 +224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div
       className={cn(
         "flex flex-col bg-bg text-text",
-        fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh",
+        fullHeight ? "fixed inset-0 overflow-clip" : "min-h-dvh",
       )}
     >
       <ThemeSync />
@@ -233,6 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside
           className={cn(
             "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 md:flex",
+            fullHeight && "max-h-full",
             collapsed ? "w-16" : "w-60",
           )}
         >
@@ -288,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-4 backdrop-blur">
             <Button
               variant="ghost"
@@ -311,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               "w-full flex-1",
               // The tutor is a full-height workspace with its own panels.
               fullHeight
-                ? "flex min-h-0 flex-col overflow-hidden"
+                ? "flex min-h-0 flex-col overflow-clip"
                 : "mx-auto max-w-6xl px-4 py-6 sm:px-6",
             )}
           >
