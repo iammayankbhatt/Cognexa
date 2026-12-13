@@ -1,0 +1,128 @@
+{
+  "run_id": "20261213-g0-r1",
+  "kind": "eval_matrix",
+  "condition": "G-0",
+  "repeat": 1,
+  "started": "2026-12-13T11:07:55+00:00",
+  "git_sha": "057008b4883bc1409e53d16d3e5d0b6465dad414+dirty",
+  "config": {
+    "run_id": "20261213-g0-r1",
+    "condition": "G-0",
+    "description": "closed book: no retrieval, no classifier",
+    "retrieval_mode": "closed_book",
+    "classifier": null,
+    "traversal": true,
+    "agentic": false,
+    "answer": true,
+    "flags": {
+      "baseline": true
+    },
+    "generator": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "all",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "embeddings",
+    "repeat": 1,
+    "history_turns": 0
+  },
+  "config_file": "evaluation\\configs\\g0-r1.yaml",
+  "config_sha256": "7fa5709f4168833b063f30f9af24657c84ec0572ee92647029c5cb0d51cab12a",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "none (hybrid, no model)",
+    "controller": null,
+    "generator": "ollama:qwen2.5:3b",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "closed_book",
+  "agentic": false,
+  "classifier": null,
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [],
+  "response_cache": false,
+  "replay": {
+    "mode": "embeddings",
+    "store": "evaluation\\replay",
+    "calls_real": 85,
+    "calls_replayed": 0,
+    "tokens_real": 48212,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 85,
+  "item_set": "all",
+  "resumes": [
+    {
+      "git_sha": "057008b4883bc1409e53d16d3e5d0b6465dad414+dirty",
+      "at": "2026-12-13T16:07:47+00:00"
+    }
+  ],
+  "finished": "2026-12-13T16:10:56+00:00",
+  "status": "complete",
+  "items_finished": 85,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 85,
+  "diagnostic_rate": {
+    "n": 0,
+    "rate": null
+  },
+  "post_hoc_notes": [
+    {
+      "added": "2026-12-13 (after the run; the raw records are unchanged)",
+      "note": "Stall: item ts-040 answer call took 15568 s wall clock because the laptop entered sleep on a critical-battery trigger at 16:44:32 IST (event 42, reason Battery); the in-flight Ollama request completed at 21:03:56 after a power-source change at 21:03:50 (Ollama log: POST /api/chat 200 in 4h19m20s). One call, attempts=1, no restart; 375 output tokens, a complete generation (the answer ends normally). Latency excluded from latency statistics; answer kept for accuracy and quality metrics. Stage 2 budget: see scope file (5 h wall clock exhausted by the two stalls, so resumed under scripts/eval_supervise.py with --budget-hours 11; compute used before the resume was about 68 min)."
+    }
+  ]
+}

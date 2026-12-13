@@ -1,0 +1,125 @@
+{
+  "run_id": "20261213-g3",
+  "kind": "eval_matrix",
+  "condition": "G-3",
+  "repeat": 1,
+  "started": "2026-12-13T16:23:11+00:00",
+  "git_sha": "057008b4883bc1409e53d16d3e5d0b6465dad414+dirty",
+  "config": {
+    "run_id": "20261213-g3",
+    "condition": "G-3",
+    "description": "G-2 with the hybrid (non-LLM) classifier",
+    "retrieval_mode": "graphrag",
+    "classifier": "hybrid",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "ablation50",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "embeddings",
+    "repeat": 1,
+    "history_turns": 0
+  },
+  "config_file": "evaluation\\configs\\g3.yaml",
+  "config_sha256": "3af58c4e56b05f02a2f114f814ad2b56e9be5df32b524ca0319a02fc5e075983",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "none (hybrid, no model)",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "hybrid",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "embeddings",
+    "store": "evaluation\\replay",
+    "calls_real": 100,
+    "calls_replayed": 0,
+    "tokens_real": 213369,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 50,
+  "item_set": "ablation50",
+  "finished": "2026-12-13T16:46:15+00:00",
+  "status": "complete",
+  "items_finished": 50,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 50,
+  "diagnostic_rate": {
+    "n": 50,
+    "rate": 0.56
+  }
+}

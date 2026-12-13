@@ -1,0 +1,125 @@
+{
+  "run_id": "20261213-g2-r3",
+  "kind": "eval_matrix",
+  "condition": "G-2",
+  "repeat": 3,
+  "started": "2026-12-13T17:44:29+00:00",
+  "git_sha": "386e0b4ca94d448ffbed9ac6167ba23df2ee5189+dirty",
+  "config": {
+    "run_id": "20261213-g2-r3",
+    "condition": "G-2",
+    "description": "repeat 3",
+    "retrieval_mode": "graphrag",
+    "classifier": "llm",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "headline27",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "embeddings",
+    "repeat": 3,
+    "history_turns": 0
+  },
+  "config_file": "evaluation\\configs\\g2-r3.yaml",
+  "config_sha256": "c8bdb2d879a0478512c1001f9977032bfefada54bcb889df46ecd4f93d8a4f6e",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "llm",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "embeddings",
+    "store": "evaluation\\replay",
+    "calls_real": 77,
+    "calls_replayed": 0,
+    "tokens_real": 145074,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 27,
+  "item_set": "headline27",
+  "finished": "2026-12-13T17:51:43+00:00",
+  "status": "complete",
+  "items_finished": 27,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 27,
+  "diagnostic_rate": {
+    "n": 27,
+    "rate": 0.5185185185185185
+  }
+}

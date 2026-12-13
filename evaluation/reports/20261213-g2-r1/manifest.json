@@ -1,0 +1,131 @@
+{
+  "run_id": "20261213-g2-r1",
+  "kind": "eval_matrix",
+  "condition": "G-2",
+  "repeat": 1,
+  "started": "2026-12-13T08:42:18+00:00",
+  "git_sha": "c452037e7edd0936d8e1bdc8851ddda9175e889f+dirty",
+  "config": {
+    "run_id": "20261213-g2-r1",
+    "condition": "G-2",
+    "description": "full GraphRAG: LLM classifier, traversal, agentic step, F2 provisional flags",
+    "retrieval_mode": "graphrag",
+    "classifier": "llm",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "all",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "embeddings",
+    "repeat": 1,
+    "history_turns": 0
+  },
+  "config_file": "evaluation\\configs\\g2-r1.yaml",
+  "config_sha256": "90f049325734011dc175dc7385206efeff3c537f57ea257b7974acd9c6006d66",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "ollama:qwen2.5:3b",
+    "controller": "ollama:qwen2.5:3b",
+    "generator": "ollama:qwen2.5:3b",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "llm",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "embeddings",
+    "store": "evaluation\\replay",
+    "calls_real": 214,
+    "calls_replayed": 0,
+    "tokens_real": 385675,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 85,
+  "item_set": "all",
+  "finished": "2026-12-13T10:44:30+00:00",
+  "status": "complete",
+  "items_finished": 85,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 85,
+  "diagnostic_rate": {
+    "n": 79,
+    "rate": 0.379746835443038
+  },
+  "post_hoc_notes": [
+    {
+      "added": "2026-12-13 (after the run; the raw records are unchanged)",
+      "note": "Stall: item ts-005 controller call took 4988 s wall clock (item latency 5014 s) because the laptop entered sleep on a critical-battery trigger at 14:15:15 IST (Kernel-Power event 42, reason Battery) and the in-flight Ollama request completed only after a power-source change at 15:38:20 (Ollama log: POST /api/chat 200 in 1h23m0s). One call, attempts=1, no restart; the controller call produced 77 output tokens and the answer call 146 tokens, so both are complete generations. Latency of this item is excluded from latency statistics; the answer stays in accuracy and quality metrics."
+    }
+  ]
+}

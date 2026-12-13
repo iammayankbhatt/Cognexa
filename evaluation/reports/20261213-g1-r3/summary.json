@@ -1,0 +1,109 @@
+{
+  "items": 27,
+  "failed": 0,
+  "calls": 27,
+  "calls_with_reported_usage": 27,
+  "tokens_in": {
+    "n": 27,
+    "mean": 2387.1481481481483,
+    "median": 2562.0,
+    "p95": 3633.0
+  },
+  "tokens_out": {
+    "n": 27,
+    "mean": 259.85185185185185,
+    "median": 222.0,
+    "p95": 566.0
+  },
+  "tokens_total": {
+    "n": 27,
+    "mean": 2647.0,
+    "median": 2714.0,
+    "p95": 3935.0
+  },
+  "est_tokens_in": {
+    "n": 27,
+    "mean": 2313.222222222222,
+    "median": 2314.0,
+    "p95": 3370.0
+  },
+  "cached_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 27,
+    "mean": 6292.481481481482,
+    "median": 6016.0,
+    "p95": 11938.0
+  },
+  "model_latency_ms": {
+    "n": 27,
+    "mean": 6074.407407407408,
+    "median": 5829.0,
+    "p95": 11750.0
+  },
+  "tokens_real": {
+    "n": 27,
+    "mean": 2647.0,
+    "median": 2714.0,
+    "p95": 3935.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 27,
+      "tokens_in": {
+        "n": 27,
+        "mean": 2387.1481481481483,
+        "median": 2562.0,
+        "p95": 3633.0
+      },
+      "tokens_out": {
+        "n": 27,
+        "mean": 259.85185185185185,
+        "median": 222.0,
+        "p95": 566.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.8888888888888888
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 0.4444444444444444
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "answered": 27
+  },
+  "retrieval_metrics_applicable": true
+}

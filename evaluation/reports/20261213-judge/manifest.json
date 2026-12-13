@@ -1,0 +1,47 @@
+{
+  "run_id": "20261213-judge",
+  "kind": "ragas_judge",
+  "started": "2026-12-13T18:25:11+00:00",
+  "git_sha": "386e0b4ca94d448ffbed9ac6167ba23df2ee5189+dirty",
+  "config_file": "evaluation\\configs\\judge.yaml",
+  "config_sha256": "81ddb93ef38695cc6955faf97a6899f842586b60c821e215db7932a359f0eb9e",
+  "pipeline_check_only": false,
+  "judge": "ollama:llama3.2:3b",
+  "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+  "judged_runs": {
+    "20261213-g0-r1": {
+      "generator": "ollama:qwen2.5:3b"
+    },
+    "20261213-g1-r1": {
+      "generator": "ollama:qwen2.5:3b"
+    },
+    "20261213-g2-r1": {
+      "generator": "ollama:qwen2.5:3b"
+    }
+  },
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "answer_correctness"
+  ],
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "seed": null,
+  "implementation": "evaluation/judge_metrics.py: RAGAs-style single-call versions (ragas.evaluate hung with a local judge, see that module)",
+  "order": "judge_order",
+  "items_available": 85,
+  "threat_to_validity": "weak judge: a 3B local model scores answers written by a 3B local model; scores are secondary and noisy",
+  "faithfulness_note": "not computed for G-0 (no retrieved context)",
+  "budget_hours": 3,
+  "finished": "2026-12-13T20:59:55+00:00",
+  "records": 255,
+  "items_judged": 85,
+  "items_not_run_time_budget": 0,
+  "errors": 1,
+  "null_scores": {
+    "faithfulness": 6,
+    "answer_relevancy": 68,
+    "answer_correctness": 1
+  },
+  "seconds_total": 9283
+}

@@ -1,0 +1,109 @@
+{
+  "items": 27,
+  "failed": 0,
+  "calls": 27,
+  "calls_with_reported_usage": 27,
+  "tokens_in": {
+    "n": 27,
+    "mean": 1463.7407407407406,
+    "median": 1463.0,
+    "p95": 1518.0
+  },
+  "tokens_out": {
+    "n": 27,
+    "mean": 115.0,
+    "median": 122.0,
+    "p95": 167.0
+  },
+  "tokens_total": {
+    "n": 27,
+    "mean": 1578.7407407407406,
+    "median": 1584.0,
+    "p95": 1649.0
+  },
+  "est_tokens_in": {
+    "n": 27,
+    "mean": 1636.037037037037,
+    "median": 1635.0,
+    "p95": 1700.0
+  },
+  "cached_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 27,
+    "mean": 4443.481481481482,
+    "median": 4422.0,
+    "p95": 7547.0
+  },
+  "model_latency_ms": {
+    "n": 27,
+    "mean": 4288.925925925926,
+    "median": 4281.0,
+    "p95": 7452.0
+  },
+  "tokens_real": {
+    "n": 27,
+    "mean": 1578.7407407407406,
+    "median": 1584.0,
+    "p95": 1649.0
+  },
+  "by_role": {
+    "classifier": {
+      "calls": 27,
+      "tokens_in": {
+        "n": 27,
+        "mean": 1463.7407407407406,
+        "median": 1463.0,
+        "p95": 1518.0
+      },
+      "tokens_out": {
+        "n": 27,
+        "mean": 115.0,
+        "median": 122.0,
+        "p95": 167.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.6666666666666666
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.7407407407407407
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 0.8888888888888888
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 4,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "answered": 0
+  },
+  "retrieval_metrics_applicable": true
+}

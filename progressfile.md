@@ -242,8 +242,9 @@
 ### F5 — Evaluation matrix (local, qwen2.5:3b) — state 2026-12-13
 - [x] Harness, configs, queue committed and frozen: tag `eval-freeze` = `c452037` (CI green)
 - [x] Stage 1 RO-1/2/3 complete (85/85 each), raw in `evaluation/reports/20261213-ro{1,2,3}/`
-- [ ] Stage 2 generation queue running (see `scripts/eval_queue.py --stage 2 --status`); deadline 5 h wall clock from 14:12 IST, resume = same command
-- [ ] Stage 3 judge (llama3.2:3b, 3 h), Stage 5 report (`evaluation/matrix_report.py`)
+- [x] Stage 2 generation queue complete: G-0/G-1/G-2 85 items; injection 15 attacks; history on/off; G-3/G-4/G-5 on the 50-item set; G-1/G-2 repeats on the 27 headline items; grading 138; no failed items (budget raised to 11 h after two laptop-sleep stalls, DEC-099, BUG-080)
+- [x] Stage 3 judge complete: 85 of 85 items, llama3.2:3b, 9283 s; some answer-relevancy scores unscorable (reported)
+- [x] Stage 5 report: `evaluation/reports/20261213-final/README.md` (index `evaluation/reports/LATEST.md`), local only, Groq column "pending"
 - [ ] Groq batch: pending, docs/GROQ_BATCH.md (not run; waits for the user)
 
 ### F1 — Local LLM (Ollama) and provider toggle

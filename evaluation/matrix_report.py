@@ -543,7 +543,7 @@ def render(res: dict[str, Any]) -> str:
     notrun = []
     for name, sc in res["scope"].items():
         for cfg, outcome in sc.get("outcome", {}).items():
-            if not str(outcome).startswith("complete"):
+            if str(outcome).startswith(("not run", "partial")):
                 notrun.append(f"- `{name}`: {cfg}: {outcome}")
     L.append("\n".join(notrun) or "Everything in the declared scope finished.")
 

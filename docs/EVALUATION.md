@@ -22,6 +22,10 @@ Also: three repeats of G-1 and G-2 (headline set), the 15-attack injection suite
 
 Item sets (`evaluation/eval_items.py`, seed 2026, fixed before any run): `headline27` (the 27 unnamed-prerequisite items), `ablation50` (headline + 23 seeded, category-stratified), `groq55` (headline + 28), and `judge_order` (headline first, then the seeded stratified order). Metrics: concept accuracy@1 and @3, prerequisite hit rate (PHR: the retrieved context holds a chunk from every gold prerequisite), off-topic decline, tokens by role, latency, failures.
 
+## Where the results are
+
+[evaluation/reports/LATEST.md](../evaluation/reports/LATEST.md) points to the latest report. No number is copied into this file by hand.
+
 ## Reproducing a run
 
 Everything that defines a run is a config in `evaluation/configs/*.yaml` (made by `evaluation/make_configs.py`, committed before the run, copied with its SHA-256 into the manifest). Needs the local stack (`docker compose up -d`, Neo4j seeded and the content seeded with `scripts/seed_*.py`), Ollama with `qwen2.5:3b`, `llama3.2:3b` and `nomic-embed-text`, and a `GEMINI_API_KEY` for embeddings (replay-cached in `evaluation/replay/gemini/`).

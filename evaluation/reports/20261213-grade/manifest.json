@@ -1,0 +1,58 @@
+{
+  "run_id": "20261213-grade",
+  "kind": "grading_agreement",
+  "condition": "GRADE",
+  "started": "2026-12-13T18:03:34+00:00",
+  "git_sha": "386e0b4ca94d448ffbed9ac6167ba23df2ee5189+dirty",
+  "config": {
+    "run_id": "20261213-grade",
+    "condition": "GRADE",
+    "description": "short-answer grader vs the answer key",
+    "retrieval_mode": "graphrag",
+    "classifier": "llm",
+    "traversal": true,
+    "agentic": false,
+    "answer": true,
+    "flags": {
+      "baseline": true
+    },
+    "generator": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "all",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "embeddings",
+    "repeat": 1,
+    "history_turns": 0,
+    "kind": "grading",
+    "grader": {
+      "provider": "ollama",
+      "model": "llama3.2:3b"
+    }
+  },
+  "config_sha256": "1b777f2be40f265930cd782d2180fa89c692cd39250fafb11f3b709cdc1ae7ed",
+  "grader": "ollama:llama3.2:3b",
+  "pipeline_check_only": false,
+  "method": "key-correct = the question's own reference answer; key-incorrect = the reference answer of another concept's question (an easy negative, so agreement is an upper bound); judged correct when score >= 0.999",
+  "items_planned": 138,
+  "finished": "2026-12-13T18:18:07+00:00",
+  "status": "complete",
+  "summary": {
+    "n": 138,
+    "planned": 138,
+    "errors": 0,
+    "agreement": 0.9855072463768116,
+    "cohen_kappa": 0.9710144927536233,
+    "confusion": {
+      "tp": 69,
+      "fn": 0,
+      "fp": 2,
+      "tn": 67
+    }
+  }
+}
