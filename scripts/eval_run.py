@@ -48,6 +48,7 @@ for _p in (REPO, REPO / "scripts"):
         sys.path.insert(0, str(_p))
 
 import token_profile as tp  # noqa: E402  (shared helpers: records, options, git, replay log)
+from evaluation.call_guard import GuardedLLM  # noqa: E402
 from evaluation.injection import (  # noqa: E402
     ATTACKS,
     LEAK_ATTACKS,
@@ -186,6 +187,7 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
         embedder = ReplayEmbeddings(embedder, store, "record")
         if replay == "all":
             llm = router_for([ReplayProvider(p, store, "record") for p in llm.providers], settings)
+    llm = GuardedLLM(llm, raw / "stalls.jsonl")
     fake = any(p.name == "fake" for p in llm.providers)
 
     mode = cfg["retrieval_mode"]  # graphrag | plain_rag | closed_book
@@ -467,7 +469,7 @@ async def run_injection(cfg: dict[str, Any], args: argparse.Namespace) -> int:
         update=tp.ROUTER_PATIENCE
     )
     options = make_options(cfg, TutorOptions.from_settings(settings))
-    llm = build_router(settings)
+    llm = GuardedLLM(build_router(settings), raw / "stalls.jsonl")
     embedder: Any = ReplayEmbeddings(get_embedding_provider(settings), ReplayStore(REPLAY, run_id))
     driver = create_driver(settings)
     pipeline = TutorPipeline(
@@ -576,7 +578,7 @@ async def run_grading(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     settings = tp.override_providers(Settings(), provider_args(cfg, "grader")).model_copy(
         update=tp.ROUTER_PATIENCE
     )
-    llm = build_router(settings)
+    llm = GuardedLLM(build_router(settings), raw / "stalls.jsonl")
     out_path = raw / "items.jsonl"
     done = {str(r["item_id"]) for r in tp.read_jsonl(out_path) if not r.get("error")}
     manifest: dict[str, Any] = {

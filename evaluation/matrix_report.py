@@ -47,6 +47,9 @@ LOCAL_ORDER = ["RO-1", "RO-2", "RO-3", "G-0", "G-1", "G-2", "G-3", "G-4", "G-5"]
 RETRIEVAL_METRICS = ("acc@1", "acc@3", "PHR")
 
 
+STALL_MS = 300_000  # an item slower than 5 min is a stall (laptop sleep), not model speed
+
+
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -121,7 +124,12 @@ def condition_row(run: dict[str, Any], subset: set[str] | None = None) -> dict[s
     applicable = cond != "G-0"
     ms = {k: item_metrics(v) for k, v in items.items()}
     tok = per_item_tokens(run)
-    lat = [float(v.get("latency_ms") or 0) for v in items.values()]
+    lat = [
+        float(v.get("latency_ms") or 0)
+        for v in items.values()
+        if float(v.get("latency_ms") or 0) <= STALL_MS
+    ]
+    stalled = sorted(k for k, v in items.items() if float(v.get("latency_ms") or 0) > STALL_MS)
     off = [v for v in items.values() if v["category"] == "off_topic"]
     row: dict[str, Any] = {
         "n": len(items),
@@ -136,6 +144,8 @@ def condition_row(run: dict[str, Any], subset: set[str] | None = None) -> dict[s
         "tokens_in": describe([tok[k][0] for k in items if k in tok]),
         "tokens_out": describe([tok[k][1] for k in items if k in tok]),
         "latency_ms": describe(lat),
+        "latency_n": len(lat),
+        "latency_excluded": stalled,
         "diagnostic_rate": mean(
             [1.0 if v.get("diagnostic") else 0.0 for v in items.values() if v.get("is_on_topic")]
         ),
@@ -333,6 +343,17 @@ def build() -> dict[str, Any]:
             }
             for rid, r in runs.items()
         },
+        "latency_outliers": [
+            {
+                "run": rid,
+                "condition": r["manifest"].get("condition"),
+                "item_id": k,
+                "seconds": round(float(v.get("latency_ms") or 0) / 1000),
+            }
+            for rid, r in sorted(runs.items())
+            for k, v in sorted(r["items"].items())
+            if float(v.get("latency_ms") or 0) > STALL_MS
+        ],
         "table_all": table_all,
         "table_headline27": table_headline,
         "table_ablation50": table_ablation,
@@ -398,6 +419,11 @@ def render(res: dict[str, Any]) -> str:
             "on-topic match; its counts are shown for every condition that classifies."
         )
 
+    L.append(
+        "\nLatency columns exclude stalled items (over 5 minutes); they are listed under "
+        "'Latency outliers' below. Accuracy and quality metrics keep every item whose answer "
+        "is valid.\n"
+    )
     table("Results on all 85 items (where the condition ran on all)", res["table_all"])
     table("Headline set: the 27 unnamed-prerequisite items", res["table_headline27"])
     table("Ablations: fixed 50-item subset (27 headline + 23 seeded)", res["table_ablation50"])
@@ -435,6 +461,19 @@ def render(res: dict[str, Any]) -> str:
         L.append(md_table(["Run", "n", "acc@1", "PHR", "Tokens in (mean)", "Status"],
             [[v["run"], str(v["n"]), fmt(v["acc@1"], True), fmt(v["PHR"], True), fmt(v["tokens_in"], nd=0), str(v["status"])] for v in vals]))  # fmt: skip
         L.append("")
+
+    L.append("## Latency outliers (excluded from every latency statistic)\n")
+    if res["latency_outliers"]:
+        L.append(md_table(["Run", "Condition", "Item", "Duration (s)"],
+            [[o["run"], str(o["condition"]), o["item_id"], str(o["seconds"])] for o in res["latency_outliers"]]))  # fmt: skip
+        L.append(
+            "\nCause (docs/EVALUATION.md, 'Stalls'): the laptop went to sleep on a critical-battery "
+            "trigger while a model call was in flight; the call finished after wake-up. Output "
+            "token counts are normal, so the answers are valid and stay in all accuracy and "
+            "quality metrics. Only their wall-clock latency is meaningless.\n"
+        )
+    else:
+        L.append("None.\n")
 
     L.append("## History check (classifier only, 4 earlier turns, headline 27)\n")
     if res["history"]:

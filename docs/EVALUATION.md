@@ -49,3 +49,7 @@ A single config: `uv run --project apps/api python scripts/eval_run.py --config 
 
 - Content review and gold labels: docs/CONTENT_REVIEW.md. Token optimisation: `evaluation/reports/20261212-token-optimisation/summary.md`.
 - Groq plan and daily resume: docs/GROQ_BATCH.md. User study plan: docs/study/ANALYSIS_PLAN.md.
+
+## Stalls and latency
+
+A laptop that sleeps in the middle of a model call can leave one call hanging for hours. In the first local run two calls stalled this way (ts-005 in G-2: 83 min; ts-040 in G-0: 4 h 19 min) because the laptop slept on a critical-battery trigger; the output was complete and normal. The causes and evidence are in `evaluation/reports/20261213-stage2-notes.md`. The report excludes any item slower than 5 minutes from every latency statistic and lists it as an outlier; accuracy and quality metrics keep it unless the answer itself is invalid. From then on `evaluation/call_guard.py` applies a 5-minute wall-clock timeout per call with one retry, then records the item as failed (`raw/stalls.jsonl`); `scripts/eval_supervise.py` restarts a driver that makes no progress for 15 minutes.
