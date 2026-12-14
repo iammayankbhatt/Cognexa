@@ -207,6 +207,7 @@ def spend() -> dict[str, Any]:
             "tokens_in": s["tokens_in"],
             "tokens_out": s["tokens_out"],
         }
+
     def tot(group: str) -> dict[str, Any]:
         st = cost_cap.status(REPORTS, {**CAP, "group": group, "cap_inr": 0})
         return {k: st[k] for k in ("inr", "usd", "tokens_in", "tokens_out")}
@@ -306,16 +307,41 @@ def render(res: dict[str, Any]) -> list[str]:
                  + ", ".join(f"{rid} {m.get('status')}" for rid, m in j["manifests"].items()) + ".\n")  # fmt: skip
         L.append("\nUnscorable scores, all judged records (a null is an unusable judge reply):\n")
         t = []
-        for who, label in (("gemini", "gemini-3.8-flash on Gemini answers"), ("local", "llama3.2:3b on local answers")):
+        for who, label in (
+            ("gemini", "gemini-3.8-flash on Gemini answers"),
+            ("local", "llama3.2:3b on local answers"),
+        ):
             u = j["unscorable"][who]
-            t.append([label, *[f"{u[m]['null']} / {u[m]['n']} ({mr.fmt(u[m]['rate'], True)})" for m in (*JUDGE_METRICS, "all")]])
-        L.append(mr.md_table(["Judge", "Faithfulness", "Answer relevancy", "Answer correctness", "All scores"], t))
+            t.append(
+                [
+                    label,
+                    *[
+                        f"{u[m]['null']} / {u[m]['n']} ({mr.fmt(u[m]['rate'], True)})"
+                        for m in (*JUDGE_METRICS, "all")
+                    ],
+                ]
+            )
+        L.append(
+            mr.md_table(
+                ["Judge", "Faithfulness", "Answer relevancy", "Answer correctness", "All scores"], t
+            )
+        )
         if j["direction"]:
             L.append("\nDo the two judged comparisons agree in direction (G-2 minus G-1)?\n")
             t = [[d["metric"], f"{d['local']:+.3f} [{d['ci_local'][0]:+.3f}, {d['ci_local'][1]:+.3f}]",
                   f"{d['gemini']:+.3f} [{d['ci_gemini'][0]:+.3f}, {d['ci_gemini'][1]:+.3f}]", d["label"]]
                  for d in j["direction"]]  # fmt: skip
-            L.append(mr.md_table(["Metric", "Local judge (diff [95% CI])", "Gemini judge (diff [95% CI])", "Same direction?"], t))
+            L.append(
+                mr.md_table(
+                    [
+                        "Metric",
+                        "Local judge (diff [95% CI])",
+                        "Gemini judge (diff [95% CI])",
+                        "Same direction?",
+                    ],
+                    t,
+                )
+            )
     s = res["supplementary"]
     L.append(
         "\n## Supplementary sensitivity run (not a replacement): answer limit 2000 on the 27 headline items\n"
