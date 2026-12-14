@@ -415,6 +415,25 @@ GX_JUDGES = {
         ("gx-judge-rest", "the other 58 items, in judge_order", "judge_rest58"),
     )
 }
+# Re-run of the judging after BUG-081 (gemini-3.8-flash rejects thinking level "minimal"; every
+# call of gx-judge-* failed with HTTP 400 and nothing was scored or billed). "low" is the lowest
+# level this model accepts (checked 2026-12-14 with one tiny call: accepted, 0 thinking tokens).
+# New run ids, so the failed runs stay on record. Runs only after the owner's go-ahead.
+# Own spending cap for the re-run judging: Rs 150 (owner's decision_2, recorded in the extra plan
+# file before any call of these runs), group "-gx-judge2".
+GX_JUDGE2_CAP = {**GX_COST_CAP, "group": "-gx-judge2", "cap_inr": 150,
+                 "note": "judging re-run after BUG-081; Rs 150 on top of the extra batch's Rs 180"}  # fmt: skip
+for _k in ("gx-judge-h27", "gx-judge-rest"):
+    _j = GX_JUDGES[_k]
+    GX_JUDGES[_k.replace("judge", "judge2")] = {
+        **_j,
+        "run_id": _j["run_id"].replace("judge", "judge2"),
+        "judge": {**_j["judge"], "thinking_level": "low"},
+        "description": _j["description"] + "; re-run with thinking level low after BUG-081",
+        "cost_cap": GX_JUDGE2_CAP,
+    }
+# the other 58 items are judged only if the 27 headline items produced a valid (complete) run
+GX_JUDGES["gx-judge2-rest"]["requires_complete"] = f"{GX}-judge2-h27"
 
 
 def main() -> None:

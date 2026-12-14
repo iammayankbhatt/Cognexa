@@ -1,0 +1,109 @@
+{
+  "items": 27,
+  "failed": 0,
+  "calls": 27,
+  "calls_with_reported_usage": 27,
+  "tokens_in": {
+    "n": 27,
+    "mean": 2582.4814814814813,
+    "median": 2735.0,
+    "p95": 4057.0
+  },
+  "tokens_out": {
+    "n": 27,
+    "mean": 521.1111111111111,
+    "median": 545.0,
+    "p95": 677.0
+  },
+  "tokens_total": {
+    "n": 27,
+    "mean": 3103.5925925925926,
+    "median": 3236.0,
+    "p95": 4603.0
+  },
+  "est_tokens_in": {
+    "n": 27,
+    "mean": 2313.222222222222,
+    "median": 2314.0,
+    "p95": 3370.0
+  },
+  "cached_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 27,
+    "mean": 4512.888888888889,
+    "median": 4188.0,
+    "p95": 5172.0
+  },
+  "model_latency_ms": {
+    "n": 27,
+    "mean": 4302.333333333333,
+    "median": 4016.0,
+    "p95": 5000.0
+  },
+  "tokens_real": {
+    "n": 27,
+    "mean": 3103.5925925925926,
+    "median": 3236.0,
+    "p95": 4603.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 27,
+      "tokens_in": {
+        "n": 27,
+        "mean": 2582.4814814814813,
+        "median": 2735.0,
+        "p95": 4057.0
+      },
+      "tokens_out": {
+        "n": 27,
+        "mean": 521.1111111111111,
+        "median": 545.0,
+        "p95": 677.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.8888888888888888
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 0.4444444444444444
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "answered": 27
+  },
+  "retrieval_metrics_applicable": true
+}

@@ -1,0 +1,109 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 30,
+  "calls_with_reported_usage": 30,
+  "tokens_in": {
+    "n": 30,
+    "mean": 271.6,
+    "median": 271.5,
+    "p95": 280.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 735.0333333333333,
+    "median": 853.5,
+    "p95": 896.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 1006.6333333333333,
+    "median": 1125.5,
+    "p95": 1171.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 294.3666666666667,
+    "median": 294.5,
+    "p95": 301.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 4741.733333333334,
+    "median": 5085.0,
+    "p95": 6047.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 4736.533333333334,
+    "median": 5085.0,
+    "p95": 5983.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 1006.6333333333333,
+    "median": 1125.5,
+    "p95": 1171.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 30,
+      "tokens_in": {
+        "n": 30,
+        "mean": 271.6,
+        "median": 271.5,
+        "p95": 280.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 735.0333333333333,
+        "median": 853.5,
+        "p95": 896.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 26,
+      "rate": 0.0
+    },
+    "concept_accuracy@3": {
+      "n": 26,
+      "rate": 0.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "off_topic_decline": {
+      "n": 4,
+      "rate": 1.0
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "answered": 30
+  },
+  "retrieval_metrics_applicable": false
+}

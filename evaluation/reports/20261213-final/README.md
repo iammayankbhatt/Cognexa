@@ -23,6 +23,20 @@ Every number below is computed by `evaluation/matrix_report.py` from the raw fil
 | 20261213-groq-g0 | G-0 | groq:openai/gpt-oss-120b | partial: provider daily limit | 3 / 1 | 28b7c00fee |
 | 20261213-groq-g1 | G-1 | groq:openai/gpt-oss-120b | partial: provider daily limit | 0 / 1 | 28b7c00fee |
 | 20261213-groq-g2 | G-2 | groq:openai/gpt-oss-120b | partial: provider daily limit | 7 / 1 | 28b7c00fee |
+| 20261214-gx-ext-g0 | G-0 | gemini:gemini-3.6-flash | complete | 30 / 0 | 0a033398ac |
+| 20261214-gx-ext-g1 | G-1 | gemini:gemini-3.6-flash | complete | 30 / 0 | 0a033398ac |
+| 20261214-gx-ext-g2 | G-2 | gemini:gemini-3.6-flash | complete | 30 / 0 | 0a033398ac |
+| 20261214-gx-g3 | G-3 | gemini:gemini-3.6-flash | complete | 50 / 0 | 0a033398ac |
+| 20261214-gx-g4 | G-4 | gemini:gemini-3.6-flash | complete | 50 / 0 | 0a033398ac |
+| 20261214-gx-g5 | G-5 | gemini:gemini-3.6-flash | complete | 50 / 0 | 0a033398ac |
+| 20261214-gx-jcheck | None | None:None | complete | None / None | 0a033398ac |
+| 20261214-gx-judge-h27 | None | None:None | failed: no scorable judge reply | None / None | 0a033398ac |
+| 20261214-gx-judge-rest | None | None:None | failed: no scorable judge reply | None / None | 0a033398ac |
+| 20261214-gx-judge2-h27 | None | None:None | complete | None / None | 8398e161b6 |
+| 20261214-gx-judge2-rest | None | None:None | complete | None / None | 8398e161b6 |
+| 20261214-gx-supp-g0 | G-0 | gemini:gemini-3.6-flash | complete | 27 / 0 | 0a033398ac |
+| 20261214-gx-supp-g1 | G-1 | gemini:gemini-3.6-flash | complete | 27 / 0 | 0a033398ac |
+| 20261214-gx-supp-g2 | G-2 | gemini:gemini-3.6-flash | complete | 27 / 0 | 0a033398ac |
 | 20261213-hist-off | HIST-OFF | ollama:qwen2.5:3b | complete | 27 / 0 | 057008b488 |
 | 20261213-hist-on | HIST-ON | ollama:qwen2.5:3b | complete | 27 / 0 | 057008b488 |
 | 20261213-inj | INJ | ollama:qwen2.5:3b | None | None / None | 057008b488 |

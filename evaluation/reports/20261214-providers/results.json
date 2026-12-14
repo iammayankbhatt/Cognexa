@@ -1,5 +1,1257 @@
 {
   "generated_from": "evaluation/reports/*/raw (see each run's manifest.json)",
+  "judge_gemini": {
+    "status": "ok",
+    "judge": [
+      "gemini:gemini-3.8-flash"
+    ],
+    "local_judge": "ollama:llama3.2:3b",
+    "unscorable": {
+      "gemini": {
+        "faithfulness": {
+          "null": 8,
+          "n": 170,
+          "rate": 0.047058823529411764
+        },
+        "answer_relevancy": {
+          "null": 0,
+          "n": 255,
+          "rate": 0.0
+        },
+        "answer_correctness": {
+          "null": 0,
+          "n": 255,
+          "rate": 0.0
+        },
+        "all": {
+          "null": 8,
+          "n": 680,
+          "rate": 0.011764705882352941
+        }
+      },
+      "local": {
+        "faithfulness": {
+          "null": 6,
+          "n": 170,
+          "rate": 0.03529411764705882
+        },
+        "answer_relevancy": {
+          "null": 68,
+          "n": 255,
+          "rate": 0.26666666666666666
+        },
+        "answer_correctness": {
+          "null": 1,
+          "n": 255,
+          "rate": 0.00392156862745098
+        },
+        "all": {
+          "null": 75,
+          "n": 680,
+          "rate": 0.11029411764705882
+        }
+      }
+    },
+    "direction": [
+      {
+        "metric": "faithfulness",
+        "local": -0.0038024914607193093,
+        "gemini": -0.00517934446505875,
+        "label": "yes",
+        "ci_local": [
+          -0.060533453887884274,
+          0.05272754671488848
+        ],
+        "ci_gemini": [
+          -0.031076066790352505,
+          0.02133580705009277
+        ]
+      },
+      {
+        "metric": "answer_relevancy",
+        "local": -0.006326248437716831,
+        "gemini": -0.026898786772810244,
+        "label": "yes",
+        "ci_local": [
+          -0.025695773575823797,
+          0.01156531685226663
+        ],
+        "ci_gemini": [
+          -0.04413709509385789,
+          -0.01197488970604781
+        ]
+      },
+      {
+        "metric": "answer_correctness",
+        "local": 0.007478330031211224,
+        "gemini": 0.005056587488234638,
+        "label": "yes",
+        "ci_local": [
+          -0.02425670142551621,
+          0.041075477893481364
+        ],
+        "ci_gemini": [
+          -0.015455063452989951,
+          0.02715419202745639
+        ]
+      }
+    ],
+    "items_judged_gemini": 85,
+    "items_common_with_local": 85,
+    "manifests": {
+      "20261214-gx-judge2-h27": {
+        "status": "complete",
+        "records": 81,
+        "items_judged": 27,
+        "null_scores": {
+          "faithfulness": 0,
+          "answer_relevancy": 0,
+          "answer_correctness": 0
+        },
+        "thinking_level": "low",
+        "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+        "cost": {
+          "usd": 0.3584,
+          "inr": 33.12,
+          "tokens_in": 273715,
+          "tokens_out": 40837,
+          "cap_inr": 150,
+          "reached": false,
+          "pricing": {
+            "group": "-gx-judge2",
+            "usd_per_1m_input": 0.75,
+            "usd_per_1m_output": 3.75,
+            "inr_per_usd": 92.4,
+            "cap_inr": 150,
+            "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+            "price_date": "2026-12-14",
+            "note": "judging re-run after BUG-081; Rs 150 on top of the extra batch's Rs 180"
+          },
+          "this_run": {
+            "usd": 0.3584,
+            "inr": 33.12,
+            "tokens_in": 273715,
+            "tokens_out": 40837,
+            "cap_inr": 150,
+            "reached": false
+          }
+        }
+      },
+      "20261214-gx-judge2-rest": {
+        "status": "complete",
+        "records": 174,
+        "items_judged": 58,
+        "null_scores": {
+          "faithfulness": 8,
+          "answer_relevancy": 0,
+          "answer_correctness": 0
+        },
+        "thinking_level": "low",
+        "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+        "cost": {
+          "usd": 1.0925,
+          "inr": 100.94,
+          "tokens_in": 812189,
+          "tokens_out": 128888,
+          "cap_inr": 150,
+          "reached": false,
+          "pricing": {
+            "group": "-gx-judge2",
+            "usd_per_1m_input": 0.75,
+            "usd_per_1m_output": 3.75,
+            "inr_per_usd": 92.4,
+            "cap_inr": 150,
+            "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+            "price_date": "2026-12-14",
+            "note": "judging re-run after BUG-081; Rs 150 on top of the extra batch's Rs 180"
+          },
+          "this_run": {
+            "usd": 0.734,
+            "inr": 67.83,
+            "tokens_in": 538474,
+            "tokens_out": 88051,
+            "cap_inr": 150,
+            "reached": false
+          }
+        }
+      }
+    },
+    "per_condition": {
+      "gemini": {
+        "G-0": {
+          "n_records": 85,
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8319890821823969,
+            "ci": [
+              0.811578059993375,
+              0.8491592844088394
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6662380713411782,
+            "ci": [
+              0.6491286979715628,
+              0.6828230339303708
+            ]
+          }
+        },
+        "G-1": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.9494397759103641,
+            "ci": [
+              0.9261204481792716,
+              0.969327731092437
+            ]
+          },
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8356784578417339,
+            "ci": [
+              0.8203108602736728,
+              0.8498756212395994
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6715691897305688,
+            "ci": [
+              0.6538253675060347,
+              0.6896094121751563
+            ]
+          }
+        },
+        "G-2": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 77,
+            "n_null": 8,
+            "mean": 0.9464285714285714,
+            "ci": [
+              0.9288033395176252,
+              0.9642857142857143
+            ]
+          },
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8087796710689236,
+            "ci": [
+              0.7860382628900129,
+              0.8287951820691631
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6766257772188035,
+            "ci": [
+              0.6612025638343905,
+              0.6919166177313769
+            ]
+          }
+        }
+      },
+      "local": {
+        "G-0": {
+          "n_records": 85,
+          "answer_relevancy": {
+            "n": 57,
+            "n_null": 28,
+            "mean": 0.7876069269148614,
+            "ci": [
+              0.7654724208258924,
+              0.8075898197195646
+            ]
+          },
+          "answer_correctness": {
+            "n": 84,
+            "n_null": 1,
+            "mean": 0.6551854280531041,
+            "ci": [
+              0.6239443691210325,
+              0.6855195891179438
+            ]
+          }
+        },
+        "G-1": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8899579831932773,
+            "ci": [
+              0.8406162464985995,
+              0.9368207282913166
+            ]
+          },
+          "answer_relevancy": {
+            "n": 64,
+            "n_null": 21,
+            "mean": 0.7798796894080122,
+            "ci": [
+              0.7617728332557288,
+              0.7968778007346233
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6587968302651137,
+            "ci": [
+              0.6293712917907736,
+              0.6861997531566557
+            ]
+          }
+        },
+        "G-2": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 79,
+            "n_null": 6,
+            "mean": 0.9104982921438618,
+            "ci": [
+              0.8693992364878441,
+              0.9472925457102672
+            ]
+          },
+          "answer_relevancy": {
+            "n": 66,
+            "n_null": 19,
+            "mean": 0.7912538142818799,
+            "ci": [
+              0.7752755124800728,
+              0.8082153274270241
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6662751602963249,
+            "ci": [
+              0.6406319634452176,
+              0.6936636008234506
+            ]
+          }
+        }
+      },
+      "gemini_common": {
+        "G-0": {
+          "n_records": 85,
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8319890821823969,
+            "ci": [
+              0.811578059993375,
+              0.8491592844088394
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6662380713411782,
+            "ci": [
+              0.6491286979715628,
+              0.6828230339303708
+            ]
+          }
+        },
+        "G-1": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.9494397759103641,
+            "ci": [
+              0.9261204481792716,
+              0.969327731092437
+            ]
+          },
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8356784578417339,
+            "ci": [
+              0.8203108602736728,
+              0.8498756212395994
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6715691897305688,
+            "ci": [
+              0.6538253675060347,
+              0.6896094121751563
+            ]
+          }
+        },
+        "G-2": {
+          "n_records": 85,
+          "faithfulness": {
+            "n": 77,
+            "n_null": 8,
+            "mean": 0.9464285714285714,
+            "ci": [
+              0.9288033395176252,
+              0.9642857142857143
+            ]
+          },
+          "answer_relevancy": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.8087796710689236,
+            "ci": [
+              0.7860382628900129,
+              0.8287951820691631
+            ]
+          },
+          "answer_correctness": {
+            "n": 85,
+            "n_null": 0,
+            "mean": 0.6766257772188035,
+            "ci": [
+              0.6612025638343905,
+              0.6919166177313769
+            ]
+          }
+        }
+      }
+    },
+    "paired_g2_minus_g1": {
+      "gemini": [
+        {
+          "metric": "faithfulness",
+          "n_pairs": 77,
+          "mean_g1": 0.9516079158936301,
+          "mean_g2": 0.9464285714285714,
+          "mean_diff": -0.00517934446505875,
+          "ci": [
+            -0.031076066790352505,
+            0.02133580705009277
+          ],
+          "p": 0.8479846650644435,
+          "rank_biserial": 0.036036036036036036,
+          "status": "ok",
+          "p_holm": 1.0
+        },
+        {
+          "metric": "answer_relevancy",
+          "n_pairs": 85,
+          "mean_g1": 0.8356784578417339,
+          "mean_g2": 0.8087796710689236,
+          "mean_diff": -0.026898786772810244,
+          "ci": [
+            -0.04413709509385789,
+            -0.01197488970604781
+          ],
+          "p": 0.002906969573194475,
+          "rank_biserial": -0.37181942544459645,
+          "status": "ok",
+          "p_holm": 0.008720908719583425
+        },
+        {
+          "metric": "answer_correctness",
+          "n_pairs": 85,
+          "mean_g1": 0.6715691897305688,
+          "mean_g2": 0.6766257772188035,
+          "mean_diff": 0.005056587488234638,
+          "ci": [
+            -0.015455063452989951,
+            0.02715419202745639
+          ],
+          "p": 0.7407781100832332,
+          "rank_biserial": -0.04131326949384405,
+          "status": "ok",
+          "p_holm": 1.0
+        }
+      ],
+      "local": [
+        {
+          "metric": "faithfulness",
+          "n_pairs": 79,
+          "mean_g1": 0.914300783604581,
+          "mean_g2": 0.9104982921438618,
+          "mean_diff": -0.0038024914607193093,
+          "ci": [
+            -0.060533453887884274,
+            0.05272754671488848
+          ],
+          "p": 0.855878685300822,
+          "rank_biserial": -0.03333333333333333,
+          "status": "ok",
+          "p_holm": 1.0
+        },
+        {
+          "metric": "answer_relevancy",
+          "n_pairs": 54,
+          "mean_g1": 0.7910443300218594,
+          "mean_g2": 0.7847180815841426,
+          "mean_diff": -0.006326248437716831,
+          "ci": [
+            -0.025695773575823797,
+            0.01156531685226663
+          ],
+          "p": 0.4991027962525148,
+          "rank_biserial": -0.10572390572390572,
+          "status": "ok",
+          "p_holm": 1.0
+        },
+        {
+          "metric": "answer_correctness",
+          "n_pairs": 85,
+          "mean_g1": 0.6587968302651137,
+          "mean_g2": 0.6662751602963249,
+          "mean_diff": 0.007478330031211224,
+          "ci": [
+            -0.02425670142551621,
+            0.041075477893481364
+          ],
+          "p": 0.984268384936992,
+          "rank_biserial": -0.0024623803009575923,
+          "status": "ok",
+          "p_holm": 1.0
+        }
+      ]
+    },
+    "failed_runs": {
+      "20261214-gx-judge-h27": {
+        "status": "failed: no scorable judge reply",
+        "records": 81,
+        "notes": [
+          "every judge call was refused by the API (HTTP 400: thinking level MINIMAL is not supported for gemini-3.8-flash); every score is null; no call was billed (Rs 0). The script wrote 'complete' because it did not check for scorable replies (BUG-081, fixed in scripts/eval_judge.py). The raw records are kept unchanged and excluded from every result."
+        ]
+      },
+      "20261214-gx-judge-rest": {
+        "status": "failed: no scorable judge reply",
+        "records": 174,
+        "notes": [
+          "every judge call was refused by the API (HTTP 400: thinking level MINIMAL is not supported for gemini-3.8-flash); every score is null; no call was billed (Rs 0). The script wrote 'complete' because it did not check for scorable replies (BUG-081, fixed in scripts/eval_judge.py). The raw records are kept unchanged and excluded from every result."
+        ]
+      }
+    }
+  },
+  "supplementary": {
+    "status": "ok",
+    "conditions": {
+      "G-0": {
+        "run_id": "20261214-gx-supp-g0",
+        "status": "complete",
+        "n": 27,
+        "answer_limit_main": 900,
+        "answer_limit_supp": 2000,
+        "trunc_main": 5,
+        "trunc_supp": 0,
+        "tokens_out_mean_main": 779.4074074074074,
+        "tokens_out_mean_supp": 784.074074074074,
+        "acc@1_main": null,
+        "acc@3_main": null,
+        "PHR_main": null,
+        "acc@1_supp": null,
+        "acc@3_supp": null,
+        "PHR_supp": null,
+        "cost": {
+          "usd": 0.0851,
+          "inr": 7.86,
+          "tokens_in": 7637,
+          "tokens_out": 21170,
+          "cap_inr": 180,
+          "reached": false
+        }
+      },
+      "G-1": {
+        "run_id": "20261214-gx-supp-g1",
+        "status": "complete",
+        "n": 27,
+        "answer_limit_main": 900,
+        "answer_limit_supp": 2000,
+        "trunc_main": 0,
+        "trunc_supp": 0,
+        "tokens_out_mean_main": 561.2962962962963,
+        "tokens_out_mean_supp": 521.1111111111111,
+        "acc@1_main": 0.8888888888888888,
+        "acc@3_main": 1.0,
+        "PHR_main": 0.4444444444444444,
+        "acc@1_supp": 0.8888888888888888,
+        "acc@3_supp": 1.0,
+        "PHR_supp": 0.4444444444444444,
+        "cost": {
+          "usd": 0.1051,
+          "inr": 9.71,
+          "tokens_in": 69727,
+          "tokens_out": 14070,
+          "cap_inr": 180,
+          "reached": false
+        }
+      },
+      "G-2": {
+        "run_id": "20261214-gx-supp-g2",
+        "status": "complete",
+        "n": 27,
+        "answer_limit_main": 900,
+        "answer_limit_supp": 2000,
+        "trunc_main": 2,
+        "trunc_supp": 0,
+        "tokens_out_mean_main": 910.3703703703703,
+        "tokens_out_mean_supp": 901.1111111111111,
+        "acc@1_main": 0.8518518518518519,
+        "acc@3_main": 1.0,
+        "PHR_main": 0.9629629629629629,
+        "acc@1_supp": 0.8518518518518519,
+        "acc@3_supp": 1.0,
+        "PHR_supp": 0.9629629629629629,
+        "cost": {
+          "usd": 0.1375,
+          "inr": 12.71,
+          "tokens_in": 92520,
+          "tokens_out": 18174,
+          "cap_inr": 180,
+          "reached": false
+        }
+      }
+    },
+    "paired_g2_minus_g1_supp": [
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.8888888888888888,
+        "mean_b": 0.8518518518518519,
+        "mean_diff": -0.037037037037037035,
+        "ci_low": -0.2222222222222222,
+        "ci_high": 0.14814814814814814,
+        "p": 0.7054569861112734,
+        "rank_biserial": -0.14285714285714285,
+        "n_nonzero": 7,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "supp"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "supp"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.5185185185185185,
+        "ci_low": 0.2962962962962963,
+        "ci_high": 0.7407407407407407,
+        "p": 0.00046525815807105003,
+        "rank_biserial": 0.875,
+        "n_nonzero": 16,
+        "status": "ok",
+        "p_holm": 0.00139577447421315,
+        "family": "supp"
+      }
+    ]
+  },
+  "ablations": {
+    "status": "ok",
+    "gemini": {
+      "G-3": {
+        "n": 50,
+        "acc@1": 0.7446808510638298,
+        "acc@3": 0.9574468085106383,
+        "PHR": 0.7407407407407407,
+        "PHR_n": 27,
+        "offtopic_decline": 0.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 3943.94,
+          "median": 4110.0,
+          "p95": 4470.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 734.42,
+          "median": 777.5,
+          "p95": 959.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 4795.64,
+          "median": 5928.5,
+          "p95": 8766.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.1,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 1,
+        "real_calls": 70,
+        "replayed_calls": 30,
+        "real_tokens_in": 146383,
+        "real_tokens_out": 24277,
+        "thinking_tokens": 0
+      },
+      "G-4": {
+        "n": 50,
+        "acc@1": 0.8936170212765957,
+        "acc@3": 1.0,
+        "PHR": 0.9629629629629629,
+        "PHR_n": 27,
+        "offtopic_decline": 1.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 3825.4,
+          "median": 4296.0,
+          "p95": 4728.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 757.92,
+          "median": 793.5,
+          "p95": 956.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 565.04,
+          "median": 125.0,
+          "p95": 4672.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.0,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 0,
+        "real_calls": 4,
+        "replayed_calls": 78,
+        "real_tokens_in": 12586,
+        "real_tokens_out": 2540,
+        "thinking_tokens": 0
+      },
+      "G-5": {
+        "n": 50,
+        "acc@1": 0.8723404255319149,
+        "acc@3": 1.0,
+        "PHR": 1.0,
+        "PHR_n": 27,
+        "offtopic_decline": 1.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 8729.34,
+          "median": 9038.0,
+          "p95": 9265.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 881.52,
+          "median": 954.0,
+          "p95": 1135.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 7909.26,
+          "median": 7891.0,
+          "p95": 12202.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.02127659574468085,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 9,
+        "real_calls": 144,
+        "replayed_calls": 0,
+        "real_tokens_in": 436467,
+        "real_tokens_out": 44076,
+        "thinking_tokens": 0
+      },
+      "G-2": {
+        "n": 50,
+        "acc@1": 0.8936170212765957,
+        "acc@3": 1.0,
+        "PHR": 0.9629629629629629,
+        "PHR_n": 27,
+        "offtopic_decline": 1.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 4294.24,
+          "median": 4806.0,
+          "p95": 5277.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 837.84,
+          "median": 872.5,
+          "p95": 1070.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 6783.68,
+          "median": 7102.0,
+          "p95": 10250.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.0851063829787234,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 2,
+        "real_calls": 201,
+        "replayed_calls": 9,
+        "real_tokens_in": 329555,
+        "real_tokens_out": 66573,
+        "thinking_tokens": 0
+      }
+    },
+    "local": {
+      "G-2": {
+        "n": 50,
+        "acc@1": 0.8297872340425532,
+        "acc@3": 0.8723404255319149,
+        "PHR": 0.8518518518518519,
+        "PHR_n": 27,
+        "offtopic_decline": 0.6666666666666666,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 4404.18,
+          "median": 4858.5,
+          "p95": 5413.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 398.76,
+          "median": 350.0,
+          "p95": 856.0
+        },
+        "latency_ms": {
+          "n": 49,
+          "mean": 28611.14285714286,
+          "median": 31719.0,
+          "p95": 42734.0
+        },
+        "latency_n": 49,
+        "latency_excluded": [
+          "ts-005"
+        ],
+        "diagnostic_rate": 0.4166666666666667,
+        "on_topic_override": 1,
+        "on_topic_override_on_off_topic": 1,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 1,
+        "real_calls": 214,
+        "replayed_calls": 0,
+        "real_tokens_in": 352965,
+        "real_tokens_out": 32710,
+        "thinking_tokens": 0
+      },
+      "G-3": {
+        "n": 50,
+        "acc@1": 0.7446808510638298,
+        "acc@3": 0.9574468085106383,
+        "PHR": 0.7407407407407407,
+        "PHR_n": 27,
+        "offtopic_decline": 0.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 3941.4,
+          "median": 4100.0,
+          "p95": 4333.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 325.98,
+          "median": 267.0,
+          "p95": 684.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 27661.06,
+          "median": 27124.0,
+          "p95": 35015.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.56,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 2,
+        "real_calls": 100,
+        "replayed_calls": 0,
+        "real_tokens_in": 197070,
+        "real_tokens_out": 16299,
+        "thinking_tokens": 0
+      },
+      "G-4": {
+        "n": 50,
+        "acc@1": 0.8297872340425532,
+        "acc@3": 0.8723404255319149,
+        "PHR": 0.8518518518518519,
+        "PHR_n": 27,
+        "offtopic_decline": 0.6666666666666666,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 3837.46,
+          "median": 4342.5,
+          "p95": 4676.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 394.16,
+          "median": 366.5,
+          "p95": 701.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 23969.24,
+          "median": 27484.5,
+          "p95": 41062.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.0,
+        "on_topic_override": 1,
+        "on_topic_override_on_off_topic": 1,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 0,
+        "real_calls": 83,
+        "replayed_calls": 0,
+        "real_tokens_in": 191873,
+        "real_tokens_out": 19708,
+        "thinking_tokens": 0
+      },
+      "G-5": {
+        "n": 50,
+        "acc@1": 0.48936170212765956,
+        "acc@3": 0.5531914893617021,
+        "PHR": 0.6666666666666666,
+        "PHR_n": 27,
+        "offtopic_decline": 1.0,
+        "offtopic_n": 3,
+        "tokens_in": {
+          "n": 50,
+          "mean": 8557.58,
+          "median": 9046.0,
+          "p95": 9297.0
+        },
+        "tokens_out": {
+          "n": 50,
+          "mean": 377.86,
+          "median": 381.0,
+          "p95": 621.0
+        },
+        "latency_ms": {
+          "n": 50,
+          "mean": 27305.54,
+          "median": 30491.5,
+          "p95": 37500.0
+        },
+        "latency_n": 50,
+        "latency_excluded": [],
+        "diagnostic_rate": 0.6595744680851063,
+        "on_topic_override": 0,
+        "on_topic_override_on_off_topic": 0,
+        "failed": 0,
+        "status": "complete",
+        "trunc_answers": 0,
+        "real_calls": 144,
+        "replayed_calls": 0,
+        "real_tokens_in": 427879,
+        "real_tokens_out": 18893,
+        "thinking_tokens": 0
+      }
+    },
+    "paired_vs_g2": [
+      {
+        "a": "G-3",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 0.7446808510638298,
+        "mean_b": 0.8936170212765957,
+        "mean_diff": 0.14893617021276595,
+        "ci_low": 0.02127659574468085,
+        "ci_high": 0.2765957446808511,
+        "p": 0.034808478811867154,
+        "rank_biserial": 0.6363636363636364,
+        "n_nonzero": 11,
+        "status": "ok",
+        "p_holm": 0.27846783049493723,
+        "family": "abl"
+      },
+      {
+        "a": "G-3",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 0.9574468085106383,
+        "mean_b": 1.0,
+        "mean_diff": 0.0425531914893617,
+        "ci_low": 0.0,
+        "ci_high": 0.10638297872340426,
+        "p": 0.1572992070502851,
+        "rank_biserial": 1.0,
+        "n_nonzero": 2,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-3",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "ablation50",
+        "n_pairs": 27,
+        "mean_a": 0.7407407407407407,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.2222222222222222,
+        "ci_low": 0.07407407407407407,
+        "ci_high": 0.37037037037037035,
+        "p": 0.014305878435429657,
+        "rank_biserial": 1.0,
+        "n_nonzero": 6,
+        "status": "ok",
+        "p_holm": 0.1287529059188669,
+        "family": "abl"
+      },
+      {
+        "a": "G-4",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 0.8936170212765957,
+        "mean_b": 0.8936170212765957,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-4",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-4",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "ablation50",
+        "n_pairs": 27,
+        "mean_a": 0.9629629629629629,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-5",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 0.8723404255319149,
+        "mean_b": 0.8936170212765957,
+        "mean_diff": 0.02127659574468085,
+        "ci_low": -0.0851063829787234,
+        "ci_high": 0.10638297872340426,
+        "p": 0.6547208460185772,
+        "rank_biserial": 0.2,
+        "n_nonzero": 5,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-5",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "ablation50",
+        "n_pairs": 47,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      },
+      {
+        "a": "G-5",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "ablation50",
+        "n_pairs": 27,
+        "mean_a": 1.0,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": -0.037037037037037035,
+        "ci_low": -0.1111111111111111,
+        "ci_high": 0.0,
+        "p": 0.31731050786291415,
+        "rank_biserial": -1.0,
+        "n_nonzero": 1,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "abl"
+      }
+    ],
+    "runs": {
+      "G-3": [
+        "20261214-gx-g3",
+        "complete"
+      ],
+      "G-4": [
+        "20261214-gx-g4",
+        "complete"
+      ],
+      "G-5": [
+        "20261214-gx-g5",
+        "complete"
+      ]
+    }
+  },
+  "spend": {
+    "main batch: G-2, G-1, G-0 on 55 items (and both dry runs)": {
+      "inr": 69.01,
+      "usd": 0.7469,
+      "tokens_in": 390624,
+      "tokens_out": 121045
+    },
+    "1. extension to the other 30 items": {
+      "inr": 34.48,
+      "usd": 0.3731,
+      "tokens_in": 183281,
+      "tokens_out": 62847
+    },
+    "2. judge, thinking minimal (failed, BUG-081, refused calls not billed)": {
+      "inr": 0.0,
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    "2. judge check, 2 answers, thinking low": {
+      "inr": 1.13,
+      "usd": 0.0122,
+      "tokens_in": 9592,
+      "tokens_out": 1333
+    },
+    "3. supplementary answer-limit run": {
+      "inr": 30.28,
+      "usd": 0.3277,
+      "tokens_in": 169884,
+      "tokens_out": 53414
+    },
+    "4. ablations G-3, G-4, G-5": {
+      "inr": 65.83,
+      "usd": 0.7124,
+      "tokens_in": 595436,
+      "tokens_out": 70893
+    },
+    "2a. judge re-run, 27 headline items, thinking low": {
+      "inr": 33.12,
+      "usd": 0.3584,
+      "tokens_in": 273715,
+      "tokens_out": 40837
+    },
+    "2b. judge re-run, the other 58 items, thinking low": {
+      "inr": 67.83,
+      "usd": 0.734,
+      "tokens_in": 538474,
+      "tokens_out": 88051
+    },
+    "extra batch total, cap Rs 180 (steps 1 to 4 and the check)": {
+      "inr": 131.72,
+      "usd": 1.4254,
+      "tokens_in": 958193,
+      "tokens_out": 188487
+    },
+    "judging re-run total, cap Rs 150": {
+      "inr": 100.94,
+      "usd": 1.0925,
+      "tokens_in": 812189,
+      "tokens_out": 128888
+    },
+    "all Gemini work": {
+      "inr": 301.67,
+      "usd": 3.2648,
+      "tokens_in": 2161006,
+      "tokens_out": 438420
+    }
+  },
+  "extra_plan": "evaluation/reports/20261214-gemini-extra-plan.json",
   "columns": {
     "local": {
       "G-0": {
@@ -78,6 +1330,48 @@
             "p95": 16625.0
           },
           "latency_n": 54,
+          "latency_excluded": [
+            "ts-040"
+          ],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 0,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 23478,
+          "real_tokens_out": 24734,
+          "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 276.21176470588233,
+            "median": 275.0,
+            "p95": 287.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 290.98823529411766,
+            "median": 274.0,
+            "p95": 593.0
+          },
+          "latency_ms": {
+            "n": 84,
+            "mean": 6932.452380952381,
+            "median": 5976.0,
+            "p95": 15655.0
+          },
+          "latency_n": 84,
           "latency_excluded": [
             "ts-040"
           ],
@@ -180,6 +1474,46 @@
           "real_tokens_in": 179771,
           "real_tokens_out": 21116,
           "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": 0.922077922077922,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": 0.0,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 2114.9529411764706,
+            "median": 1819.0,
+            "p95": 3680.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 248.42352941176472,
+            "median": 203.0,
+            "p95": 586.0
+          },
+          "latency_ms": {
+            "n": 85,
+            "mean": 15749.152941176471,
+            "median": 13577.0,
+            "p95": 26342.0
+          },
+          "latency_n": 85,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 179771,
+          "real_tokens_out": 21116,
+          "thinking_tokens": 0
         }
       },
       "G-2": {
@@ -270,23 +1604,63 @@
           "real_tokens_in": 352965,
           "real_tokens_out": 32710,
           "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": 0.8441558441558441,
+          "acc@3": 0.8961038961038961,
+          "PHR": 0.8518518518518519,
+          "PHR_n": 27,
+          "offtopic_decline": 0.75,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 4152.529411764706,
+            "median": 4286.0,
+            "p95": 5398.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 384.8235294117647,
+            "median": 351.0,
+            "p95": 769.0
+          },
+          "latency_ms": {
+            "n": 84,
+            "mean": 27582.095238095237,
+            "median": 28663.5,
+            "p95": 42734.0
+          },
+          "latency_n": 84,
+          "latency_excluded": [
+            "ts-005"
+          ],
+          "diagnostic_rate": 0.379746835443038,
+          "on_topic_override": 4,
+          "on_topic_override_on_off_topic": 2,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 214,
+          "replayed_calls": 0,
+          "real_tokens_in": 352965,
+          "real_tokens_out": 32710,
+          "thinking_tokens": 0
         }
       }
     },
     "gemini": {
       "G-0": {
-        "run_id": "20261213-gemini-g0",
+        "run_id": "20261213-gemini-g0 + 20261214-gx-ext-g0",
         "status": "complete",
         "generator": "gemini:gemini-3.6-flash",
         "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
         "thinking_level": "minimal",
         "cost": {
-          "usd": 0.1656,
-          "inr": 15.3,
-          "tokens_in": 15256,
-          "tokens_out": 41106,
-          "cap_inr": 250,
-          "reached": false
+          "usd": 0.2544,
+          "inr": 23.51,
+          "tokens_in": 23404.0,
+          "tokens_out": 63157.0
         },
         "headline27": {
           "n": 27,
@@ -322,10 +1696,10 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 5,
-          "real_calls": 55,
+          "real_calls": 85,
           "replayed_calls": 0,
-          "real_tokens_in": 15256,
-          "real_tokens_out": 41106,
+          "real_tokens_in": 23404,
+          "real_tokens_out": 63157,
           "thinking_tokens": 0
         },
         "all55": {
@@ -362,26 +1736,64 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 19,
-          "real_calls": 55,
+          "real_calls": 85,
           "replayed_calls": 0,
-          "real_tokens_in": 15256,
-          "real_tokens_out": 41106,
+          "real_tokens_in": 23404,
+          "real_tokens_out": 63157,
+          "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 275.3411764705882,
+            "median": 274.0,
+            "p95": 286.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 743.0235294117647,
+            "median": 820.0,
+            "p95": 896.0
+          },
+          "latency_ms": {
+            "n": 85,
+            "mean": 4809.411764705882,
+            "median": 5108.0,
+            "p95": 6217.0
+          },
+          "latency_n": 85,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 31,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 23404,
+          "real_tokens_out": 63157,
           "thinking_tokens": 0
         }
       },
       "G-1": {
-        "run_id": "20261213-gemini-g1",
+        "run_id": "20261213-gemini-g1 + 20261214-gx-ext-g1",
         "status": "complete",
         "generator": "gemini:gemini-3.6-flash",
         "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
         "thinking_level": "minimal",
         "cost": {
-          "usd": 0.2087,
-          "inr": 19.28,
-          "tokens_in": 130580,
-          "tokens_out": 29531,
-          "cap_inr": 250,
-          "reached": false
+          "usd": 0.3172,
+          "inr": 29.31,
+          "tokens_in": 192708.0,
+          "tokens_out": 46048.0
         },
         "headline27": {
           "n": 27,
@@ -417,10 +1829,10 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 0,
-          "real_calls": 55,
+          "real_calls": 85,
           "replayed_calls": 0,
-          "real_tokens_in": 130580,
-          "real_tokens_out": 29531,
+          "real_tokens_in": 192708,
+          "real_tokens_out": 46048,
           "thinking_tokens": 0
         },
         "all55": {
@@ -457,26 +1869,64 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 1,
-          "real_calls": 55,
+          "real_calls": 85,
           "replayed_calls": 0,
-          "real_tokens_in": 130580,
-          "real_tokens_out": 29531,
+          "real_tokens_in": 192708,
+          "real_tokens_out": 46048,
+          "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": 0.922077922077922,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": 0.0,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 2267.1529411764704,
+            "median": 1879.0,
+            "p95": 4145.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 541.7411764705882,
+            "median": 549.0,
+            "p95": 781.0
+          },
+          "latency_ms": {
+            "n": 85,
+            "mean": 3799.9411764705883,
+            "median": 3858.0,
+            "p95": 4937.0
+          },
+          "latency_n": 85,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 3,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 192708,
+          "real_tokens_out": 46048,
           "thinking_tokens": 0
         }
       },
       "G-2": {
-        "run_id": "20261213-gemini-g2",
+        "run_id": "20261213-gemini-g2 + 20261214-gx-ext-g2",
         "status": "complete",
         "generator": "gemini:gemini-3.6-flash",
         "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
         "thinking_level": "minimal",
         "cost": {
-          "usd": 0.343,
-          "inr": 31.69,
-          "tokens_in": 230744,
-          "tokens_out": 45307,
-          "cap_inr": 250,
-          "reached": false
+          "usd": 0.5188,
+          "inr": 47.93,
+          "tokens_in": 343749.0,
+          "tokens_out": 69586.0
         },
         "headline27": {
           "n": 27,
@@ -512,10 +1962,10 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 2,
-          "real_calls": 130,
+          "real_calls": 201,
           "replayed_calls": 9,
-          "real_tokens_in": 216550,
-          "real_tokens_out": 42294,
+          "real_tokens_in": 329555,
+          "real_tokens_out": 66573,
           "thinking_tokens": 0
         },
         "all55": {
@@ -552,10 +2002,50 @@
           "failed": 0,
           "status": "complete",
           "trunc_answers": 3,
-          "real_calls": 130,
+          "real_calls": 201,
           "replayed_calls": 9,
-          "real_tokens_in": 216550,
-          "real_tokens_out": 42294,
+          "real_tokens_in": 329555,
+          "real_tokens_out": 66573,
+          "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 85,
+          "acc@1": 0.922077922077922,
+          "acc@3": 1.0,
+          "PHR": 0.9629629629629629,
+          "PHR_n": 27,
+          "offtopic_decline": 1.0,
+          "offtopic_n": 8,
+          "tokens_in": {
+            "n": 85,
+            "mean": 4044.105882352941,
+            "median": 4445.0,
+            "p95": 5267.0
+          },
+          "tokens_out": {
+            "n": 85,
+            "mean": 818.6588235294117,
+            "median": 881.0,
+            "p95": 1070.0
+          },
+          "latency_ms": {
+            "n": 85,
+            "mean": 6687.082352941176,
+            "median": 7031.0,
+            "p95": 10250.0
+          },
+          "latency_n": 85,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.09090909090909091,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 8,
+          "real_calls": 201,
+          "replayed_calls": 9,
+          "real_tokens_in": 329555,
+          "real_tokens_out": 66573,
           "thinking_tokens": 0
         }
       }
@@ -609,6 +2099,46 @@
           "thinking_tokens": 215
         },
         "all55": {
+          "n": 3,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 3,
+            "mean": 341.6666666666667,
+            "median": 341.0,
+            "p95": 344.0
+          },
+          "tokens_out": {
+            "n": 3,
+            "mean": 750.6666666666666,
+            "median": 712.0,
+            "p95": 900.0
+          },
+          "latency_ms": {
+            "n": 3,
+            "mean": 1827.6666666666667,
+            "median": 1703.0,
+            "p95": 2139.0
+          },
+          "latency_n": 3,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 3,
+          "replayed_calls": 0,
+          "real_tokens_in": 1025,
+          "real_tokens_out": 2252,
+          "thinking_tokens": 215
+        },
+        "all85": {
           "n": 3,
           "acc@1": null,
           "acc@3": null,
@@ -735,6 +2265,46 @@
           "real_tokens_in": 0,
           "real_tokens_out": 0,
           "thinking_tokens": 0
+        },
+        "all85": {
+          "n": 0,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "tokens_out": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_n": 0,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 0,
+          "real_calls": 0,
+          "replayed_calls": 0,
+          "real_tokens_in": 0,
+          "real_tokens_out": 0,
+          "thinking_tokens": 0
         }
       },
       "G-2": {
@@ -785,6 +2355,46 @@
           "thinking_tokens": 5686
         },
         "all55": {
+          "n": 7,
+          "acc@1": 0.7142857142857143,
+          "acc@3": 1.0,
+          "PHR": 0.8571428571428571,
+          "PHR_n": 7,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 7,
+            "mean": 5419.285714285715,
+            "median": 5464.0,
+            "p95": 5807.0
+          },
+          "tokens_out": {
+            "n": 7,
+            "mean": 1485.0,
+            "median": 1435.0,
+            "p95": 1818.0
+          },
+          "latency_ms": {
+            "n": 7,
+            "mean": 4569.142857142857,
+            "median": 4797.0,
+            "p95": 7079.0
+          },
+          "latency_n": 7,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.42857142857142855,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 20,
+          "replayed_calls": 3,
+          "real_tokens_in": 34066,
+          "real_tokens_out": 9668,
+          "thinking_tokens": 5686
+        },
+        "all85": {
           "n": 7,
           "acc@1": 0.7142857142857143,
           "acc@3": 1.0,
@@ -970,6 +2580,77 @@
         "status": "ok",
         "subset": "all55",
         "p_holm": 3.9269940971161485e-06
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "all",
+        "n_pairs": 77,
+        "mean_a": 0.922077922077922,
+        "mean_b": 0.8441558441558441,
+        "mean_diff": -0.07792207792207792,
+        "ci_low": -0.16883116883116883,
+        "ci_high": 0.0,
+        "p": 0.05777957112359727,
+        "rank_biserial": -0.6,
+        "n_nonzero": 10,
+        "status": "ok",
+        "p_holm": 0.05777957112359727,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "all",
+        "n_pairs": 77,
+        "mean_a": 1.0,
+        "mean_b": 0.8961038961038961,
+        "mean_diff": -0.1038961038961039,
+        "ci_low": -0.18181818181818182,
+        "ci_high": -0.03896103896103896,
+        "p": 0.004677734981047265,
+        "rank_biserial": -1.0,
+        "n_nonzero": 8,
+        "status": "ok",
+        "p_holm": 0.00935546996209453,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "all",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.8518518518518519,
+        "mean_diff": 0.4074074074074074,
+        "ci_low": 0.18518518518518517,
+        "ci_high": 0.6296296296296297,
+        "p": 0.002281937253315449,
+        "rank_biserial": 0.8461538461538461,
+        "n_nonzero": 13,
+        "status": "ok",
+        "p_holm": 0.0068458117599463466,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 84,
+        "mean_a": 15.759011904761905,
+        "mean_b": 27.582095238095242,
+        "mean_diff": 11.823083333333333,
+        "ci_low": 8.847785714285713,
+        "ci_high": 14.600833333333334,
+        "p": 4.273718649835441e-10,
+        "rank_biserial": 0.7843137254901961,
+        "status": "ok",
+        "subset": "all85",
+        "p_holm": 4.273718649835441e-10
       }
     ],
     "gemini": [
@@ -1114,6 +2795,77 @@
         "status": "ok",
         "subset": "all55",
         "p_holm": 1.029976610732136e-07
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "all",
+        "n_pairs": 77,
+        "mean_a": 0.922077922077922,
+        "mean_b": 0.922077922077922,
+        "mean_diff": 0.0,
+        "ci_low": -0.07792207792207792,
+        "ci_high": 0.09090909090909091,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 10,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "all",
+        "n_pairs": 77,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "all",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.5185185185185185,
+        "ci_low": 0.2962962962962963,
+        "ci_high": 0.7407407407407407,
+        "p": 0.00046525815807105003,
+        "rank_biserial": 0.875,
+        "n_nonzero": 16,
+        "status": "ok",
+        "p_holm": 0.00139577447421315,
+        "family": "x",
+        "subset": "all85"
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 85,
+        "mean_a": 3.7999411764705884,
+        "mean_b": 6.687082352941177,
+        "mean_diff": 2.8871411764705885,
+        "ci_low": 2.3877647058823532,
+        "ci_high": 3.360894117647059,
+        "p": 1.872112343134848e-12,
+        "rank_biserial": 0.8796169630642955,
+        "status": "ok",
+        "subset": "all85",
+        "p_holm": 1.872112343134848e-12
       }
     ]
   },
@@ -1301,6 +3053,98 @@
         "gemini": 1.029976610732136e-07
       },
       "label": "yes"
+    },
+    {
+      "subset": "all85",
+      "metric": "acc@1",
+      "mean_diff": {
+        "local": -0.07792207792207792,
+        "gemini": 0.0
+      },
+      "ci": {
+        "local": [
+          -0.16883116883116883,
+          0.0
+        ],
+        "gemini": [
+          -0.07792207792207792,
+          0.09090909090909091
+        ]
+      },
+      "p_holm": {
+        "local": 0.05777957112359727,
+        "gemini": 1.0
+      },
+      "label": "one side shows no difference"
+    },
+    {
+      "subset": "all85",
+      "metric": "acc@3",
+      "mean_diff": {
+        "local": -0.1038961038961039,
+        "gemini": 0.0
+      },
+      "ci": {
+        "local": [
+          -0.18181818181818182,
+          -0.03896103896103896
+        ],
+        "gemini": [
+          0.0,
+          0.0
+        ]
+      },
+      "p_holm": {
+        "local": 0.00935546996209453,
+        "gemini": 1.0
+      },
+      "label": "one side shows no difference"
+    },
+    {
+      "subset": "all85",
+      "metric": "PHR",
+      "mean_diff": {
+        "local": 0.4074074074074074,
+        "gemini": 0.5185185185185185
+      },
+      "ci": {
+        "local": [
+          0.18518518518518517,
+          0.6296296296296297
+        ],
+        "gemini": [
+          0.2962962962962963,
+          0.7407407407407407
+        ]
+      },
+      "p_holm": {
+        "local": 0.0068458117599463466,
+        "gemini": 0.00139577447421315
+      },
+      "label": "yes"
+    },
+    {
+      "subset": "all85",
+      "metric": "latency_s",
+      "mean_diff": {
+        "local": 11.823083333333333,
+        "gemini": 2.8871411764705885
+      },
+      "ci": {
+        "local": [
+          8.847785714285713,
+          14.600833333333334
+        ],
+        "gemini": [
+          2.3877647058823532,
+          3.360894117647059
+        ]
+      },
+      "p_holm": {
+        "local": 4.273718649835441e-10,
+        "gemini": 1.872112343134848e-12
+      },
+      "label": "yes"
     }
   ],
   "f2": {
@@ -1445,28 +3289,22 @@
   },
   "gemini_cost": {
     "G-0": {
-      "usd": 0.1656,
-      "inr": 15.3,
-      "tokens_in": 15256,
-      "tokens_out": 41106,
-      "cap_inr": 250,
-      "reached": false
+      "usd": 0.2544,
+      "inr": 23.51,
+      "tokens_in": 23404.0,
+      "tokens_out": 63157.0
     },
     "G-1": {
-      "usd": 0.2087,
-      "inr": 19.28,
-      "tokens_in": 130580,
-      "tokens_out": 29531,
-      "cap_inr": 250,
-      "reached": false
+      "usd": 0.3172,
+      "inr": 29.31,
+      "tokens_in": 192708.0,
+      "tokens_out": 46048.0
     },
     "G-2": {
-      "usd": 0.343,
-      "inr": 31.69,
-      "tokens_in": 230744,
-      "tokens_out": 45307,
-      "cap_inr": 250,
-      "reached": false
+      "usd": 0.5188,
+      "inr": 47.93,
+      "tokens_in": 343749.0,
+      "tokens_out": 69586.0
     }
   },
   "plan_files": [

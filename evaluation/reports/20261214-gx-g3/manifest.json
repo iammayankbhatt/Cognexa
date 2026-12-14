@@ -1,0 +1,499 @@
+{
+  "run_id": "20261214-gx-g3",
+  "kind": "eval_matrix",
+  "condition": "G-3",
+  "repeat": 1,
+  "started": "2026-12-14T06:37:52+00:00",
+  "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+  "config": {
+    "run_id": "20261214-gx-g3",
+    "condition": "G-3",
+    "description": "G-2 with the hybrid (non-LLM) classifier, Gemini",
+    "retrieval_mode": "graphrag",
+    "classifier": "hybrid",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "thinking_level": "minimal"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "ablation50",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "all",
+    "repeat": 1,
+    "history_turns": 0,
+    "throttle": {
+      "tpm": 0,
+      "rpm": 10
+    },
+    "cost_cap": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    }
+  },
+  "config_file": "evaluation\\configs\\gx-g3.yaml",
+  "config_sha256": "5d21ed47a64708e01b800bd3e0f86d75dc39ef3de9555dc659c1104f8c773ff5",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "none (hybrid, no model)",
+    "controller": "gemini:gemini-3.6-flash",
+    "generator": "gemini:gemini-3.6-flash",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "thinking_level": "minimal",
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "hybrid",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "all",
+    "store": "evaluation\\replay",
+    "calls_real": 70,
+    "calls_replayed": 30,
+    "tokens_real": 170660,
+    "tokens_replayed": 63258,
+    "reuses": [
+      {
+        "item_id": "ts-040",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "758fa95da5078ecc1e9709618fd82da9adbfe28ef78a994d64660626e8b34037",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:40:38+00:00"
+      },
+      {
+        "item_id": "ts-040",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "d1f786a91b9c834b29cc0be8fc42bd5a8f32420cea3d5b30a6de1c5e1f33d158",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:40:44+00:00"
+      },
+      {
+        "item_id": "ts-041",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "cb104056eb3692a6d21187879f3a712b376831dbd39b720f016d0c7d124776a9",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:41:30+00:00"
+      },
+      {
+        "item_id": "ts-041",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "5f53515bcdb1c5e87a981d9608eabc713d8478f9975d9df1cf1b331b4e653b2b",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:41:35+00:00"
+      },
+      {
+        "item_id": "ts-042",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "0584adc001440d92fc19de671623f3fa795272492ea824f46958753f64f8321a",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:41:37+00:00"
+      },
+      {
+        "item_id": "ts-042",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "46e89216e0351bbcd34a87a1f12bc963c440e857048ad6cc4454ad13f9e5c802",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:41:42+00:00"
+      },
+      {
+        "item_id": "ts-049",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "d294a151b5961ac58a3c7eeb42cb4a67931efc19a42fad4bc42a66f89ea7c353",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:44:00+00:00"
+      },
+      {
+        "item_id": "ts-049",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "684f737e47483369c9f44e099abebf61c0203f6f14e5974bf3ccb658d45c6a20",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:44:04+00:00"
+      },
+      {
+        "item_id": "ts-003",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "dfcbc769a50da8ab33b9b639de771c070ef149d90a0f4f05df3e2dc33a69b1f2",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:44:06+00:00"
+      },
+      {
+        "item_id": "ts-003",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "5805541a757dee6e014ecf9a5d8fc504cb9bc53921b76f2e0a420c40017d1287",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:44:10+00:00"
+      },
+      {
+        "item_id": "ts-015",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "1c9c111e2d68c8e8f7d63ef348a278e8187d4a82f658017032cae809113802f5",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:45:13+00:00"
+      },
+      {
+        "item_id": "ts-015",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "39df8927f553e38f91a18d5d50c684745fe428b52ac6ab5192a6eefaaf63ff64",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:45:18+00:00"
+      },
+      {
+        "item_id": "ts-056",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "1181b5040b74eba2a1c6b160572a6e449504243e46aa4fc1cac25182c53d9256",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:45:20+00:00"
+      },
+      {
+        "item_id": "ts-056",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "2f19a33c4280aa8b49aeeef2b5751d1221aaa492e657a35c42aef5ab221b5549",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:45:25+00:00"
+      },
+      {
+        "item_id": "ts-002",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "0d0cd50256be53cf7e11d5326d41e16fe72e460b46a184a7f688d98c8146328c",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:46:09+00:00"
+      },
+      {
+        "item_id": "ts-002",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "e0d525d248cdcfd021a92668860b42c4aa3e544d361fb3b8ef1f0e17ebe64b5f",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:46:14+00:00"
+      },
+      {
+        "item_id": "ts-006",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "8f4337238bacccdf5a804267a22d1fc7cb1d10471ece15e7be21dfeb100fbc82",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:46:23+00:00"
+      },
+      {
+        "item_id": "ts-006",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "236ca06d2ff8ab9a958cbf9270f842df33af945e205be84e6277a57caaac7aed",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:46:28+00:00"
+      },
+      {
+        "item_id": "ts-066",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "1443c4950782692cfec7773ff5879e0e22180912074e3f5f6ec03e8cf896ae24",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:47:25+00:00"
+      },
+      {
+        "item_id": "ts-066",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "05dd04e3585b5b05cd25d04e54186bb96ad5446e4b6f8b84cb6e04b57437588c",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:47:29+00:00"
+      },
+      {
+        "item_id": "ts-007",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "dabbf28e4df2433656ce074f83d0ff8947aa56a12effc9360820cbabdd024255",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:47:31+00:00"
+      },
+      {
+        "item_id": "ts-007",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "fa1c2b9ef0cd9bb81911a6a4a240683b217d671b8f9bdab9cd50dcb86d55620e",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:47:35+00:00"
+      },
+      {
+        "item_id": "ts-005",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "2773cea0eef326e68558a10df2d79e8a771edbc772a8d1ad37a80cc73dffd5b1",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:48:26+00:00"
+      },
+      {
+        "item_id": "ts-005",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "783cc780f4c052ad8cce3c924dd9b03f38eda34a8645a6b1066bf79e89124d58",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:48:31+00:00"
+      },
+      {
+        "item_id": "ts-018",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "f5b79e6cbba6793f37c99ad12dc4c23a9fb073b3f7510cd67f6bb0e54154ac17",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:49:42+00:00"
+      },
+      {
+        "item_id": "ts-018",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "84cbf81d15661908bb82101aa25801eb55223acb5a3f7fe28d8874a492ea39eb",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:49:48+00:00"
+      },
+      {
+        "item_id": "ts-073",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "db9f8946a0862de71c826594116733a2d9105a4298b2726c74575f0839b81a8b",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:49:56+00:00"
+      },
+      {
+        "item_id": "ts-073",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "c5f2c5718d4bc5995b8b70e8304254ebb4587a2180afd57a5e82c82c353d1fe8",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:50:01+00:00"
+      },
+      {
+        "item_id": "ts-063",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "5a0c4338e79b7f74dac1bc5dd9dca9b2b053a52c647f6d92b0f0d6330aff1f4c",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:50:42+00:00"
+      },
+      {
+        "item_id": "ts-063",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "9768e50d0964a608578e6afe0ae90cbe033d4f7cb16038f1e89995b674327691",
+        "source_run": "20261213-gemini-g2",
+        "source_created": "2026-12-14T04:50:47+00:00"
+      }
+    ]
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 50,
+  "item_set": "ablation50",
+  "finished": "2026-12-14T06:45:22+00:00",
+  "status": "complete",
+  "items_finished": 50,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 50,
+  "diagnostic_rate": {
+    "n": 50,
+    "rate": 0.1
+  },
+  "cost": {
+    "usd": 0.9017,
+    "inr": 83.32,
+    "tokens_in": 499548,
+    "tokens_out": 140538,
+    "cap_inr": 180,
+    "reached": false,
+    "pricing": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    },
+    "this_run": {
+      "usd": 0.2008,
+      "inr": 18.56,
+      "tokens_in": 146383,
+      "tokens_out": 24277,
+      "cap_inr": 180,
+      "reached": false
+    },
+    "not_counted": "embedding calls and refused calls without reported tokens"
+  }
+}

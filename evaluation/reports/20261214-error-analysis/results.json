@@ -153,18 +153,19 @@
     }
   },
   "Gemini 3.6 flash": {
-    "pairs_compared": 55,
-    "g2_worse": 4,
-    "g2_better": 4,
+    "pairs_compared": 85,
+    "g2_worse": 5,
+    "g2_better": 5,
     "by_cause": {
       "off_topic_handling": 0,
       "shortlist": 0,
       "prerequisite_instead_of_asked": 4,
-      "classifier_choice_wrong": 0,
+      "classifier_choice_wrong": 1,
       "other": 0
     },
     "by_cause_and_path": {
-      "prerequisite_instead_of_asked (llm)": 4
+      "prerequisite_instead_of_asked (llm)": 4,
+      "classifier_choice_wrong (llm)": 1
     },
     "items": [
       {
@@ -233,6 +234,24 @@
         ],
         "gold_in_g2_top3": true,
         "g1_top_context_concept": "dp_fundamentals"
+      },
+      {
+        "item_id": "ts-075",
+        "category": "misconception",
+        "cause": "classifier_choice_wrong",
+        "path": "llm",
+        "question": "Recursion doesn't use any extra memory compared with a loop, right?",
+        "gold": [
+          "call_stack",
+          "recursion"
+        ],
+        "g2_top3": [
+          "space_complexity",
+          "call_stack",
+          "recursion"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "call_stack"
       }
     ],
     "runs": {

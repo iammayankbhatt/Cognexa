@@ -101,6 +101,13 @@ async def main_async(args: argparse.Namespace) -> int:
     embedder: Any = get_embedding_provider(settings)
     emb = embedder
     cap_cfg = cfg.get("cost_cap")
+    need = cfg.get("requires_complete")
+    if need:  # e.g. the rest of the items only after a valid headline run
+        need_m = REPORTS / need / "manifest.json"
+        st = json.loads(need_m.read_text(encoding="utf-8")).get("status") if need_m.exists() else None
+        if st != "complete":
+            print(f"not started: {need} is '{st}', not complete (requires_complete)")
+            return 3
 
     # `runs` is a list of run ids, or {condition: [run ids]} when one condition's items are split
     # over several runs (e.g. the 55-item run plus its 30-item extension); a group's items merge.
@@ -199,15 +206,28 @@ async def main_async(args: argparse.Namespace) -> int:
     rows = tp.read_jsonl(out_path)
     seen = {(y["item_id"], y.get("group", y["run"])) for y in rows}
     judged_items = sorted({r["item_id"] for r in rows if all((r["item_id"], x) in seen for x in groups)})
+    scored = sum(1 for r in rows if any(r.get(m) is not None for m in METRIC_NAMES))
     manifest.update(
         finished=tp.now_iso(), records=len(rows), items_judged=len(judged_items),
         items_not_run_time_budget=len(order) - len(judged_items),
         errors=sum(1 for r in rows if r.get("errors")),
         null_scores={m: sum(1 for r in rows if r.get(m) is None and m in r) for m in METRIC_NAMES},
         seconds_total=round(sum(float(r.get("seconds") or 0) for r in rows)),
-        status="partial: spending cap" if cap_stop else (
-            "complete" if len(judged_items) == len(order) else "partial: some items not judged"),
+        records_scored=scored,
+        # BUG-081: a run whose judge never answered is failed, not complete
+        status="failed: no scorable judge reply" if rows and scored == 0 else (
+            "partial: spending cap" if cap_stop else (
+                "complete" if len(judged_items) == len(order) else "partial: some items not judged")),
     )  # fmt: skip
+    if cfg.get("require_all_scores"):  # check runs: every applicable metric must have a number
+        missing = [
+            f"{r['item_id']}/{r.get('group', r['run'])}/{m}"
+            for r in rows for m in METRIC_NAMES
+            if m in r and r.get(m) is None
+        ]  # fmt: skip
+        manifest["missing_scores"] = missing
+        if missing or not rows:
+            manifest["status"] = f"failed: {len(missing)} score(s) missing"
     if cap_cfg:
         manifest["cost"] = {**cost_cap.status(REPORTS, cap_cfg), "pricing": cap_cfg,
                             "this_run": cost_cap.status(REPORTS, {**cap_cfg, "group": run_id})}  # fmt: skip

@@ -1,0 +1,101 @@
+{
+  "run_id": "20261214-gx-jcheck",
+  "kind": "ragas_judge",
+  "started": "2026-12-14T07:14:09+00:00",
+  "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+  "config_file": "evaluation\\configs\\gx-jcheck.yaml",
+  "config_sha256": "21f86775f6d4e0dca6ea3089ef647cfb5eacc0765edaa2426f51e5ae67d70dee",
+  "pipeline_check_only": false,
+  "judge": "gemini:gemini-3.8-flash",
+  "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+  "judged_runs": {
+    "20261213-gemini-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261213-gemini-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    }
+  },
+  "run_groups": {
+    "G-1": [
+      "20261213-gemini-g1",
+      "20261214-gx-ext-g1"
+    ],
+    "G-2": [
+      "20261213-gemini-g2",
+      "20261214-gx-ext-g2"
+    ]
+  },
+  "thinking_level": "low",
+  "replay": "all",
+  "cost_cap": {
+    "group": "-gx-",
+    "usd_per_1m_input": 0.75,
+    "usd_per_1m_output": 3.75,
+    "inr_per_usd": 92.4,
+    "cap_inr": 180,
+    "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+    "price_date": "2026-12-14",
+    "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+  },
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "answer_correctness"
+  ],
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "seed": null,
+  "implementation": "evaluation/judge_metrics.py: RAGAs-style single-call versions (ragas.evaluate hung with a local judge, see that module)",
+  "order": "headline27",
+  "items_available": 1,
+  "threat_to_validity": "judge and generator are two models of the same family (Gemini 3.x flash); judged scores are secondary",
+  "faithfulness_note": "not computed for G-0 (no retrieved context)",
+  "budget_hours": 24,
+  "finished": "2026-12-14T07:14:42+00:00",
+  "records": 2,
+  "items_judged": 1,
+  "items_not_run_time_budget": 0,
+  "errors": 0,
+  "null_scores": {
+    "faithfulness": 0,
+    "answer_relevancy": 0,
+    "answer_correctness": 0
+  },
+  "seconds_total": 32,
+  "records_scored": 2,
+  "status": "complete",
+  "missing_scores": [],
+  "cost": {
+    "usd": 1.4255,
+    "inr": 131.71,
+    "tokens_in": 958193,
+    "tokens_out": 188487,
+    "cap_inr": 180,
+    "reached": false,
+    "pricing": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    },
+    "this_run": {
+      "usd": 0.0122,
+      "inr": 1.13,
+      "tokens_in": 9592,
+      "tokens_out": 1333,
+      "cap_inr": 180,
+      "reached": false
+    }
+  }
+}

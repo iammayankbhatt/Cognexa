@@ -1,0 +1,168 @@
+{
+  "run_id": "20261214-gx-ext-g2",
+  "kind": "eval_matrix",
+  "condition": "G-2",
+  "repeat": 1,
+  "started": "2026-12-14T06:10:15+00:00",
+  "git_sha": "0a033398ac58505db050627c13727ed68d706c91",
+  "config": {
+    "run_id": "20261214-gx-ext-g2",
+    "condition": "G-2",
+    "description": "G-2 on Gemini gemini-3.6-flash, the 30 items not in the 55",
+    "retrieval_mode": "graphrag",
+    "classifier": "llm",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "thinking_level": "minimal"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "gemini_rest30",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "all",
+    "repeat": 1,
+    "history_turns": 0,
+    "throttle": {
+      "tpm": 0,
+      "rpm": 10
+    },
+    "cost_cap": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    }
+  },
+  "config_file": "evaluation\\configs\\gx-ext-g2.yaml",
+  "config_sha256": "463141265bb0fea97cb7f1884c1fdad9665dbcae0184468e68016d2ae0014060",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "gemini:gemini-3.6-flash",
+    "controller": "gemini:gemini-3.6-flash",
+    "generator": "gemini:gemini-3.6-flash",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "thinking_level": "minimal",
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "llm",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "all",
+    "store": "evaluation\\replay",
+    "calls_real": 71,
+    "calls_replayed": 0,
+    "tokens_real": 137284,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 30,
+  "item_set": "gemini_rest30",
+  "finished": "2026-12-14T06:18:48+00:00",
+  "status": "complete",
+  "items_finished": 30,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 30,
+  "diagnostic_rate": {
+    "n": 26,
+    "rate": 0.11538461538461539
+  },
+  "cost": {
+    "usd": 0.1758,
+    "inr": 16.24,
+    "tokens_in": 113005,
+    "tokens_out": 24279,
+    "cap_inr": 180,
+    "reached": false,
+    "pricing": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    },
+    "this_run": {
+      "usd": 0.1758,
+      "inr": 16.24,
+      "tokens_in": 113005,
+      "tokens_out": 24279,
+      "cap_inr": 180,
+      "reached": false
+    },
+    "not_counted": "embedding calls and refused calls without reported tokens"
+  }
+}

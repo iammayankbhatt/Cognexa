@@ -22,7 +22,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from evaluation import matrix_report as mr  # noqa: E402
-from evaluation import stats  # noqa: E402
+from evaluation import provider_extra, stats  # noqa: E402
 from evaluation.token_stats import latest_items  # noqa: E402
 
 REPORTS = mr.REPORTS
@@ -30,7 +30,10 @@ OUT = REPORTS / "20261214-providers"
 PACK = REPO / "docs" / "research" / "PART2_RESULTS_PACK.md"
 LATEST = REPORTS / "LATEST.md"
 G55 = set(mr.ITEM_SETS["groq55"])
-SUBSETS = {"headline27": mr.HEADLINE, "all55": G55}
+SUBSETS = {"headline27": mr.HEADLINE, "all55": G55, "all85": set(mr.TESTSET)}
+# Holm families: the first report's family (headline27 + all55, as reported before the extension)
+# is kept unchanged; the 85-item analysis is its own family.
+FAMILIES = (("headline27", "all55"), ("all85",))
 CONDS = ("G-0", "G-1", "G-2")
 ANSWER_LIMIT = 900
 METRICS = ("acc@1", "acc@3", "PHR")
@@ -46,18 +49,45 @@ def pick(runs: dict[str, Any], prefix: str) -> dict[str, dict[str, Any]]:
             continue
         if prefix == "ollama" and not r["key"].endswith("-r1"):
             continue
+        if r["cfg"].get("supplementary") or r["key"].startswith(("gx-ext-", "gx-g")):
+            continue  # extensions merge below; supplementary and ablation runs are reported apart
         out[r["manifest"]["condition"]] = r
+    if prefix == "gemini":  # the 30-item extension completes the 55-item runs to all 85 items
+        for r in runs.values():
+            c = r["manifest"].get("condition")
+            if r["key"].startswith("gx-ext-") and c in out:
+                out[c] = merge(out[c], r)
     return {c: out[c] for c in CONDS if c in out}
 
 
+def merge(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """One condition whose items are split over two runs (disjoint item sets)."""
+    ma, mb = a["manifest"], b["manifest"]
+    ca, cb = (
+        (ma.get("cost") or {}).get("this_run") or {},
+        (mb.get("cost") or {}).get("this_run") or {},
+    )
+    both = ma.get("status") == mb.get("status") == "complete"
+    man = {
+        **ma, "run_id": f"{ma['run_id']} + {mb['run_id']}",
+        "status": "complete" if both else f"{ma.get('status')} + {mb.get('status')}",
+        "cost": {"this_run": {k: round(float(ca.get(k, 0)) + float(cb.get(k, 0)), 4)
+                              for k in ("usd", "inr", "tokens_in", "tokens_out")}},
+    }  # fmt: skip
+    return {**a, "manifest": man, "items": {**a["items"], **b["items"]},
+            "failed": [*a["failed"], *b["failed"]], "calls": [*a["calls"], *b["calls"]]}  # fmt: skip
+
+
 def truncated(run: dict[str, Any], items: set[str]) -> int:
-    """Final-attempt answer calls that used (almost) the whole 900-token output limit."""
+    """Final-attempt answer calls that used (almost) the whole answer output limit of the run
+    (900 in every main run; the supplementary runs record their own limit in the manifest)."""
+    limit = int((run["manifest"].get("max_tokens") or {}).get("answer") or ANSWER_LIMIT)
     ok = {(i, int(r.get("attempt", 1))) for i, r in run["items"].items() if i in items}
     return sum(
         1 for c in run["calls"]
         if c.get("role") == "answer" and not c.get("replayed")
         and (str(c["item_id"]), int(c.get("attempt", 1))) in ok
-        and int(c.get("tokens_out") or 0) >= ANSWER_LIMIT - 8
+        and int(c.get("tokens_out") or 0) >= limit - 8
     )  # fmt: skip
 
 
@@ -90,24 +120,30 @@ def latency_pairs(a: dict[str, Any], b: dict[str, Any], subset: set[str]) -> dic
 
 
 def paired_block(runs_by_cond: dict[str, Any]) -> list[dict[str, Any]]:
-    """G-2 vs G-1 (b minus a). One Holm family per provider: 3 retrieval metrics x 2 item sets,
-    plus a separate Holm family for latency over the two sets."""
-    rows: list[dict[str, Any]] = []
-    for name, subset in SUBSETS.items():
-        for r in mr.paired_family("x", [("G-1", "G-2", m, subset) for m in METRICS], runs_by_cond):
-            r["subset"] = name
-            rows.append(r)
-    ok = [r for r in rows if r["status"] == "ok"]
-    for r, p in zip(ok, stats.holm([r["p"] for r in ok]), strict=True):
-        r["p_holm"] = p
-    lat = []
-    for name, subset in SUBSETS.items():
-        x = latency_pairs(runs_by_cond["G-1"], runs_by_cond["G-2"], subset)
-        x["subset"] = name
-        lat.append(x)
-    for r, p in zip(lat, stats.holm([r["p"] for r in lat]), strict=True):
-        r["p_holm"] = p
-    return rows + lat
+    """G-2 vs G-1 (b minus a). Holm per provider and per family in FAMILIES (3 retrieval metrics
+    x the family's item sets); latency has its own Holm family per FAMILIES entry."""
+    out: list[dict[str, Any]] = []
+    for fam in FAMILIES:
+        rows: list[dict[str, Any]] = []
+        for name in fam:
+            subset = SUBSETS[name]
+            for r in mr.paired_family(
+                "x", [("G-1", "G-2", m, subset) for m in METRICS], runs_by_cond
+            ):
+                r["subset"] = name
+                rows.append(r)
+        ok = [r for r in rows if r["status"] == "ok"]
+        for r, p in zip(ok, stats.holm([r["p"] for r in ok]), strict=True):
+            r["p_holm"] = p
+        lat = []
+        for name in fam:
+            x = latency_pairs(runs_by_cond["G-1"], runs_by_cond["G-2"], SUBSETS[name])
+            x["subset"] = name
+            lat.append(x)
+        for r, p in zip(lat, stats.holm([r["p"] for r in lat]), strict=True):
+            r["p_holm"] = p
+        out += rows + lat
+    return out
 
 
 def tp_run(run_id: str) -> dict[str, Any] | None:
@@ -191,8 +227,15 @@ def build() -> dict[str, Any]:
                 label = "yes" if len(set(sign.values())) == 1 else "no (opposite)"
             agree.append({"subset": sub, "metric": m, "mean_diff": sg, "ci": ci, "p_holm": ph,
                           "label": label})  # fmt: skip
+    local_abl = {
+        r["manifest"]["condition"]: r
+        for r in runs.values()
+        if r["key"] in ("g2-r1", "g3", "g4", "g5")
+    }
+    extra = provider_extra.build(gem, local_abl, cell) if gem else {}
     return {
         "generated_from": "evaluation/reports/*/raw (see each run's manifest.json)",
+        **extra,
         "columns": cols, "paired_g2_minus_g1": paired, "direction": agree,
         "f2": f2_section(), "f3": read_note_lines(),
         "gemini_cost": {c: v["cost"] for c, v in cols["gemini"].items()},
@@ -223,7 +266,11 @@ def render(res: dict[str, Any]) -> str:
         "(seed 2026; the 27 headline items plus 28 others chosen before any run, "
         "`evaluation/reports/20261214-groq-plan.json`). The 55 are a seeded subset of 85, n = 55.\n"
     )
-    for sub, title in (("headline27", "27 headline items"), ("all55", "55-item seeded subset")):
+    for sub, title in (
+        ("headline27", "27 headline items"),
+        ("all55", "55-item seeded subset"),
+        ("all85", "full 85-item test set (Gemini: the 55-item runs plus the 30-item extension)"),
+    ):
         L.append(f"\n## Results on the {title}\n")
         rows = []
         for prov, label in (
@@ -315,9 +362,11 @@ def render(res: dict[str, Any]) -> str:
     L.append("\n## Paired statistics: G-2 (GraphRAG) minus G-1 (plain RAG)\n")
     L.append(
         "Paired by item (Wilcoxon signed-rank; rank-biserial r; bootstrap 95% CI of the mean "
-        "difference, 2000 resamples). Holm correction within each provider over the six retrieval "
-        "tests (3 metrics x 2 item sets); latency has its own Holm family of two. Differences are "
-        "G-2 minus G-1; percentages in percentage points.\n"
+        "difference, 2000 resamples). Holm correction within each provider over two families: the "
+        "six retrieval tests on the 27 headline items and the 55-item subset (as first reported), "
+        "and the three tests on all 85 items (added with the Gemini extension); latency has its "
+        "own Holm family per family. Differences are G-2 minus G-1; percentages in percentage "
+        "points.\n"
     )
     for prov, rows_ in res["paired_g2_minus_g1"].items():
         L.append(f"\n### {'local qwen2.5:3b' if prov == 'local' else 'Gemini 3.6 flash'}\n")
@@ -383,6 +432,8 @@ def render(res: dict[str, Any]) -> str:
             f"- **{sub}, latency:** G-2 minus G-1 is {lt['local']:+.1f} s locally and "
             f"{lt['gemini']:+.1f} s on Gemini ({'same' if (lt['local'] > 0) == (lt['gemini'] > 0) else 'opposite'} direction)."
         )
+    if "judge_gemini" in res:
+        L += provider_extra.render(res)
     L.append("\n## F2 token optimisation (30-item stratified sample)\n")
     t = []
     for label, d in res["f2"].items():
@@ -447,17 +498,24 @@ def render(res: dict[str, Any]) -> str:
     L.append("\nKappa measures agreement of two LLM passes, not agreement with human experts.\n")
     L.append("\n## Threats to validity\n")
     g = cols["gemini"]
-    tr = {c: g[c]["all55"]["trunc_answers"] for c in CONDS if c in g}
+    tr = {c: g[c]["all85"]["trunc_answers"] for c in CONDS if c in g}
+    n85 = {c: g[c]["all85"]["n"] for c in CONDS if c in g}
     L += [
         "- **Three different models, one frozen pipeline.** Local qwen2.5:3b is a 3B model on a 4 GB GPU; Gemini and Groq are large hosted models. Absolute numbers are not comparable across columns; only the direction of the G-2 versus G-1 contrast is.",
         "- **The Groq column is partial.** Only 30 F2-final items, 7 G-2 items and 3 G-0 items were run (daily token limit). It takes part in no comparison and no statistic.",
-        f"- **Answers cut at the 900-token output limit.** The frozen limit was not raised. On Gemini, answers at the limit over the 55 items: {', '.join(f'{c} {n}' for c, n in tr.items())}. Retrieval metrics (acc@1, acc@3, PHR) are computed before the answer call and are unaffected; any answer-quality judgement would be.",
+        f"- **Answers cut at the 900-token output limit.** The frozen limit was not raised. On Gemini, answers at the limit over the items run ({', '.join(f'{c} {n85[c]}' for c in tr)}): {', '.join(f'{c} {n}' for c, n in tr.items())}; the supplementary run (answer limit 2000, 27 headline items) shows whether this matters. Retrieval metrics (acc@1, acc@3, PHR) are computed before the answer call and are unaffected; any answer-quality judgement would be.",
         "- **Gemini thinking set to `minimal`** (decision_1, after a dry run at default thinking truncated every answer). Results are for that setting only; at default thinking the model would behave differently.",
-        "- **Small n.** 27 headline items and 55 in total (a seeded subset of 85); per-category cells are tiny; CIs are wide and several contrasts are underpowered. The 55 were fixed before any run.",
+        "- **Small n.** 27 headline items, the 55-item seeded subset and the 85-item test set; per-category cells are tiny; CIs are wide and several contrasts are underpowered. The 55 were fixed before any run; the other 30 are their complement (no selection).",
         "- **Same-team graph and labels**; gold labels checked by an LLM annotator, not a human (kappa measures agreement of two LLM passes).",
         "- **Evaluation learner rule** (DEC-085): a new student who answers quick checks with a fixed reply.",
         "- **One subject, one embedding model, one run per cell** (temperature 0.2, no seed; single repeats on the 27 items exist locally only).",
-        "- **Weak local judge** for the judged metrics (llama3.2:3b); those results are secondary, local only, and no judge ran on Gemini or Groq.",
+        "- **Judged metrics are secondary.** Locally a weak 3B judge (llama3.2:3b). "
+        + (
+            "On Gemini a judge from the same model family as the generator (gemini-3.8-flash judging gemini-3.6-flash), which may share its preferences; each judge scores its own provider's answers, so only the direction of G-2 versus G-1 is compared."
+            if res.get("judge_gemini", {}).get("status") == "ok"
+            else "The Gemini judging failed (thinking level not supported by the judge model, BUG-081) and produced no score; there are no judged Gemini results."
+        )
+        + " No judge ran on Groq.",
         "- **Cost figures are estimates** from provider-reported tokens and a promotional price valid until 2026-12-31, not invoices; it is not known whether the Gemini key was on the free or paid tier.",
         "- **Replayed calls.** The first 3 G-2 items on Gemini reuse calls from a dry run with identical settings; their latency is that of the original call.",
         "- **No selective re-runs.** Both plan files were committed before any call; no item was added, dropped or re-run selectively; every attempt is in the raw files.",

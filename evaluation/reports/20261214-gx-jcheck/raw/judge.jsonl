@@ -1,0 +1,2 @@
+{"item_id": "ts-023", "run": "20261213-gemini-g1", "group": "G-1", "condition": "G-1", "category": "unnamed_prerequisite", "judge": "gemini:gemini-3.8-flash", "faithfulness": 0.75, "answer_relevancy": 0.8525003241607854, "answer_correctness": 0.6656562238101715, "seconds": 21.3}
+{"item_id": "ts-023", "run": "20261213-gemini-g2", "group": "G-2", "condition": "G-2", "category": "unnamed_prerequisite", "judge": "gemini:gemini-3.8-flash", "faithfulness": 1.0, "answer_relevancy": 0.8790155820863367, "answer_correctness": 0.6393511350168373, "seconds": 10.8}

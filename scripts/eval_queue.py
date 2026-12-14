@@ -79,7 +79,7 @@ def show_status(names: list[str]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5, 6))
+    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5, 6, 7))
     ap.add_argument("--budget-hours", type=float, default=None)
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--watch", action="store_true", help="with --status: refresh every 30 s until Ctrl+C")

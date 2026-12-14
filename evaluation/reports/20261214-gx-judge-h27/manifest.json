@@ -1,0 +1,118 @@
+{
+  "run_id": "20261214-gx-judge-h27",
+  "kind": "ragas_judge",
+  "started": "2026-12-14T06:25:06+00:00",
+  "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+  "config_file": "evaluation\\configs\\gx-judge-h27.yaml",
+  "config_sha256": "bd304d9f637d5ca5741f3b3443b46e15cdcde6f93c307e1fc7702f00339cfe47",
+  "pipeline_check_only": false,
+  "judge": "gemini:gemini-3.8-flash",
+  "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+  "judged_runs": {
+    "20261213-gemini-g0": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g0": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261213-gemini-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261213-gemini-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    }
+  },
+  "run_groups": {
+    "G-0": [
+      "20261213-gemini-g0",
+      "20261214-gx-ext-g0"
+    ],
+    "G-1": [
+      "20261213-gemini-g1",
+      "20261214-gx-ext-g1"
+    ],
+    "G-2": [
+      "20261213-gemini-g2",
+      "20261214-gx-ext-g2"
+    ]
+  },
+  "thinking_level": "minimal",
+  "replay": "all",
+  "cost_cap": {
+    "group": "-gx-",
+    "usd_per_1m_input": 0.75,
+    "usd_per_1m_output": 3.75,
+    "inr_per_usd": 92.4,
+    "cap_inr": 180,
+    "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+    "price_date": "2026-12-14",
+    "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+  },
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "answer_correctness"
+  ],
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "seed": null,
+  "implementation": "evaluation/judge_metrics.py: RAGAs-style single-call versions (ragas.evaluate hung with a local judge, see that module)",
+  "order": "headline27",
+  "items_available": 27,
+  "threat_to_validity": "judge and generator are two models of the same family (Gemini 3.x flash); judged scores are secondary",
+  "faithfulness_note": "not computed for G-0 (no retrieved context)",
+  "budget_hours": 24,
+  "finished": "2026-12-14T06:26:13+00:00",
+  "records": 81,
+  "items_judged": 27,
+  "items_not_run_time_budget": 0,
+  "errors": 81,
+  "null_scores": {
+    "faithfulness": 54,
+    "answer_relevancy": 81,
+    "answer_correctness": 81
+  },
+  "seconds_total": 67,
+  "status": "failed: no scorable judge reply",
+  "cost": {
+    "usd": 0.3731,
+    "inr": 34.48,
+    "tokens_in": 183281,
+    "tokens_out": 62847,
+    "cap_inr": 180,
+    "reached": false,
+    "pricing": {
+      "group": "-gx-",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 180,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash"
+    },
+    "this_run": {
+      "usd": 0.0,
+      "inr": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cap_inr": 180,
+      "reached": false
+    }
+  },
+  "status_as_written": "complete",
+  "post_hoc_notes": [
+    {
+      "at": "2026-12-14",
+      "by": "harness owner (Claude), marked post hoc",
+      "status_corrected": "failed: no scorable judge reply",
+      "what": "every judge call was refused by the API (HTTP 400: thinking level MINIMAL is not supported for gemini-3.8-flash); every score is null; no call was billed (Rs 0). The script wrote 'complete' because it did not check for scorable replies (BUG-081, fixed in scripts/eval_judge.py). The raw records are kept unchanged and excluded from every result."
+    }
+  ]
+}

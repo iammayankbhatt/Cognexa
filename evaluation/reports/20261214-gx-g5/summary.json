@@ -1,0 +1,139 @@
+{
+  "items": 50,
+  "failed": 0,
+  "calls": 144,
+  "calls_with_reported_usage": 144,
+  "tokens_in": {
+    "n": 50,
+    "mean": 8729.34,
+    "median": 9038.0,
+    "p95": 9265.0
+  },
+  "tokens_out": {
+    "n": 50,
+    "mean": 881.52,
+    "median": 954.0,
+    "p95": 1135.0
+  },
+  "tokens_total": {
+    "n": 50,
+    "mean": 9610.86,
+    "median": 9906.5,
+    "p95": 10365.0
+  },
+  "est_tokens_in": {
+    "n": 50,
+    "mean": 9659.98,
+    "median": 10014.5,
+    "p95": 10170.0
+  },
+  "cached_tokens": {
+    "n": 50,
+    "mean": 582.96,
+    "median": 0.0,
+    "p95": 2921.0
+  },
+  "reasoning_tokens": {
+    "n": 50,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 50,
+    "mean": 7909.26,
+    "median": 7891.0,
+    "p95": 12202.0
+  },
+  "model_latency_ms": {
+    "n": 50,
+    "mean": 7788.48,
+    "median": 7772.5,
+    "p95": 12077.0
+  },
+  "tokens_real": {
+    "n": 50,
+    "mean": 9610.86,
+    "median": 9906.5,
+    "p95": 10365.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 47,
+      "tokens_in": {
+        "n": 50,
+        "mean": 3320.86,
+        "median": 3591.0,
+        "p95": 3806.0
+      },
+      "tokens_out": {
+        "n": 50,
+        "mean": 700.54,
+        "median": 745.5,
+        "p95": 896.0
+      }
+    },
+    "classifier": {
+      "calls": 50,
+      "tokens_in": {
+        "n": 50,
+        "mean": 4817.86,
+        "median": 4819.0,
+        "p95": 4836.0
+      },
+      "tokens_out": {
+        "n": 50,
+        "mean": 108.14,
+        "median": 131.0,
+        "p95": 196.0
+      }
+    },
+    "controller": {
+      "calls": 47,
+      "tokens_in": {
+        "n": 50,
+        "mean": 590.62,
+        "median": 605.5,
+        "p95": 755.0
+      },
+      "tokens_out": {
+        "n": 50,
+        "mean": 72.84,
+        "median": 74.5,
+        "p95": 95.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 47,
+      "rate": 0.8723404255319149
+    },
+    "concept_accuracy@3": {
+      "n": 47,
+      "rate": 1.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 1.0
+    },
+    "off_topic_decline": {
+      "n": 3,
+      "rate": 1.0
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 1,
+    "diagnostic_rate": {
+      "n": 47,
+      "rate": 0.02127659574468085
+    },
+    "answered": 47
+  },
+  "retrieval_metrics_applicable": true
+}

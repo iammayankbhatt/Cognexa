@@ -1,0 +1,110 @@
+{
+  "run_id": "20261214-gx-judge2-rest",
+  "kind": "ragas_judge",
+  "started": "2026-12-14T07:30:16+00:00",
+  "git_sha": "8398e161b686a6f5c22c2faa068deae3991885fb+dirty",
+  "config_file": "evaluation\\configs\\gx-judge2-rest.yaml",
+  "config_sha256": "fe93b58505543a79a5f47319a4abded589522a8ca15adb760fc38ba8a33b0e66",
+  "pipeline_check_only": false,
+  "judge": "gemini:gemini-3.8-flash",
+  "judge_embeddings": "ollama:nomic-embed-text (dim 768)",
+  "judged_runs": {
+    "20261213-gemini-g0": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g0": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261213-gemini-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g1": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261213-gemini-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    },
+    "20261214-gx-ext-g2": {
+      "generator": "gemini:gemini-3.6-flash"
+    }
+  },
+  "run_groups": {
+    "G-0": [
+      "20261213-gemini-g0",
+      "20261214-gx-ext-g0"
+    ],
+    "G-1": [
+      "20261213-gemini-g1",
+      "20261214-gx-ext-g1"
+    ],
+    "G-2": [
+      "20261213-gemini-g2",
+      "20261214-gx-ext-g2"
+    ]
+  },
+  "thinking_level": "low",
+  "replay": "all",
+  "cost_cap": {
+    "group": "-gx-judge2",
+    "usd_per_1m_input": 0.75,
+    "usd_per_1m_output": 3.75,
+    "inr_per_usd": 92.4,
+    "cap_inr": 150,
+    "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+    "price_date": "2026-12-14",
+    "note": "judging re-run after BUG-081; Rs 150 on top of the extra batch's Rs 180"
+  },
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "answer_correctness"
+  ],
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "seed": null,
+  "implementation": "evaluation/judge_metrics.py: RAGAs-style single-call versions (ragas.evaluate hung with a local judge, see that module)",
+  "order": "judge_rest58",
+  "items_available": 58,
+  "threat_to_validity": "judge and generator are two models of the same family (Gemini 3.x flash); judged scores are secondary",
+  "faithfulness_note": "not computed for G-0 (no retrieved context)",
+  "budget_hours": 24,
+  "finished": "2026-12-14T07:57:09+00:00",
+  "records": 174,
+  "items_judged": 58,
+  "items_not_run_time_budget": 0,
+  "errors": 0,
+  "null_scores": {
+    "faithfulness": 8,
+    "answer_relevancy": 0,
+    "answer_correctness": 0
+  },
+  "seconds_total": 1611,
+  "records_scored": 174,
+  "status": "complete",
+  "cost": {
+    "usd": 1.0925,
+    "inr": 100.94,
+    "tokens_in": 812189,
+    "tokens_out": 128888,
+    "cap_inr": 150,
+    "reached": false,
+    "pricing": {
+      "group": "-gx-judge2",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 150,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14",
+      "note": "judging re-run after BUG-081; Rs 150 on top of the extra batch's Rs 180"
+    },
+    "this_run": {
+      "usd": 0.734,
+      "inr": 67.83,
+      "tokens_in": 538474,
+      "tokens_out": 88051,
+      "cap_inr": 150,
+      "reached": false
+    }
+  }
+}

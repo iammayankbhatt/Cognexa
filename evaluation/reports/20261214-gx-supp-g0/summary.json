@@ -1,0 +1,109 @@
+{
+  "items": 27,
+  "failed": 0,
+  "calls": 27,
+  "calls_with_reported_usage": 27,
+  "tokens_in": {
+    "n": 27,
+    "mean": 282.85185185185185,
+    "median": 282.0,
+    "p95": 296.0
+  },
+  "tokens_out": {
+    "n": 27,
+    "mean": 784.074074074074,
+    "median": 781.0,
+    "p95": 982.0
+  },
+  "tokens_total": {
+    "n": 27,
+    "mean": 1066.9259259259259,
+    "median": 1063.0,
+    "p95": 1263.0
+  },
+  "est_tokens_in": {
+    "n": 27,
+    "mean": 304.5925925925926,
+    "median": 303.0,
+    "p95": 314.0
+  },
+  "cached_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 27,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 27,
+    "mean": 5831.740740740741,
+    "median": 5875.0,
+    "p95": 7718.0
+  },
+  "model_latency_ms": {
+    "n": 27,
+    "mean": 5825.407407407408,
+    "median": 5875.0,
+    "p95": 7702.0
+  },
+  "tokens_real": {
+    "n": 27,
+    "mean": 1066.9259259259259,
+    "median": 1063.0,
+    "p95": 1263.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 27,
+      "tokens_in": {
+        "n": 27,
+        "mean": 282.85185185185185,
+        "median": 282.0,
+        "p95": 296.0
+      },
+      "tokens_out": {
+        "n": 27,
+        "mean": 784.074074074074,
+        "median": 781.0,
+        "p95": 982.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "concept_accuracy@3": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "answered": 27
+  },
+  "retrieval_metrics_applicable": false
+}

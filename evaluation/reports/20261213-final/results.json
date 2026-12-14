@@ -154,6 +154,132 @@
       "items_failed": 1,
       "config_sha256": "2310c215282bd8e0580973b434d970b84480a49bb9aac799ccbc3df8362a1091"
     },
+    "20261214-gx-ext-g0": {
+      "condition": "G-0",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 30,
+      "items_failed": 0,
+      "config_sha256": "1de7ea1b0c49c7f74c453decaa5867465de1d99e8cc159fe21f4179d1eea8072"
+    },
+    "20261214-gx-ext-g1": {
+      "condition": "G-1",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 30,
+      "items_failed": 0,
+      "config_sha256": "1bb2a4b8f0255de52525a397a80a577ee9a48642ff6c4973bf64778d3bcd7e7f"
+    },
+    "20261214-gx-ext-g2": {
+      "condition": "G-2",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91",
+      "items_finished": 30,
+      "items_failed": 0,
+      "config_sha256": "463141265bb0fea97cb7f1884c1fdad9665dbcae0184468e68016d2ae0014060"
+    },
+    "20261214-gx-g3": {
+      "condition": "G-3",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 50,
+      "items_failed": 0,
+      "config_sha256": "5d21ed47a64708e01b800bd3e0f86d75dc39ef3de9555dc659c1104f8c773ff5"
+    },
+    "20261214-gx-g4": {
+      "condition": "G-4",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 50,
+      "items_failed": 0,
+      "config_sha256": "434d5ee8efb99c896635c5c0f5c9248bada83d3bed2ecb1da58899172f64a6a9"
+    },
+    "20261214-gx-g5": {
+      "condition": "G-5",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 50,
+      "items_failed": 0,
+      "config_sha256": "22039a10a7d3a35591e29caffca63b6516fc7f78e4382ca2620911cb5d06c0ad"
+    },
+    "20261214-gx-jcheck": {
+      "condition": null,
+      "generator": "None:None",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": null,
+      "items_failed": null,
+      "config_sha256": "21f86775f6d4e0dca6ea3089ef647cfb5eacc0765edaa2426f51e5ae67d70dee"
+    },
+    "20261214-gx-judge-h27": {
+      "condition": null,
+      "generator": "None:None",
+      "status": "failed: no scorable judge reply",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": null,
+      "items_failed": null,
+      "config_sha256": "bd304d9f637d5ca5741f3b3443b46e15cdcde6f93c307e1fc7702f00339cfe47"
+    },
+    "20261214-gx-judge-rest": {
+      "condition": null,
+      "generator": "None:None",
+      "status": "failed: no scorable judge reply",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": null,
+      "items_failed": null,
+      "config_sha256": "fd10ba88675a03809630857940f9dfe13f27330ec68fafc6604f7a76670000de"
+    },
+    "20261214-gx-judge2-h27": {
+      "condition": null,
+      "generator": "None:None",
+      "status": "complete",
+      "git_sha": "8398e161b686a6f5c22c2faa068deae3991885fb+dirty",
+      "items_finished": null,
+      "items_failed": null,
+      "config_sha256": "9b855d16b9c6e6d773db9e7091f1bfc76f942bb5ab02d9ccb7326161410106e2"
+    },
+    "20261214-gx-judge2-rest": {
+      "condition": null,
+      "generator": "None:None",
+      "status": "complete",
+      "git_sha": "8398e161b686a6f5c22c2faa068deae3991885fb+dirty",
+      "items_finished": null,
+      "items_failed": null,
+      "config_sha256": "fe93b58505543a79a5f47319a4abded589522a8ca15adb760fc38ba8a33b0e66"
+    },
+    "20261214-gx-supp-g0": {
+      "condition": "G-0",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 27,
+      "items_failed": 0,
+      "config_sha256": "2dd55de2ca00e66191119644c2be00a2733824523630ce4ba3e0beebd728f810"
+    },
+    "20261214-gx-supp-g1": {
+      "condition": "G-1",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 27,
+      "items_failed": 0,
+      "config_sha256": "8ff6ff1d903ca94fb5be17a8f62104993182878d8db76821eb0fc5f514fe58c5"
+    },
+    "20261214-gx-supp-g2": {
+      "condition": "G-2",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "0a033398ac58505db050627c13727ed68d706c91+dirty",
+      "items_finished": 27,
+      "items_failed": 0,
+      "config_sha256": "025faac1d8a4c4e78ff92486e4d6852393d2a8d767f4a5155396697c702e17c5"
+    },
     "20261213-hist-off": {
       "condition": "HIST-OFF",
       "generator": "ollama:qwen2.5:3b",
@@ -2268,6 +2394,68 @@
         "gemini-g2": "complete (exit 0)",
         "gemini-g1": "complete (exit 0)",
         "gemini-g0": "complete (exit 0)"
+      }
+    },
+    "20261213-stage6-scope": {
+      "stage": 6,
+      "declared": "2026-12-14T06:10:09+00:00",
+      "budget_hours": 48.0,
+      "queue_file": "evaluation/configs/queue.json",
+      "planned_configs": [
+        "gx-ext-g2",
+        "gx-ext-g1",
+        "gx-ext-g0",
+        "gx-judge-h27",
+        "gx-supp-g2",
+        "gx-supp-g1",
+        "gx-supp-g0",
+        "gx-judge-rest",
+        "gx-g3",
+        "gx-g4",
+        "gx-g5"
+      ],
+      "estimates_min": {},
+      "sessions": [
+        {
+          "start": "2026-12-14T06:10:09+00:00",
+          "deadline": "2026-12-16T06:10:09+00:00",
+          "end": "2026-12-14T07:03:47+00:00"
+        }
+      ],
+      "outcome": {
+        "gx-ext-g2": "complete (exit 0)",
+        "gx-ext-g1": "complete (exit 0)",
+        "gx-ext-g0": "complete (exit 0)",
+        "gx-judge-h27": "complete (exit 0)",
+        "gx-supp-g2": "complete (exit 0)",
+        "gx-supp-g1": "complete (exit 0)",
+        "gx-supp-g0": "complete (exit 0)",
+        "gx-judge-rest": "complete (exit 0)",
+        "gx-g3": "complete (exit 0)",
+        "gx-g4": "complete (exit 0)",
+        "gx-g5": "complete (exit 0)"
+      }
+    },
+    "20261213-stage7-scope": {
+      "stage": 7,
+      "declared": "2026-12-14T07:17:35+00:00",
+      "budget_hours": 24.0,
+      "queue_file": "evaluation/configs/queue.json",
+      "planned_configs": [
+        "gx-judge2-h27",
+        "gx-judge2-rest"
+      ],
+      "estimates_min": {},
+      "sessions": [
+        {
+          "start": "2026-12-14T07:17:35+00:00",
+          "deadline": "2026-12-15T07:17:35+00:00",
+          "end": "2026-12-14T07:57:10+00:00"
+        }
+      ],
+      "outcome": {
+        "gx-judge2-h27": "complete (exit 0)",
+        "gx-judge2-rest": "complete (exit 0)"
       }
     }
   },

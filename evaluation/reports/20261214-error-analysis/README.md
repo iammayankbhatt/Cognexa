@@ -36,17 +36,17 @@ Examples:
 
 ## Gemini 3.6 flash
 
-Items compared (both G-1 and G-2 finished): 55. G-2 worse on acc@1: **4**; G-2 better: 4. Runs: G-1 20261213-gemini-g1, 20261214-gx-ext-g1; G-2 20261213-gemini-g2, 20261214-gx-ext-g2 (runs that do not exist yet are skipped).
+Items compared (both G-1 and G-2 finished): 85. G-2 worse on acc@1: **5**; G-2 better: 5. Runs: G-1 20261213-gemini-g1, 20261214-gx-ext-g1; G-2 20261213-gemini-g2, 20261214-gx-ext-g2 (runs that do not exist yet are skipped).
 
 | Cause | Items |
 |---|---|
 | off_topic_handling | 0 |
 | shortlist | 0 |
 | prerequisite_instead_of_asked | 4 |
-| classifier_choice_wrong | 0 |
+| classifier_choice_wrong | 1 |
 | other | 0 |
 
-By cause and classification path: prerequisite_instead_of_asked (llm): 4.
+By cause and classification path: classifier_choice_wrong (llm): 1, prerequisite_instead_of_asked (llm): 4.
 
 | Item | Category | Cause | Path | Gold | G-2 top 3 | Gold in G-2 top 3 | G-1 top chunk concept |
 |---|---|---|---|---|---|---|---|
@@ -54,6 +54,7 @@ By cause and classification path: prerequisite_instead_of_asked (llm): 4.
 | ts-025 | unnamed_prerequisite | prerequisite_instead_of_asked | llm | dfs | call_stack, dfs, recursion | yes | dfs |
 | ts-027 | unnamed_prerequisite | prerequisite_instead_of_asked | llm | hash_tables | hash_functions, hash_tables | yes | hash_tables |
 | ts-036 | unnamed_prerequisite | prerequisite_instead_of_asked | llm | dp_fundamentals | call_stack, dp_fundamentals, recursion | yes | dp_fundamentals |
+| ts-075 | misconception | classifier_choice_wrong | llm | call_stack, recursion | space_complexity, call_stack, recursion | yes | call_stack |
 
 Examples:
 

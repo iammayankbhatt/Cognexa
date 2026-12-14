@@ -1,0 +1,22 @@
+{
+  "stage": 7,
+  "declared": "2026-12-14T07:17:35+00:00",
+  "budget_hours": 24.0,
+  "queue_file": "evaluation/configs/queue.json",
+  "planned_configs": [
+    "gx-judge2-h27",
+    "gx-judge2-rest"
+  ],
+  "estimates_min": {},
+  "sessions": [
+    {
+      "start": "2026-12-14T07:17:35+00:00",
+      "deadline": "2026-12-15T07:17:35+00:00",
+      "end": "2026-12-14T07:57:10+00:00"
+    }
+  ],
+  "outcome": {
+    "gx-judge2-h27": "complete (exit 0)",
+    "gx-judge2-rest": "complete (exit 0)"
+  }
+}

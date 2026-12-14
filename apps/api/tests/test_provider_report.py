@@ -23,3 +23,10 @@ def test_render_has_no_user_study_section_and_labels_groq() -> None:
     assert "user study" not in md.lower()
     assert "not part of any comparison" in md
     assert "Threats to validity" in md
+
+
+def test_failed_judge_runs_are_excluded_and_listed() -> None:
+    j = pr.provider_extra.judge_section()
+    for rid, f in (j.get("failed_runs") or {}).items():
+        assert f["status"].startswith("failed")
+        assert rid not in (j.get("manifests") or {})

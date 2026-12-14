@@ -1,0 +1,109 @@
+{
+  "items": 30,
+  "failed": 0,
+  "calls": 30,
+  "calls_with_reported_usage": 30,
+  "tokens_in": {
+    "n": 30,
+    "mean": 2070.9333333333334,
+    "median": 1824.0,
+    "p95": 3224.0
+  },
+  "tokens_out": {
+    "n": 30,
+    "mean": 550.5666666666667,
+    "median": 542.5,
+    "p95": 896.0
+  },
+  "tokens_total": {
+    "n": 30,
+    "mean": 2621.5,
+    "median": 2366.0,
+    "p95": 4120.0
+  },
+  "est_tokens_in": {
+    "n": 30,
+    "mean": 1960.5666666666666,
+    "median": 1872.0,
+    "p95": 2585.0
+  },
+  "cached_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 30,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 30,
+    "mean": 3912.3333333333335,
+    "median": 3890.5,
+    "p95": 5686.0
+  },
+  "model_latency_ms": {
+    "n": 30,
+    "mean": 3706.2,
+    "median": 3719.0,
+    "p95": 4906.0
+  },
+  "tokens_real": {
+    "n": 30,
+    "mean": 2621.5,
+    "median": 2366.0,
+    "p95": 4120.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 30,
+      "tokens_in": {
+        "n": 30,
+        "mean": 2070.9333333333334,
+        "median": 1824.0,
+        "p95": 3224.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 550.5666666666667,
+        "median": 542.5,
+        "p95": 896.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 26,
+      "rate": 0.9615384615384616
+    },
+    "concept_accuracy@3": {
+      "n": 26,
+      "rate": 1.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "off_topic_decline": {
+      "n": 4,
+      "rate": 0.0
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 30,
+      "rate": 0.0
+    },
+    "answered": 30
+  },
+  "retrieval_metrics_applicable": true
+}
