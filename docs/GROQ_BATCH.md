@@ -1,6 +1,6 @@
 # Groq batch: plan and daily-resume procedure
 
-**Status: plan only. Nothing has been run on Groq under this plan, and nothing will run until the owner says "start Groq".** All token figures are estimates from the partial Groq run `20261211-tp-baseline-groq` (10 items, measured) and the local qwen2.5:3b runs; they are not results and appear in no results table. The real figures will come from the batch's own `raw/calls.jsonl`.
+**Status (2026-12-14): stopped after day 1, partial, closed (DEC-100).** What ran: F2 final 30/30, G-2 7/55, G-1 0/55, G-0 3/55; the F2 baseline was not run. The partial runs are in `evaluation/reports/` and appear only in the providers report's Groq column, labelled "partial, not part of any comparison". The plan below is kept as the record. **Original status: plan only. Nothing has been run on Groq under this plan, and nothing will run until the owner says "start Groq".** All token figures are estimates from the partial Groq run `20261211-tp-baseline-groq` (10 items, measured) and the local qwen2.5:3b runs; they are not results and appear in no results table. The real figures will come from the batch's own `raw/calls.jsonl`.
 
 Generator: Groq `openai/gpt-oss-120b`, free tier about **200K tokens/day** (also 8K tokens/minute, 1K requests/day; the tokens-per-day limit is the one that binds). Gemini is used only for embeddings (replay-cached) and, in the judge stage, not at all.
 

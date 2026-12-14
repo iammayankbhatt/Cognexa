@@ -1,5 +1,7 @@
 # Cognexa — Finish Plan (Phase II: finish as soon as possible)
 
+> **Scope change, 2026-12-14 (DEC-100, the owner's decision):** no user study (the study launch, F7, the ethics request, recruitment and the DEC-089 Groq gate are dropped; the study kit stays as "prepared, not executed"); Groq stays partial and F5 is closed; the second subject (LIM-045) is future work; mobile Lighthouse is a known limit (LIM-057); the owner records the demo video. The plan below is kept as written; progressfile.md "Finish Mode State" shows what was done.
+
 Put this file in the repo as `docs/FINISH_PLAN.md` and commit it. Then run the prompts below **in order, top to bottom**, each in a **fresh Claude Code session** opened in the repo root. Each prompt is one phase. A phase may take several sessions. If a session ends early, start a new one with the **Resume prompt** at the bottom. Run only one Claude Code session at a time, because everything is committed on `main`.
 
 | # | Phase | Needs you for |

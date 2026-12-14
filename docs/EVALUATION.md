@@ -2,7 +2,7 @@
 
 Rules (CLAUDE.md §10): every number in a report, paper or slide comes from a script in this repository, run on real providers, with its raw per-item output under `evaluation/reports/<run-id>/raw/` and a `manifest.json` (git SHA, date, provider and exact model id for every role, temperature, seed, max tokens, retrieval mode, every flag, item count, failures). Results from the fake provider are pipeline checks and never go into a results table. Anything dropped for time is listed as "not run" and never silently omitted.
 
-**Where the results are:** `evaluation/reports/LATEST.md` points to the newest real report (written by `evaluation/matrix_report.py` from the raw files). Until it exists, there are no results to quote. The Groq column is "pending" until the Groq batch (docs/GROQ_BATCH.md) has run.
+**Where the results are:** `evaluation/reports/LATEST.md` points to the real reports: the local report (`evaluation/matrix_report.py`) and the providers report (`evaluation/provider_report.py`: local qwen2.5:3b vs Gemini 3.6 flash on all 85 items, judged metrics, ablations, spend). The Groq batch stopped after day 1 and stays partial (owner decision, DEC-100); its column takes part in no comparison. The results pack for the paper, with figures and the readings we do not have, is `docs/research/PART2_RESULTS_PACK.md`. **No user study was run** (future work).
 
 ## The experiment matrix
 
@@ -52,7 +52,9 @@ A single config: `uv run --project apps/api python scripts/eval_run.py --config 
 ## Other documents
 
 - Content review and gold labels: docs/CONTENT_REVIEW.md. Token optimisation: `evaluation/reports/20261212-token-optimisation/summary.md`.
-- Groq plan and daily resume: docs/GROQ_BATCH.md. User study plan: docs/study/ANALYSIS_PLAN.md.
+- Groq plan and daily resume (batch stopped after day 1, partial): docs/GROQ_BATCH.md. Gemini plans: `evaluation/reports/20261214-gemini-plan.json`, `evaluation/reports/20261214-gemini-extra-plan.json`.
+- Results pack and figures: `uv run --project apps/api --group eval python evaluation/provider_report.py` (writes the providers report, the pack and `docs/research/figures/`).
+- User study plan (prepared, not executed; no study was run): docs/study/ANALYSIS_PLAN.md.
 
 ## Stalls and latency
 

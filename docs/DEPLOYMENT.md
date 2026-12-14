@@ -310,7 +310,7 @@ CI (`container` job) builds the same image on every push and checks that it boot
 ## 10. Backups (free tiers have none)
 
 Supabase Free and Neo4j Aura Free keep no backups you can restore, so take one manually before
-risky work (migrations, a re-seed, the end of the user study) and about weekly while students use
+risky work (migrations, a re-seed, before a demo or submission) and about weekly while students use
 the app. Backups contain student data: keep them out of git (`backups/` is ignored) and in a
 private place.
 

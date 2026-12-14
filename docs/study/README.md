@@ -2,7 +2,7 @@
 
 Study question: do **adaptive next-step recommendations** (the graph-based recommender) lead to a larger **normalised learning gain** than **non-adaptive recommendations** (the baseline) when students learn Data Structures & Algorithms with Cognexa?
 
-**Status: kit written 2026-12-13; no participant has been recruited and no study data exists.** Recruitment starts only after the Groq batch has finished (DEC-089), so the live app and the batch never share Groq's daily quota.
+**Status: prepared, not executed.** The kit was written 2026-12-13. On 2026-12-14 the owner decided that no user study will be run in this project (DEC-100): no participant was recruited, no study data exists, n = 0, and the ethics request and recruitment were dropped. The kit, the pre-registered analysis plan and the tested analysis code stay here as future work.
 
 | Document | What it is |
 |---|---|

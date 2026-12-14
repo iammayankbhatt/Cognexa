@@ -322,7 +322,7 @@ The decisions examiners ask about most, with the alternatives that were rejected
 
 Cognexa keeps one mastery score per student and concept, between 0 and 1, in the `mastery`
 table. It is rule-based on purpose: every change can be explained to a student and checked by
-hand, which matters for the user study (Report Objective 3). All constants live in
+hand, which matters for a user study (Report Objective 3; the study mode is built, but no study was run). All constants live in
 `apps/api/app/core/config.py` (`MASTERY_*`) and the formulas in `apps/api/app/mastery/model.py`.
 
 ### Update after each graded answer
