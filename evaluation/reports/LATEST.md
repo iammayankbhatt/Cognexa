@@ -13,14 +13,14 @@
 
 | Provider | Condition | Items (status) | acc@1 / PHR on the 27 headline items |
 |---|---|---|---|
-| local qwen2.5:3b | G-0 | 55 on the 55-item set (complete) | n/a (n=27) |
-| local qwen2.5:3b | G-1 | 55 on the 55-item set (complete) | 88.9% / 44.4% (n=27) |
-| local qwen2.5:3b | G-2 | 55 on the 55-item set (complete) | 74.1% / 85.2% (n=27) |
-| Gemini 3.6 flash | G-0 | 55 on the 55-item set (complete) | n/a (n=27) |
-| Gemini 3.6 flash | G-1 | 55 on the 55-item set (complete) | 88.9% / 44.4% (n=27) |
-| Gemini 3.6 flash | G-2 | 55 on the 55-item set (complete) | 85.2% / 96.3% (n=27) |
-| Groq gpt-oss-120b (partial, not part of any comparison) | G-0 | 3 on the 55-item set (partial: provider daily limit) | n/a (n=3) |
-| Groq gpt-oss-120b (partial, not part of any comparison) | G-1 | 0 on the 55-item set (partial: provider daily limit) | n/a / n/a (n=0) |
-| Groq gpt-oss-120b (partial, not part of any comparison) | G-2 | 7 on the 55-item set (partial: provider daily limit) | 71.4% / 85.7% (n=7) |
+| local qwen2.5:3b | G-0 | 85 of the 85 items (complete) | n/a (n=27) |
+| local qwen2.5:3b | G-1 | 85 of the 85 items (complete) | 88.9% / 44.4% (n=27) |
+| local qwen2.5:3b | G-2 | 85 of the 85 items (complete) | 74.1% / 85.2% (n=27) |
+| Gemini 3.6 flash | G-0 | 85 of the 85 items (complete) | n/a (n=27) |
+| Gemini 3.6 flash | G-1 | 85 of the 85 items (complete) | 88.9% / 44.4% (n=27) |
+| Gemini 3.6 flash | G-2 | 85 of the 85 items (complete) | 85.2% / 96.3% (n=27) |
+| Groq gpt-oss-120b (partial, not part of any comparison) | G-0 | 3 of the 85 items (partial: provider daily limit) | n/a (n=3) |
+| Groq gpt-oss-120b (partial, not part of any comparison) | G-1 | 0 of the 85 items (partial: provider daily limit) | n/a / n/a (n=0) |
+| Groq gpt-oss-120b (partial, not part of any comparison) | G-2 | 7 of the 85 items (partial: provider daily limit) | 71.4% / 85.7% (n=7) |
 
 <!-- providers:end -->

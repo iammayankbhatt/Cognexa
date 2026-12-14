@@ -268,10 +268,37 @@ Independent LLM annotation of the gold labels (`evaluation/reports/20261212-gold
 Kappa measures agreement of two LLM passes, not agreement with human experts.
 
 
+## Figures (300 dpi)
+
+Drawn by `evaluation/research_figures.py` from this report's `results.json` only; regenerated with the report. Groq takes part in no figure except its F2 final, shown alone.
+
+- [fig1_retrieval_headline27.png](../../../docs/research/figures/fig1_retrieval_headline27.png): Retrieval (acc@1, acc@3, PHR) on the 27 headline items, local and Gemini, G-1 and G-2.
+- [fig2_retrieval_all85.png](../../../docs/research/figures/fig2_retrieval_all85.png): The same on all 85 items.
+- [fig3_paired_g2_minus_g1.png](../../../docs/research/figures/fig3_paired_g2_minus_g1.png): Paired G-2 minus G-1 with bootstrap 95% CIs and Holm-adjusted p.
+- [fig4_ablations.png](../../../docs/research/figures/fig4_ablations.png): Ablations G-3, G-4, G-5 against G-2 on the 50-item subset.
+- [fig5_judged_metrics.png](../../../docs/research/figures/fig5_judged_metrics.png): Judged metrics per condition, each judge on its own provider's answers.
+- [fig6_f2_tokens.png](../../../docs/research/figures/fig6_f2_tokens.png): F2 token optimisation: input tokens and acc@1 (qwen2.5:3b before/after; Groq final alone).
+
+## Readings we do not have
+
+Each line is a reading the project plan foresaw that does not exist, and why. None of them is estimated or filled in anywhere.
+
+- **User study: not run (future work).** Owner decision, 2026-12-14. No learning-gain, usability or satisfaction data exist. The study kit in `docs/study/` is prepared, not executed; no participant data were collected or simulated.
+- **Groq: partial only.** What ran: F2 final 30/30 items, G-2 7/55 items, G-1 0/55 items, G-0 3/55 items (stopped at the free tier's daily token limit; the owner stopped the batch). No Groq comparison, statistic or judged score exists.
+- **Groq F2 baseline (flags off): not run (optional confirmation, not started).** So there is no before/after token or accuracy reading on Groq; the F2 flags are accepted on the qwen2.5:3b before/after only (provisional).
+- **No judge ran on Groq answers**; judged metrics exist for local (llama3.2:3b) and Gemini (gemini-3.8-flash) answers only.
+- **Repeats (run-to-run variance) are local only.** G-1 and G-2 were repeated on the 27 headline items with qwen2.5:3b; no Gemini repeats.
+- **Prompt-injection suite, history check and short-answer grader agreement are local only** (qwen2.5:3b, llama3.2:3b); not run on Gemini or Groq.
+- **Gemini at its default thinking level** was not measured (the dry run truncated every answer and is excluded, decision_1).
+- **No second subject (LIM-045, future work).** Subject-agnostic design is exercised on DSA only; no cross-subject reading.
+- **No human gold labels.** Gold labels were checked by an independent LLM pass (kappa between two LLM passes); the team's content sign-off has no per-item record (DEC-094).
+- **Provider prompt-caching savings** were not measured as a reading (no batch on a provider that reports cached tokens beyond the partial Groq day).
+- **No production usage data** (live traffic, retention) are reported; the live app was checked by hand only.
+
 ## Threats to validity
 
 - **Three different models, one frozen pipeline.** Local qwen2.5:3b is a 3B model on a 4 GB GPU; Gemini and Groq are large hosted models. Absolute numbers are not comparable across columns; only the direction of the G-2 versus G-1 contrast is.
-- **The Groq column is partial.** Only 30 F2-final items, 7 G-2 items and 3 G-0 items were run (daily token limit). It takes part in no comparison and no statistic.
+- **The Groq column is partial.** Only F2 final 30/30 items, G-2 7/55 items, G-1 0/55 items, G-0 3/55 items were run (daily token limit). It takes part in no comparison and no statistic.
 - **Answers cut at the 900-token output limit.** The frozen limit was not raised. On Gemini, answers at the limit over the items run (G-0 85, G-1 85, G-2 85): G-0 31, G-1 3, G-2 8; the supplementary run (answer limit 2000, 27 headline items) shows whether this matters. Retrieval metrics (acc@1, acc@3, PHR) are computed before the answer call and are unaffected; any answer-quality judgement would be.
 - **Gemini thinking set to `minimal`** (decision_1, after a dry run at default thinking truncated every answer). Results are for that setting only; at default thinking the model would behave differently.
 - **Small n.** 27 headline items, the 55-item seeded subset and the 85-item test set; per-category cells are tiny; CIs are wide and several contrasts are underpowered. The 55 were fixed before any run; the other 30 are their complement (no selection).

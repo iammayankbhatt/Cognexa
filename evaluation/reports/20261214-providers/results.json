@@ -3310,5 +3310,13 @@
   "plan_files": [
     "evaluation/reports/20261214-groq-plan.json",
     "evaluation/reports/20261214-gemini-plan.json"
+  ],
+  "figures": [
+    "fig1_retrieval_headline27.png",
+    "fig2_retrieval_all85.png",
+    "fig3_paired_g2_minus_g1.png",
+    "fig4_ablations.png",
+    "fig5_judged_metrics.png",
+    "fig6_f2_tokens.png"
   ]
 }

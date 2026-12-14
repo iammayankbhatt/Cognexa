@@ -429,3 +429,55 @@ def build(gem: dict[str, Any], local_ablation_runs: dict[str, Any], cell: Any) -
 
 def path_ok(p: Path) -> bool:
     return p.exists()
+
+
+def groq_done(res: dict[str, Any]) -> str:
+    """What actually ran on Groq, read from results.json (never typed by hand)."""
+    f2 = next((v for k, v in res["f2"].items() if k.startswith("Groq F2 final")), {})
+    parts = [f"F2 final {f2.get('n', 0)}/30 items"] if f2 else []
+    for c in ("G-2", "G-1", "G-0"):
+        d = res["columns"]["groq"].get(c)
+        parts.append(f"{c} {d['all55']['n'] if d else 0}/55 items")
+    return ", ".join(parts)
+
+
+# Relative to evaluation/reports/20261214-providers/README.md; provider_report rewrites it for the pack.
+FIG_LINK = "../../../docs/research/figures/"
+
+FIGURE_CAPTIONS = {
+    "fig1_retrieval_headline27.png": "Retrieval (acc@1, acc@3, PHR) on the 27 headline items, local and Gemini, G-1 and G-2.",
+    "fig2_retrieval_all85.png": "The same on all 85 items.",
+    "fig3_paired_g2_minus_g1.png": "Paired G-2 minus G-1 with bootstrap 95% CIs and Holm-adjusted p.",
+    "fig4_ablations.png": "Ablations G-3, G-4, G-5 against G-2 on the 50-item subset.",
+    "fig5_judged_metrics.png": "Judged metrics per condition, each judge on its own provider's answers.",
+    "fig6_f2_tokens.png": "F2 token optimisation: input tokens and acc@1 (qwen2.5:3b before/after; Groq final alone).",
+}
+
+
+def figures_and_missing(res: dict[str, Any]) -> list[str]:
+    L = ["\n## Figures (300 dpi)\n"]
+    L.append(
+        "Drawn by `evaluation/research_figures.py` from this report's `results.json` only; "
+        "regenerated with the report. Groq takes part in no figure except its F2 final, shown alone.\n"
+    )
+    for f in res.get("figures", []):
+        L.append(f"- [{f}]({FIG_LINK}{f}): {FIGURE_CAPTIONS.get(f, '')}")
+    f2b = next((v for k, v in res["f2"].items() if k.startswith("Groq F2 baseline")), {})
+    j = res.get("judge_gemini", {})
+    L += [
+        "\n## Readings we do not have\n",
+        "Each line is a reading the project plan foresaw that does not exist, and why. None of them is estimated or filled in anywhere.\n",
+        "- **User study: not run (future work).** Owner decision, 2026-12-14. No learning-gain, usability or satisfaction data exist. The study kit in `docs/study/` is prepared, not executed; no participant data were collected or simulated.",
+        f"- **Groq: partial only.** What ran: {groq_done(res)} (stopped at the free tier's daily token limit; the owner stopped the batch). No Groq comparison, statistic or judged score exists.",
+        f"- **Groq F2 baseline (flags off): {f2b.get('status', 'not run')}.** So there is no before/after token or accuracy reading on Groq; the F2 flags are accepted on the qwen2.5:3b before/after only (provisional).",
+        "- **No judge ran on Groq answers**; judged metrics exist for local (llama3.2:3b) and Gemini (gemini-3.8-flash) answers only."
+        + ("" if j.get("status") == "ok" else " The Gemini judging produced no score."),
+        "- **Repeats (run-to-run variance) are local only.** G-1 and G-2 were repeated on the 27 headline items with qwen2.5:3b; no Gemini repeats.",
+        "- **Prompt-injection suite, history check and short-answer grader agreement are local only** (qwen2.5:3b, llama3.2:3b); not run on Gemini or Groq.",
+        "- **Gemini at its default thinking level** was not measured (the dry run truncated every answer and is excluded, decision_1).",
+        "- **No second subject (LIM-045, future work).** Subject-agnostic design is exercised on DSA only; no cross-subject reading.",
+        "- **No human gold labels.** Gold labels were checked by an independent LLM pass (kappa between two LLM passes); the team's content sign-off has no per-item record (DEC-094).",
+        "- **Provider prompt-caching savings** were not measured as a reading (no batch on a provider that reports cached tokens beyond the partial Groq day).",
+        "- **No production usage data** (live traffic, retention) are reported; the live app was checked by hand only.",
+    ]
+    return L

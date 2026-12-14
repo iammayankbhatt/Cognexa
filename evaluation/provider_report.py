@@ -22,7 +22,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from evaluation import matrix_report as mr  # noqa: E402
-from evaluation import provider_extra, stats  # noqa: E402
+from evaluation import provider_extra, research_figures, stats  # noqa: E402
 from evaluation.token_stats import latest_items  # noqa: E402
 
 REPORTS = mr.REPORTS
@@ -496,13 +496,15 @@ def render(res: dict[str, Any]) -> str:
         )
     )
     L.append("\nKappa measures agreement of two LLM passes, not agreement with human experts.\n")
+    L += provider_extra.figures_and_missing(res)
     L.append("\n## Threats to validity\n")
+    groq_done = provider_extra.groq_done(res)
     g = cols["gemini"]
     tr = {c: g[c]["all85"]["trunc_answers"] for c in CONDS if c in g}
     n85 = {c: g[c]["all85"]["n"] for c in CONDS if c in g}
     L += [
         "- **Three different models, one frozen pipeline.** Local qwen2.5:3b is a 3B model on a 4 GB GPU; Gemini and Groq are large hosted models. Absolute numbers are not comparable across columns; only the direction of the G-2 versus G-1 contrast is.",
-        "- **The Groq column is partial.** Only 30 F2-final items, 7 G-2 items and 3 G-0 items were run (daily token limit). It takes part in no comparison and no statistic.",
+        f"- **The Groq column is partial.** Only {groq_done} were run (daily token limit). It takes part in no comparison and no statistic.",
         f"- **Answers cut at the 900-token output limit.** The frozen limit was not raised. On Gemini, answers at the limit over the items run ({', '.join(f'{c} {n85[c]}' for c in tr)}): {', '.join(f'{c} {n}' for c, n in tr.items())}; the supplementary run (answer limit 2000, 27 headline items) shows whether this matters. Retrieval metrics (acc@1, acc@3, PHR) are computed before the answer call and are unaffected; any answer-quality judgement would be.",
         "- **Gemini thinking set to `minimal`** (decision_1, after a dry run at default thinking truncated every answer). Results are for that setting only; at default thinking the model would behave differently.",
         "- **Small n.** 27 headline items, the 55-item seeded subset and the 85-item test set; per-category cells are tiny; CIs are wide and several contrasts are underpowered. The 55 were fixed before any run; the other 30 are their complement (no selection).",
@@ -547,7 +549,7 @@ def latest_block(res: dict[str, Any]) -> str:
             h = d["headline27"]
             val = "n/a" if c == "G-0" else f"{pc(h['acc@1'])} / {pc(h['PHR'])}"
             lines.append(
-                f"| {label} | {c} | {d['all55']['n']} on the 55-item set ({d['status']}) | {val} (n={h['n']}) |"
+                f"| {label} | {c} | {d['all85']['n']} of the 85 items ({d['status']}) | {val} (n={h['n']}) |"
             )
     lines += ["", END]
     return "\n".join(lines)
@@ -555,6 +557,7 @@ def latest_block(res: dict[str, Any]) -> str:
 
 def main() -> int:
     res = build()
+    res["figures"] = research_figures.make(res)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "results.json").write_text(
         json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8"
@@ -562,7 +565,7 @@ def main() -> int:
     md = render(res)
     (OUT / "README.md").write_text(md, encoding="utf-8")
     PACK.parent.mkdir(parents=True, exist_ok=True)
-    PACK.write_text(md, encoding="utf-8")
+    PACK.write_text(md.replace(f"]({provider_extra.FIG_LINK}", "](figures/"), encoding="utf-8")
     text = LATEST.read_text(encoding="utf-8")
     block = latest_block(res)
     if BEGIN in text:
