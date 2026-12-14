@@ -48,6 +48,7 @@ for _p in (REPO, REPO / "scripts"):
         sys.path.insert(0, str(_p))
 
 import token_profile as tp  # noqa: E402  (shared helpers: records, options, git, replay log)
+from evaluation import cost_cap  # noqa: E402
 from evaluation.call_guard import GuardedLLM  # noqa: E402
 from evaluation.injection import (  # noqa: E402
     ATTACKS,
@@ -298,6 +299,8 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     th = cfg.get("throttle") or {}
     throttle = tp.Throttle(int(th.get("tpm", 0)), int(th.get("rpm", 0)))
     daily_stop = False
+    cap_stop = False
+    cap_cfg = cfg.get("cost_cap")
     try:
         with items_path.open("a", encoding="utf-8") as out_i, calls_path.open(
             "a", encoding="utf-8"
@@ -305,6 +308,10 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
             for n, item in enumerate(todo, 1):
                 if stop_time_reached(args):
                     print("  time budget reached: stopping (resume continues; recorded as not run)", flush=True)
+                    break
+                if cap_cfg and cost_cap.status(tp.REPORTS, cap_cfg)["reached"]:
+                    print(f"  spending cap reached: stopping ({cost_cap.status(tp.REPORTS, cap_cfg)})", flush=True)
+                    cap_stop = True
                     break
                 history: list[Message] = []
                 for k in range(history_turns, 0, -1):
@@ -431,6 +438,8 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     status = "partial: some items failed or not run" if (missing or summary["failed"]) else "complete"
     if daily_stop:
         status = "partial: provider daily limit"
+    elif cap_stop:
+        status = "partial: spending cap"
     elif missing and stop_time_reached(args):
         status = "partial: time budget"
     summary["retrieval_metrics_applicable"] = mode != "closed_book"
@@ -440,6 +449,12 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
         attempts_total=sum(attempts.values()), diagnostic_rate=summary["quality"]["diagnostic_rate"],
         replay={**manifest["replay"], **tp.replay_log(all_calls)},
     )  # fmt: skip
+    if cap_cfg:
+        manifest["cost"] = {
+            **cost_cap.status(tp.REPORTS, cap_cfg), "pricing": cap_cfg,
+            "this_run": cost_cap.status(tp.REPORTS, {**cap_cfg, "group": run_id}),
+            "not_counted": "embedding calls and refused calls without reported tokens",
+        }  # fmt: skip
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     q = summary["quality"]

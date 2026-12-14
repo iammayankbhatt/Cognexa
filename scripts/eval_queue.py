@@ -51,7 +51,7 @@ def count_done(run_id: str) -> tuple[int, int | None]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4))
+    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5))
     ap.add_argument("--budget-hours", type=float, default=None)
     ap.add_argument("--status", action="store_true")
     args = ap.parse_args()

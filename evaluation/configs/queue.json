@@ -71,6 +71,16 @@
         "groq-g0"
       ],
       "estimates_min": {}
+    },
+    "5": {
+      "description": "Gemini batch (plan file 20261214-gemini-plan.json; NOT run until the user says go): G-2, G-1, G-0 on the 55-item set, gemini-3.6-flash, spending cap about 250 rupees",
+      "budget_hours": 24,
+      "configs": [
+        "gemini-g2",
+        "gemini-g1",
+        "gemini-g0"
+      ],
+      "estimates_min": {}
     }
   }
 }
