@@ -58,6 +58,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from evaluation.call_guard import GuardedLLM  # noqa: E402
 from evaluation.learner import LEARNER_PROFILE, QUICK_CHECK_REPLY, RULE, run_item  # noqa: E402
 from evaluation.ragas_eval import override_providers  # noqa: E402
 from evaluation.replay import Mode, ReplayEmbeddings, ReplayProvider, ReplayStore  # noqa: E402
@@ -342,6 +343,7 @@ async def run(args: argparse.Namespace) -> int:
         mode: Mode = "replay-only" if args.replay_only else "record"
         llm = router_for([ReplayProvider(p, store, mode) for p in llm.providers], settings)
         embedder = ReplayEmbeddings(embedder, store, mode)
+    llm = GuardedLLM(llm, raw / "stalls.jsonl")  # harness-only wall-clock call timeout (DEC-099)
     by_id = {i["id"]: i for i in items_all}
     ids = split["report"] if args.all else split["sample"]
     if args.ids:

@@ -25,14 +25,18 @@ def newest_mtime() -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True)
+    ap.add_argument("--stage")
+    ap.add_argument("--script", help="run this script instead of the stage queue (e.g. scripts/groq_batch.py)")
     ap.add_argument("--budget-hours", default="5")
     ap.add_argument("--stall-minutes", type=float, default=15)
     args = ap.parse_args()
-    cmd = [
-        "uv", "run", "--project", "apps/api", "python", "scripts/eval_queue.py",
-        "--stage", args.stage, "--budget-hours", args.budget_hours,
-    ]  # fmt: skip
+    if args.script:
+        cmd = ["uv", "run", "--project", "apps/api", "--group", "eval", "python", args.script]
+    else:
+        cmd = [
+            "uv", "run", "--project", "apps/api", "python", "scripts/eval_queue.py",
+            "--stage", args.stage, "--budget-hours", args.budget_hours,
+        ]  # fmt: skip
     restarts = 0
     while True:
         proc = subprocess.Popen(cmd, cwd=REPO)
