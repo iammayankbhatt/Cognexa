@@ -242,7 +242,7 @@
 | 7, 8, 9, 10, 21-26 | Closed | Production deployed and configured (F4 deployment log; owner-confirmed sign-up from other addresses, reset, Google) |
 | 11, 31 | Known limit (LIM-057, DEC-100) | Mobile Lighthouse recorded in `docs/lighthouse/`; signed-in pages not measured |
 | 12 | Superseded | by item 26 |
-| 14 | **Open, owner by hand** | Quota-message check on the live site (steps given 2026-12-14) |
+| 14 | Closed | Quota-message check on the live site: **done by the user, passed** (reported 2026-12-14; not re-run by Claude) |
 | 15, 34 | Not done, superseded | `phase6_smoke.py` and the exploratory pass were not run separately on real models; the F5 matrix runs the same pipeline on qwen2.5:3b and Gemini |
 | 16 | Closed | Live tutor answered with the Why panel and usage meter (owner screenshots, 2026-12-13) |
 | 17 | Partly closed | Grader agreement with the answer key, 138 items (local report); no human grading sample |
@@ -256,7 +256,7 @@
 | 35 | Closed (parser) | All 9 Mermaid blocks parse with mermaid 11.17.2 (2026-12-14); a visual look on GitHub is optional |
 | 36 | Closed | MIT LICENSE (`057008b`) |
 | 37, 38 | Superseded (DEC-100) | The owner records the demo video |
-| Backup schedule | **Open, owner by hand** | Recommendation given 2026-12-14 (DEPLOYMENT §10) |
+| Backup schedule | Partly closed | First production backup taken 2026-12-14 (F4 deployment log, "Backup"); the recurring schedule is the owner's to keep (recommendation: DEPLOYMENT §10, HANDOVER §7) |
 
 ---
 
@@ -314,7 +314,7 @@
 - [x] Graph edges judged (111: 102 necessary, 9 borderline, 0 not necessary); proposals P1-P6 in `docs/review/graph_proposals.md`, **none applied**; item 32 settled (removals stand)
 - [x] 2 new practice questions for each of the 20 study-form concepts (40, listed in `ai_review.ai_written`; bank now 592)
 - [x] Independent LLM annotation of 85 items, kappa, adjudication, `testset.v1.jsonl` kept — `evaluation/reports/20261212-gold-label-check/` (kappa concepts 0.927, prerequisites 0.662 overall / 0.566 on the 27; 17 adjudicated, 4 labels updated; ts-043 text fixed)
-- [x] `docs/review/HUMAN_SPOTCHECK.md` generated (seed 2026, `d33bf14`). Superseded by the owner's sign-off (DEC-094, `c9f3b5e`): all 69 notes `reviewed: true` on the owner's statement that the team checked everything; the per-item sheet was not filled in, so no agreement rates exist (reported as "AI-reviewed, then signed off by the team without a recorded per-item check")
+- [x] `docs/review/HUMAN_SPOTCHECK.md` generated (seed 2026, `d33bf14`). Superseded by the owner's sign-off (DEC-094, `c9f3b5e`): all 69 notes `reviewed: true` on the owner's statement that the team checked everything; the per-item sheet was not filled in, so no agreement rates exist (reported as "AI-reviewed, then signed off by the team without a recorded per-item check") **Checked 2026-12-14:** the sheet is still unticked (0 of 204 boxes, Reviewer and Date blank), so no per-item human check is recorded and nothing was ticked by Claude. **Open human item.** The 69 notes keep `reviewed: true` only on the owner's statement (DEC-094); questions, edges and test-set labels remain AI-reviewed.
 - [x] `docs/CONTENT_REVIEW.md` (§6 pending the spot-check)
 - [x] Validators pass (content strict, graph, 138/138 snippets, 85/85 code-output answers); local Neo4j, Postgres and vectors (fake + nomic-embed-text spaces) re-seeded; backend suite: see Session 24
 
@@ -327,8 +327,8 @@ Evidence: "F4 deployment log (2026-12-13)" below; commits `bc36da2`, `3a9b310`, 
 - [x] Supabase auth URLs (BUG-077 fix), Google OAuth, outside-address e-mail, `ALLOWED_ORIGINS` = Vercel origin only (owner-confirmed 2026-12-13)
 - [x] First admin promoted (`promote_admin.py --allow-remote`)
 - [x] Keep-alive run green (run 49069992338)
-- [~] Live verification: `prod_smoke.py` public checks 6/6; sign-up, reset, Google, tutor, quiz, dashboard, Knowledge Map, moderation owner-confirmed; Lighthouse reports in `docs/lighthouse/` (mobile performance below target: LIM-057). **Open, owner by hand:** quota-message check (steps given 2026-12-14)
-- [~] Live URLs recorded (README: web `cognexa-one.vercel.app`, API `cognexa-api-v4gm.onrender.com`). **Open, owner by hand:** backup schedule (recommendation given 2026-12-14, DEPLOYMENT §10)
+- [~] Live verification: `prod_smoke.py` public checks 6/6; sign-up, reset, Google, tutor, quiz, dashboard, Knowledge Map, moderation owner-confirmed; Lighthouse reports in `docs/lighthouse/` (mobile performance below target: LIM-057). Quota-message check: **done by the user, passed** (2026-12-14)
+- [~] Live URLs recorded (README: web `cognexa-one.vercel.app`, API `cognexa-api-v4gm.onrender.com`). Backup: first production backup taken 2026-12-14 (log below); **recurring schedule is the owner's** (DEPLOYMENT §10)
 
 ### F5 — Real-model evaluation
 **F5 closed 2026-12-14 (DEC-100).** Evidence: local report `evaluation/reports/20261213-final/` (`138ef85`), providers report `evaluation/reports/20261214-providers/` (`6acf81c`, `ee5e16d`).
@@ -413,7 +413,7 @@ At about 190K usable tokens a day this is **about 8 days** of continuous running
 - [x] Ollama works as a selectable provider beside Groq and Gemini, locally, with the admin toggle (F1: `c271826`, `e83e6f2`, `8765350`).
 - [~] Token optimisations are in, measured before and after on a real local model (qwen2.5:3b, 30 items); no hosted-model before/after (Groq F2 baseline not run, DEC-100).
 - [x] All notes, questions, graph edges and gold labels are AI-reviewed, fixed and recorded; the human check is the team's sign-off without a per-item record (DEC-094).
-- [~] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users (owner-confirmed); the live smoke test's public checks pass 6/6 (signed-in part checked by hand). Open: quota-message check (owner).
+- [~] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users (owner-confirmed); the live smoke test's public checks pass 6/6 (signed-in part checked by hand). Quota-message check done by the user, passed.
 - [x] Every F5 reading that was run comes from real runs, with raw logs, manifests, statistics and figures; the ones that were not run are listed in the results pack ("Readings we do not have").
 - [x] The user study's real status and n are documented: not run, n = 0 (DEC-100, LIM-058).
 - [x] Every LIM-* item and every "Human Action Needed" item is closed or documented with a reason (F9 reconciliation tables).
@@ -2712,7 +2712,8 @@ The full list is the results pack's "Readings we do not have" and "Threats to va
 - Auth fixes found live: password reset failed until the Supabase Redirect URL was changed to `.../auth/callback**` (BUG-077, docs/DEPLOYMENT.md §3.6); callback now shows the expired-link message for `otp_expired`.
 - Owner-confirmed on the live site (2026-12-13): email sign-up, password reset, Google login and other-address logins work; the tutor answered with the Why panel and a usage meter (screenshots).
 - Owner-confirmed working live (2026-12-13, no screenshots): quiz with mastery change, dashboard Next best step, Knowledge Map, report flag visible in Admin → Moderation, tutor black-screen gone after hard refresh (BUG-076 closed on the owner's report).
-- Still open: the quota message check (quota set to 1, ask twice) and (outside-address sign-up, reset, Google, tutor answer, quiz, quota), backup schedule decision, recording results here.
+- Quota-message check on the live site: **done by the user, passed** (reported 2026-12-14; not re-run by Claude).
+- Backup (2026-12-14, 09:39 UTC, `scripts/backup.py create --out backups --allow-remote` with `COGNEXA_ENV_FILE=apps/api/.env.production`; read-only): `pg_dump` was not on this laptop's PATH, so the **JSONL fallback** was used (no `postgres.dump`). Folder `backups/cognexa-20261214-093905/` (gitignored, `.gitignore` line 52; nothing in it is tracked): `manifest.json`, `concepts-dsa.yaml`, `chunks-dsa.json`, `postgres/<table>.jsonl` (27 tables). Graph: 69 concepts, 690 chunks. Postgres rows (from the manifest): concepts 69, content_chunks 690, chunk_embeddings 690, questions 592, profiles 5, chat_threads 1, chat_messages 10, mastery 2, quiz_sessions 1, quiz_answers 8, concept_interest 3, recommendations_log 17, message_feedback 2, llm_calls 10, response_cache 74, audit_log 5, app_settings 6, study_settings 1, subjects 1, usage_daily 1, global_usage_daily 1, and 0 rows in eval_results, eval_runs, graph_proposals, ingest_documents, notes, revision_sheets. **The backup contains users' e-mail addresses (profiles) and chat text: keep it private, never in git.** A Neo4j notice (no `rationale` property on edges yet) is a harmless warning. `apps/api/.env.production` stays where it is and is gitignored (`.gitignore` line 5; `git check-ignore` confirms; not tracked).
 
 ### Session 2026-12-14: Gemini judge re-run (decision_2)
 - Ran the 2-answer check (thinking low, fails on any missing score): pass, Rs 1.13. Then judged the 27 headline items (Rs 33.12) and the other 58 (Rs 67.83), both complete; Rs 100.94 of the Rs 150 judging cap.
@@ -2727,4 +2728,11 @@ The full list is the results pack's "Readings we do not have" and "Threats to va
 - **F9:** progressfile reconciled (Finish Mode State, Traceability Matrix, LIM and Human Action reconciliation tables, §13 and §15 relabelled: the fake-mode retrieval numbers that §15.2 quoted as key results were removed); docs updated for the no-study scope (README, EVALUATION, DEMO_SCRIPT, ARCHITECTURE, DEPLOYMENT, study README, GROQ_BATCH, FINISH_PLAN); `docs/HANDOVER.md` written. Mermaid: 9/9 blocks parse with mermaid 11.17.2. Secret scan of all history: clean. Live check and `prod_smoke.py`: 6/6 public checks. Local report and error analysis regenerate byte for byte from the raw files.
 - **Commands:** `ruff check . ../../evaluation`, `ruff format --check . ../../evaluation`, `mypy app` (128 files), `pytest -q` 732 passed (19:05).
 - **What we learned:** a summary written early (§15) can outlive the evidence: re-check every summary against the generated reports at the end; a figure script that reads only `results.json` keeps figures and tables in step; check an optional dependency's absence in CI before adding a test that needs it.
+
+### Session 2026-12-14 (3): close-out, backup, tag v1.0
+- **Owner decisions:** quota-message check done by the user, passed (recorded, not re-run); `apps/api/.env.production` stays (gitignored, confirmed with `git check-ignore`); the owner records the demo video; one-off authorisation for Claude to create and push the `v1.0` tag (overrides the "never tag" rule for this tag only; no other tag touched, `eval-freeze` untouched, no force-push).
+- **Backup:** first production backup, JSONL fallback (no `pg_dump` 17+ on this laptop), `backups/cognexa-20261214-093905/` (gitignored); details and row counts in the F4 deployment log. Contains user e-mails: private.
+- **Spot-check:** `docs/review/HUMAN_SPOTCHECK.md` is unticked (0 of 204, no reviewer or date), so nothing was marked or ticked; open human item. The 69 notes stay `reviewed: true` on the owner's earlier statement (DEC-094).
+- **Verification before commit:** `ruff check . ../../evaluation`, `ruff format --check . ../../evaluation`, `mypy app`, `pytest -q`; CI watched to green; tag `v1.0` created on that commit and verified on the remote (`git ls-remote --tags origin`).
+- **What we learned:** a backup is only as private as the folder it sits in: check the ignore rule before writing, not after; a tag's SHA cannot be recorded in the commit it names, so point to `git show <tag>`.
 

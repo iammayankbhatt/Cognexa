@@ -61,11 +61,12 @@ No secret is in git (history scanned on 2026-12-14). Every variable name is in `
 
 ## 7. Open items for the owner
 
-1. **Quota-message check** on the live site (steps were given in the session of 2026-12-14). Record the result in progressfile "F4 deployment log".
-2. **Backup schedule**: take a manual backup per `docs/DEPLOYMENT.md` §10 and set a reminder. Record the schedule in the same log.
-3. **Demo video**: the owner records it (DEC-100). `docs/DEMO_SCRIPT.md` has the script and the answers to likely questions.
-4. **Optional:** confirm in Vercel → Settings → Git that only `main` deploys (LIM-035); look at the Mermaid diagrams on GitHub (they pass mermaid's parser).
-5. **Tag v1.0** on the final commit (the command is in the last session's summary). Claude never tags.
+1. ~~Quota-message check~~ done by the user, passed (2026-12-14).
+2. **Backups**: the first production backup was taken on 2026-12-14 (JSONL format, because `pg_dump` 17+ was not installed; folder `backups/cognexa-20261214-093905/`, gitignored). It contains users' e-mail addresses and chat text, so keep it private and never commit it. Keep the recurring schedule (before a demo or migration, weekly while students use the app; `docs/DEPLOYMENT.md` §10) and install `pg_dump` 17+ for a restorable `postgres.dump`.
+3. **Human spot-check** (open): `docs/review/HUMAN_SPOTCHECK.md` is not ticked. The team should fill it in with names and dates; then questions, edges and labels can be recorded as human-reviewed. Until then the 69 notes are `reviewed: true` only on the owner's statement (DEC-094) and everything else is AI-reviewed.
+4. **Demo video**: the owner records it (DEC-100). `docs/DEMO_SCRIPT.md` has the script and the answers to likely questions.
+5. **Optional:** confirm in Vercel → Settings → Git that only `main` deploys (LIM-035); look at the Mermaid diagrams on GitHub (they pass mermaid's parser).
+6. **Tag v1.0**: created by Claude on the owner's explicit one-off authorisation (2026-12-14); the SHA is shown by `git show v1.0` (it cannot be written inside the commit it points to).
 
 ## 8. Future work
 
