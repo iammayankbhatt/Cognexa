@@ -113,8 +113,10 @@ class GeminiProvider(LLMProvider):
         timeout_s: float = 30.0,
         http_client: httpx.AsyncClient | None = None,
         api_version: str | None = None,
+        thinking_level: str | None = None,
     ) -> None:
         self.model = model
+        self._thinking_level = thinking_level
         self._api_key = api_key
         self._timeout_s = timeout_s
         self._http_client = http_client
@@ -135,6 +137,10 @@ class GeminiProvider(LLMProvider):
             temperature=options.temperature,
             max_output_tokens=options.max_tokens,
         )
+        if self._thinking_level:
+            config.thinking_config = types.ThinkingConfig(
+                thinking_level=types.ThinkingLevel(self._thinking_level.upper())
+            )
         if options.json_schema is not None:
             config.response_mime_type = "application/json"
             config.response_json_schema = options.json_schema

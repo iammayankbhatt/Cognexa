@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     # Empty = the google-genai SDK default; set "v1beta" if a model/feature needs the beta API.
     gemini_api_version: str | None = None
+    # Thinking level for Gemini 3 models (minimal, low, medium, high); unset = the model default.
+    # Evaluation configs set it per run (generator.thinking_level); production leaves it unset.
+    gemini_thinking_level: str | None = None
     llm_timeout_s: float = 30.0
     llm_max_attempts: int = 3  # per provider, including the first try
     llm_backoff_base_s: float = 0.5
@@ -139,6 +142,7 @@ class Settings(BaseSettings):
         "groq_api_key",
         "gemini_api_key",
         "gemini_api_version",
+        "gemini_thinking_level",
         "llm_fallback_provider",
         "llm_fallback_model",
         "ollama_chat_model",

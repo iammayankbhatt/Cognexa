@@ -39,6 +39,7 @@ def build_provider(provider_id: str, model: str, settings: Settings) -> LLMProvi
             settings.gemini_api_key,
             settings.llm_timeout_s,
             api_version=settings.gemini_api_version,
+            thinking_level=settings.gemini_thinking_level,
         )
     if provider_id == "ollama":
         from app.llm.ollama import OllamaProvider

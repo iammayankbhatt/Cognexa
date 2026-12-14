@@ -27,6 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 REPORTS = REPO / "evaluation" / "reports"
 CONFIGS = REPO / "evaluation" / "configs"
+CLEAR = chr(27) + "[2J" + chr(27) + "[H"
 QUEUE = CONFIGS / "queue.json"
 
 
@@ -49,11 +50,39 @@ def count_done(run_id: str) -> tuple[int, int | None]:
     return len(ok), (m or {}).get("items_planned") or (m or {}).get("items_available")
 
 
+def show_status(names: list[str]) -> None:
+    """One line per config (no tokens spent); spend and cap for configs that have a cost_cap."""
+    cap_line = ""
+    for name in names:
+        text = (CONFIGS / f"{name}.yaml").read_text(encoding="utf-8")
+        run_id = next(
+            (ln.split(":", 1)[1].strip() for ln in text.splitlines() if ln.startswith("run_id:")), name
+        )
+        m = manifest_of(run_id)
+        n, total = count_done(run_id)
+        state = (m or {}).get("status", "not started" if not m else "running/stopped")
+        print(f"{name:12s} {run_id:30s} {state:34s} {n}/{total}")
+        if "cost_cap:" in text and not cap_line:
+            import yaml
+
+            sys.path.insert(0, str(REPO))
+            from evaluation import cost_cap
+
+            cap = yaml.safe_load(text)["cost_cap"]
+            c = cost_cap.status(REPORTS, cap)
+            cap_line = (
+                f"\nspend so far: Rs {c['inr']:.2f} of Rs {c['cap_inr']} cap "
+                f"(${c['usd']:.3f}; {c['tokens_in']} in / {c['tokens_out']} out tokens incl. thinking)"
+            )
+    print(cap_line)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5))
     ap.add_argument("--budget-hours", type=float, default=None)
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--watch", action="store_true", help="with --status: refresh every 30 s until Ctrl+C")
     args = ap.parse_args()
     q = json.loads(QUEUE.read_text(encoding="utf-8"))
     stage = q["stages"][str(args.stage)]
@@ -61,15 +90,16 @@ def main() -> int:
     names: list[str] = stage["configs"]
 
     if args.status:
-        for name in names:
-            cfg = CONFIGS / f"{name}.yaml"
-            run_id = next(
-                (ln.split(":", 1)[1].strip() for ln in cfg.read_text(encoding="utf-8").splitlines()
-                 if ln.startswith("run_id:")), name)  # fmt: skip
-            m = manifest_of(run_id)
-            n, total = count_done(run_id)
-            print(f"{name:10s} {run_id:28s} {(m or {}).get('status', 'not started' if not m else 'running/stopped'):38s} {n}/{total}")
-        return 0
+        if not args.watch:
+            show_status(names)
+            return 0
+        import time
+
+        while True:
+            print(CLEAR, end="")  # clear the screen
+            print(f"stage {args.stage} status, {dt.datetime.now():%H:%M:%S} (Ctrl+C to leave)")
+            show_status(names)
+            time.sleep(30)
 
     start = dt.datetime.now(dt.UTC)
     deadline = start + dt.timedelta(hours=hours)

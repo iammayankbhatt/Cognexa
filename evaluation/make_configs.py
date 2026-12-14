@@ -20,7 +20,9 @@ DATE = "20261213"
 
 LOCAL = {"provider": "ollama", "model": "qwen2.5:3b"}
 GROQ = {"provider": "groq", "model": "openai/gpt-oss-120b"}
-GEMINI = {"provider": "gemini", "model": "gemini-3.6-flash"}
+# thinking_level "minimal": decided after the 3-item dry run (plan file, decision_1); the default
+# thinking used 850+ of the 900 answer tokens and truncated every answer
+GEMINI = {"provider": "gemini", "model": "gemini-3.6-flash", "thinking_level": "minimal"}
 EMB = {"provider": "gemini", "model": "gemini-embedding-001"}
 # F2 provisional final configuration (progressfile "FINAL provisional configuration")
 F2_ON: dict[str, Any] = {

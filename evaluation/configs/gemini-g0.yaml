@@ -12,6 +12,7 @@ flags:
 generator:
   provider: gemini
   model: gemini-3.6-flash
+  thinking_level: minimal
 embeddings:
   provider: gemini
   model: gemini-embedding-001

@@ -104,9 +104,18 @@
     "inr_without_margin": 90,
     "usd_with_margin": 2.36,
     "inr_with_margin": 218,
-    "cap_covers_margin_case": true
+    "cap_covers_margin_case": true,
+    "note_after_decision_1": "with minimal thinking the thinking-token margin shrinks toward zero; the Rs 90 (no margin) figure is now the central estimate, Rs 218 the upper bound"
   },
   "known_risk": "Thinking is on by default for gemini-3.6-flash and shares max_output_tokens (classifier 1000, controller 800, answer 900) with the visible text: a 16-token probe returned empty text with 13 thinking tokens. Truncated or empty answers are possible; they are recorded as they come, flagged as failed when empty, never skipped. The token limits and thinking settings are frozen and are not changed.",
   "tier": "free or paid tier cannot be read from the models endpoint or the SDK response; see the report to the owner",
-  "rules": "harness-only; use the replay cache, supervisor and call timeout guard; partial runs stay labelled partial; never skip or invent items; reported separately from Groq"
+  "rules": "harness-only; use the replay cache, supervisor and call timeout guard; partial runs stay labelled partial; never skip or invent items; reported separately from Groq",
+  "decision_1": {
+    "decided": "2026-12-14, after the 3-item dry run and before the full run",
+    "dry_run": "evaluation/reports/20261214-gemini-g2-dry-default-thinking (items ts-023, ts-024, ts-025; excluded from results)",
+    "evidence": "3 of 3 answer calls ended at 896 of 900 output tokens: thinking 850, 861, 861, visible 46, 35, 35 (answers of 184, 175, 168 characters, truncated). Classifier and controller calls finished (thinking 122 to 538 of 1000/800 tokens) but spent 70 to 90% of their output on thinking. Cost of the dry run: Rs 2.74.",
+    "decision": "set the Gemini thinking level to 'minimal' (the lowest the API allows for gemini-3.6-flash; checked: MINIMAL gave 0 thinking tokens, LOW gave 189) as a provider parameter (generator.thinking_level in the three gemini configs, Settings.gemini_thinking_level, default unset so production is unchanged)",
+    "not_changed": "no token limit, prompt, flag, retrieval or scoring change",
+    "consequence": "results are for gemini-3.6-flash at thinking level minimal; the manifests record thinking_level; the replay entries of the default-thinking dry run are set aside and unused"
+  }
 }

@@ -178,6 +178,9 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     settings = tp.override_providers(Settings(), provider_args(cfg)).model_copy(
         update=tp.ROUTER_PATIENCE
     )
+    thinking = (cfg.get("generator") or {}).get("thinking_level")
+    if thinking:  # provider parameter only; prompts and token limits are untouched
+        settings = settings.model_copy(update={"gemini_thinking_level": thinking})
     options = make_options(cfg, TutorOptions.from_settings(settings))
     llm = build_router(settings)
     embedder: Any = get_embedding_provider(settings)
@@ -256,6 +259,7 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
             "embeddings": f"{embedder.name}:{embedder.model} (dim {embedder.dim})",
         },
         "temperature": {"classifier": 0.0, "controller": 0.0, "answer": 0.2},
+        "thinking_level": thinking or "provider default",
         "seed": None,
         "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
         "max_tokens": {
