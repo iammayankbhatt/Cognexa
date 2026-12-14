@@ -235,6 +235,8 @@ async def run_matrix(cfg: dict[str, Any], args: argparse.Namespace) -> int:
         pipeline_module.traverse = matched_only  # type: ignore[assignment]
 
     max_tokens = min(int(DEFAULT_APP_SETTINGS["quota.student"]["max_output_tokens"]), 2000)
+    if cfg.get("answer_max_tokens"):  # supplementary sensitivity runs only (harness parameter)
+        max_tokens = int(cfg["answer_max_tokens"])
     primary = f"{llm.providers[0].name}:{llm.providers[0].model}"
     manifest: dict[str, Any] = {
         "run_id": run_id,

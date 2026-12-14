@@ -35,13 +35,17 @@ for _p in (REPO, REPO / "scripts"):
         sys.path.insert(0, str(_p))
 
 import token_profile as tp  # noqa: E402
+from evaluation import cost_cap  # noqa: E402
+from evaluation.call_guard import GuardedLLM  # noqa: E402
+from evaluation.call_log import LoggedLLM  # noqa: E402
 from evaluation import judge_metrics as jm  # noqa: E402
+from evaluation.replay import ReplayProvider, ReplayStore  # noqa: E402
 from evaluation.token_stats import latest_items  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
 from app.graph.memory import InMemoryGraph  # noqa: E402
 from app.llm.embeddings import get_embedding_provider  # noqa: E402
-from app.llm.registry import build_judge_router  # noqa: E402
+from app.llm.registry import build_judge_router, router_for  # noqa: E402
 
 REPORTS = REPO / "evaluation" / "reports"
 METRIC_NAMES = ("faithfulness", "answer_relevancy", "answer_correctness")
@@ -83,23 +87,46 @@ async def main_async(args: argparse.Namespace) -> int:
                             judge_model=jp["model"], embedding_provider=ep["provider"],
                             embedding_model=ep["model"])  # fmt: skip
     settings = tp.override_providers(Settings(), ns).model_copy(update=tp.ROUTER_PATIENCE)
-    llm = build_judge_router(settings)
+    thinking = jp.get("thinking_level")
+    if thinking:  # provider parameter only (Gemini); prompts and token limits are untouched
+        settings = settings.model_copy(update={"gemini_thinking_level": thinking})
+    router = build_judge_router(settings)
+    judge = f"{router.providers[0].name}:{router.providers[0].model}"
+    replay = cfg.get("replay", "none")
+    if replay == "all":
+        store = ReplayStore(tp.REPLAY, run_id)
+        router = router_for([ReplayProvider(p, store, "record") for p in router.providers], settings)
+    logged = LoggedLLM(router, raw / "calls.jsonl")
+    llm: Any = GuardedLLM(logged, raw / "stalls.jsonl")
     embedder: Any = get_embedding_provider(settings)
     emb = embedder
-    judge = f"{llm.providers[0].name}:{llm.providers[0].model}"
+    cap_cfg = cfg.get("cost_cap")
 
+    # `runs` is a list of run ids, or {condition: [run ids]} when one condition's items are split
+    # over several runs (e.g. the 55-item run plus its 30-item extension); a group's items merge.
+    groups: dict[str, list[str]] = (
+        {r: [r] for r in cfg["runs"]} if isinstance(cfg["runs"], list) else dict(cfg["runs"])
+    )
     gens: dict[str, str] = {}
     run_items: dict[str, dict[str, dict[str, Any]]] = {}
-    for rid in cfg["runs"]:
-        man = json.loads((REPORTS / rid / "manifest.json").read_text(encoding="utf-8"))
-        gens[rid] = (man["models"]["generator"] or "")
-        if gens[rid] == judge:
-            print(f"ERROR: the judge ({judge}) is the generator of {rid}; use a different model.")
-            return 2
-        rows = latest_items(tp.read_jsonl(REPORTS / rid / "raw" / "items.jsonl"))
-        run_items[rid] = {k: dict(v) for k, v in rows.items() if not v.get("error")}
+    item_run: dict[tuple[str, str], str] = {}
+    for g, rids in groups.items():
+        run_items[g] = {}
+        for rid in rids:
+            if not (REPORTS / rid / "manifest.json").exists():
+                continue
+            man = json.loads((REPORTS / rid / "manifest.json").read_text(encoding="utf-8"))
+            gens[rid] = (man["models"]["generator"] or "")
+            if gens[rid] == judge:
+                print(f"ERROR: the judge ({judge}) is the generator of {rid}; use a different model.")
+                return 2
+            rows = latest_items(tp.read_jsonl(REPORTS / rid / "raw" / "items.jsonl"))
+            for k, v in rows.items():
+                if not v.get("error"):
+                    run_items[g][k] = dict(v)
+                    item_run[(g, k)] = rid
     order = json.loads((REPO / "evaluation/configs/items" / f"{cfg['order']}.json").read_text("utf-8"))["ids"]
-    order = [i for i in order if all(i in run_items[r] for r in cfg["runs"])]
+    order = [i for i in order if all(i in run_items[g] for g in groups)]
     if args.limit:
         order = order[: args.limit]
 
@@ -114,11 +141,14 @@ async def main_async(args: argparse.Namespace) -> int:
         "pipeline_check_only": any(p.name == "fake" for p in llm.providers) or args.dry_run,
         "judge": judge, "judge_embeddings": f"{embedder.name}:{embedder.model} (dim {embedder.dim})",
         "judged_runs": {r: {"generator": g} for r, g in gens.items()},
+        "run_groups": groups, "thinking_level": thinking or "provider default",
+        "replay": replay, "cost_cap": cap_cfg,
         "metrics": list(METRIC_NAMES), "temperature": 0.0, "max_tokens": jm.MAX_TOKENS, "seed": None,
         "implementation": "evaluation/judge_metrics.py: RAGAs-style single-call versions (ragas.evaluate hung with a local judge, see that module)",
         "order": cfg["order"], "items_available": len(order),
-        "threat_to_validity": "weak judge: a 3B local model scores answers written by a 3B local "
-                              "model; scores are secondary and noisy",
+        "threat_to_validity": cfg.get("threat_to_validity") or (
+            "weak judge: a 3B local model scores answers written by a 3B local model; scores are "
+            "secondary and noisy"),
         "faithfulness_note": "not computed for G-0 (no retrieved context)",
         "budget_hours": cfg.get("budget_hours"),
     }  # fmt: skip
@@ -128,7 +158,8 @@ async def main_async(args: argparse.Namespace) -> int:
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     out_path = raw / "judge.jsonl"
-    done = {(r["item_id"], r["run"]) for r in tp.read_jsonl(out_path)}
+    done = {(r["item_id"], r.get("group", r["run"])) for r in tp.read_jsonl(out_path)}
+    cap_stop = False
     deadline = dt.datetime.fromisoformat(args.deadline) if args.deadline else None
     started = time.monotonic()
     try:
@@ -137,16 +168,23 @@ async def main_async(args: argparse.Namespace) -> int:
                 if deadline and dt.datetime.now(dt.UTC) >= deadline:
                     print("  time budget reached: stopping", flush=True)
                     break
-                for rid in cfg["runs"]:
-                    if (iid, rid) in done:
+                if cap_cfg and cost_cap.status(REPORTS, cap_cfg)["reached"]:
+                    print(f"  spending cap reached: stopping ({cost_cap.status(REPORTS, cap_cfg)})", flush=True)
+                    cap_stop = True
+                    break
+                for g in groups:
+                    if (iid, g) in done:
                         continue
-                    rec = run_items[rid][iid]
+                    rid = item_run[(g, iid)]
+                    rec = run_items[g][iid]
                     is_g0 = rec.get("condition") == "G-0"
                     ids = [c["id"] for c in rec.get("contexts") or []]
                     texts = [chunk_text[i] for i in ids if i in chunk_text]
                     t0 = time.monotonic()
-                    row: dict[str, Any] = {"item_id": iid, "run": rid, "condition": rec.get("condition"),
+                    row: dict[str, Any] = {"item_id": iid, "run": rid, "group": g,
+                                           "condition": rec.get("condition"),
                                            "category": rec["category"], "judge": judge}  # fmt: skip
+                    logged.ctx = {"item_id": iid, "run": rid, "group": g}
                     row.update(await score_one(rec, texts, refs.get(iid, ""), llm, emb, not is_g0))
                     row["seconds"] = round(time.monotonic() - t0, 1)
                     out.write(json.dumps(row) + "\n")
@@ -159,14 +197,20 @@ async def main_async(args: argparse.Namespace) -> int:
         await embedder.aclose()
 
     rows = tp.read_jsonl(out_path)
-    judged_items = sorted({r["item_id"] for r in rows if all((r["item_id"], x) in {(y["item_id"], y["run"]) for y in rows} for x in cfg["runs"])})
+    seen = {(y["item_id"], y.get("group", y["run"])) for y in rows}
+    judged_items = sorted({r["item_id"] for r in rows if all((r["item_id"], x) in seen for x in groups)})
     manifest.update(
         finished=tp.now_iso(), records=len(rows), items_judged=len(judged_items),
         items_not_run_time_budget=len(order) - len(judged_items),
         errors=sum(1 for r in rows if r.get("errors")),
         null_scores={m: sum(1 for r in rows if r.get(m) is None and m in r) for m in METRIC_NAMES},
         seconds_total=round(sum(float(r.get("seconds") or 0) for r in rows)),
+        status="partial: spending cap" if cap_stop else (
+            "complete" if len(judged_items) == len(order) else "partial: some items not judged"),
     )  # fmt: skip
+    if cap_cfg:
+        manifest["cost"] = {**cost_cap.status(REPORTS, cap_cfg), "pricing": cap_cfg,
+                            "this_run": cost_cap.status(REPORTS, {**cap_cfg, "group": run_id})}  # fmt: skip
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: manifest[k] for k in ("records", "items_judged", "errors", "null_scores", "seconds_total")}))
     return 0

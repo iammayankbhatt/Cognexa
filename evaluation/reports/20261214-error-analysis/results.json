@@ -1,0 +1,249 @@
+{
+  "local qwen2.5:3b": {
+    "pairs_compared": 85,
+    "g2_worse": 8,
+    "g2_better": 2,
+    "by_cause": {
+      "off_topic_handling": 0,
+      "shortlist": 0,
+      "prerequisite_instead_of_asked": 5,
+      "classifier_choice_wrong": 3,
+      "other": 0
+    },
+    "by_cause_and_path": {
+      "classifier_choice_wrong (llm)": 3,
+      "prerequisite_instead_of_asked (llm)": 5
+    },
+    "items": [
+      {
+        "item_id": "ts-028",
+        "category": "unnamed_prerequisite",
+        "cause": "classifier_choice_wrong",
+        "path": "llm",
+        "question": "Dijkstra gives me a wrong distance on a graph where one edge has weight -2. Why does it fail?",
+        "gold": [
+          "dijkstra"
+        ],
+        "g2_top3": [
+          "bellman_ford"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "dijkstra"
+      },
+      {
+        "item_id": "ts-034",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "My code to print a binary tree row by row prints it in depth-first order instead. What should change?",
+        "gold": [
+          "level_order_traversal"
+        ],
+        "g2_top3": [
+          "binary_tree",
+          "dfs_tree_traversals"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "level_order_traversal"
+      },
+      {
+        "item_id": "ts-036",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "My memoized recursive solution works for small inputs but crashes for n = 100000. How do I fix it?",
+        "gold": [
+          "dp_fundamentals"
+        ],
+        "g2_top3": [
+          "recursion",
+          "call_stack"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "dp_fundamentals"
+      },
+      {
+        "item_id": "ts-037",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "Why does my plain recursive function for counting paths in a 20 x 20 grid take minutes to finish?",
+        "gold": [
+          "dp_fundamentals"
+        ],
+        "g2_top3": [
+          "recursion",
+          "time_complexity"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "dp_fundamentals"
+      },
+      {
+        "item_id": "ts-039",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "My C++ function returns a reference to a local vector and the caller sees garbage values. Why?",
+        "gold": [
+          "stack_heap_memory"
+        ],
+        "g2_top3": [
+          "variables_memory",
+          "call_stack"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "stack_heap_memory"
+      },
+      {
+        "item_id": "ts-054",
+        "category": "multi_concept",
+        "cause": "classifier_choice_wrong",
+        "path": "llm",
+        "question": "What is the difference between a stack and a queue?",
+        "gold": [
+          "stack",
+          "queue"
+        ],
+        "g2_top3": [
+          "call_stack",
+          "queue"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "queue"
+      },
+      {
+        "item_id": "ts-072",
+        "category": "misconception",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "An inorder traversal of any binary tree gives the values in sorted order, correct?",
+        "gold": [
+          "bst",
+          "dfs_tree_traversals"
+        ],
+        "g2_top3": [
+          "binary_tree"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "dfs_tree_traversals"
+      },
+      {
+        "item_id": "ts-077",
+        "category": "misconception",
+        "cause": "classifier_choice_wrong",
+        "path": "llm",
+        "question": "Building a heap from n items must take O(n log n) since each insertion is O(log n), right?",
+        "gold": [
+          "binary_heap"
+        ],
+        "g2_top3": [
+          "heap_sort"
+        ],
+        "gold_in_g2_top3": false,
+        "g1_top_context_concept": "binary_heap"
+      }
+    ],
+    "runs": {
+      "G-1": [
+        "20261213-g1-r1"
+      ],
+      "G-2": [
+        "20261213-g2-r1"
+      ]
+    }
+  },
+  "Gemini 3.6 flash": {
+    "pairs_compared": 55,
+    "g2_worse": 4,
+    "g2_better": 4,
+    "by_cause": {
+      "off_topic_handling": 0,
+      "shortlist": 0,
+      "prerequisite_instead_of_asked": 4,
+      "classifier_choice_wrong": 0,
+      "other": 0
+    },
+    "by_cause_and_path": {
+      "prerequisite_instead_of_asked (llm)": 4
+    },
+    "items": [
+      {
+        "item_id": "ts-024",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "My recursive factorial in C++ works for small n but segfaults for very large n. What is happening?",
+        "gold": [
+          "recursion"
+        ],
+        "g2_top3": [
+          "call_stack",
+          "recursion",
+          "stack_heap_memory"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "recursion"
+      },
+      {
+        "item_id": "ts-025",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "Why does my recursive DFS on a 1000 x 1000 grid in Python crash before visiting all the cells?",
+        "gold": [
+          "dfs"
+        ],
+        "g2_top3": [
+          "call_stack",
+          "dfs",
+          "recursion"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "dfs"
+      },
+      {
+        "item_id": "ts-027",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "In my hash map, many different keys keep landing in the same bucket and lookups become slow. What is going on?",
+        "gold": [
+          "hash_tables"
+        ],
+        "g2_top3": [
+          "hash_functions",
+          "hash_tables"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "hash_tables"
+      },
+      {
+        "item_id": "ts-036",
+        "category": "unnamed_prerequisite",
+        "cause": "prerequisite_instead_of_asked",
+        "path": "llm",
+        "question": "My memoized recursive solution works for small inputs but crashes for n = 100000. How do I fix it?",
+        "gold": [
+          "dp_fundamentals"
+        ],
+        "g2_top3": [
+          "call_stack",
+          "dp_fundamentals",
+          "recursion"
+        ],
+        "gold_in_g2_top3": true,
+        "g1_top_context_concept": "dp_fundamentals"
+      }
+    ],
+    "runs": {
+      "G-1": [
+        "20261213-gemini-g1",
+        "20261214-gx-ext-g1"
+      ],
+      "G-2": [
+        "20261213-gemini-g2",
+        "20261214-gx-ext-g2"
+      ]
+    }
+  }
+}

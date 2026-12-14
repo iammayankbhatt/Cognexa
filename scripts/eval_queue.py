@@ -79,7 +79,7 @@ def show_status(names: list[str]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5))
+    ap.add_argument("--stage", type=int, required=True, choices=(1, 2, 3, 4, 5, 6))
     ap.add_argument("--budget-hours", type=float, default=None)
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--watch", action="store_true", help="with --status: refresh every 30 s until Ctrl+C")
@@ -123,7 +123,8 @@ def main() -> int:
     deadline -= dt.timedelta(seconds=spent)
     for name in names:
         cfg = CONFIGS / f"{name}.yaml"
-        script = "scripts/eval_judge.py" if args.stage == 3 else "scripts/eval_run.py"
+        is_judge = any(ln.startswith("judge:") for ln in cfg.read_text(encoding="utf-8").splitlines())
+        script = "scripts/eval_judge.py" if args.stage == 3 or is_judge else "scripts/eval_run.py"
         run_id = next(ln.split(":", 1)[1].strip() for ln in cfg.read_text(encoding="utf-8").splitlines() if ln.startswith("run_id:"))
         m = manifest_of(run_id)
         if m and (m.get("status") == "complete" or (m.get("finished") and m.get("kind") in ("injection", "ragas_judge") and not m.get("errors") and m.get("items_not_run_time_budget", 0) == 0)):
