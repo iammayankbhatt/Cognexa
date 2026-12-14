@@ -1,12 +1,12 @@
-"""Groq batch (docs/GROQ_BATCH.md option b): F2 confirmation, then G-2, G-1, G-0 on the 55 items.
+"""Groq batch (docs/GROQ_BATCH.md option b): F2 final, then G-2, G-1, G-0 on 55 items, then the optional F2 baseline.
 
     uv run --project apps/api --group eval python scripts/groq_batch.py --preflight   # once, before any call
     uv run --project apps/api --group eval python scripts/groq_batch.py --status      # no tokens spent
     uv run --project apps/api --group eval python scripts/groq_batch.py               # run or resume
 
 Harness only: it starts the existing scripts with fixed arguments and changes no pipeline, prompt,
-config or flag. Order: F2 baseline (flags off, 30 items), F2 final (provisional flags, 30 items),
-then queue stage 4 (G-2, G-1, G-0). Finished items are skipped; a provider daily limit stops the
+config or flag. Order: F2 final (provisional flags, 30 items; its calls replay into G-2), queue stage 4 (G-2,
+G-1, G-0), then the F2 baseline (flags off, 30 items), an optional confirmation. Finished items are skipped; a provider daily limit stops the
 step cleanly (status "partial: provider daily limit") and the whole script, with no waiting or
 retry loop (no --wait-daily). Run it once per day.
 """
@@ -98,7 +98,7 @@ def preflight() -> int:
         "f2_sample_ids": split["sample"], "f2_sample_n": len(split["sample"]),
         "f2_split_sha256": sha(CONFIGS / "f2_split.json"),
         "testset_sha256": sha(REPO / "data" / "subjects" / "dsa" / "eval" / "testset.jsonl"),
-        "order": ["f2-baseline", "f2-final", "groq-g2", "groq-g1", "groq-g0"],
+        "order": ["f2-final", "groq-g2", "groq-g1", "groq-g0", "f2-baseline"],
         "no_wait_daily": "a daily limit stops the run cleanly; one pass per day",
     }  # fmt: skip
     PLAN.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
@@ -107,7 +107,8 @@ def preflight() -> int:
 
 
 def status() -> int:
-    rows = [(k, v, 30) for k, v in F2_STEPS.items()] + [(k, v, 55) for k, v in QUEUE_RUNS.items()]
+    rows = [("f2-final", F2_STEPS["f2-final"], 30)] + [(k, v, 55) for k, v in QUEUE_RUNS.items()] + [
+        ("f2-baseline", F2_STEPS["f2-baseline"], 30)]
     tot_real = 0
     for name, rid, total in rows:
         m = manifest(rid)
@@ -141,11 +142,13 @@ def main() -> int:
     if not PLAN.exists():
         print("run --preflight first: the item ids must be recorded before any call")
         return 1
-    for name, rid in F2_STEPS.items():
+    def f2(name: str) -> int | None:
+        """Run or resume one F2 step; None when it is complete, else the code to stop with."""
+        rid = F2_STEPS[name]
         m = manifest(rid)
         if m and m.get("status") == "complete":
             print(f"[skip] {name}: complete")
-            continue
+            return None
         cmd = ["scripts/token_profile.py", "--run-id", rid, "--baseline", *PROVIDER]
         if name == "f2-final":
             for o in FINAL_OPTS:
@@ -155,13 +158,24 @@ def main() -> int:
         rc = run_step(cmd)
         m = manifest(rid) or {}
         print(f"[done] {name}: status {m.get('status')}, exit {rc}, {done(rid)}/30", flush=True)
-        if limit_hit(rid) or rc != 0 or m.get("status") != "complete":
-            print("stopping for today (daily limit, partial run or error); resume tomorrow")
-            return 0 if limit_hit(rid) else (rc or 2)
+        if m.get("status") == "complete" and rc == 0:
+            return None
+        print("stopping for today (daily limit, partial run or error); resume tomorrow")
+        return 0 if limit_hit(rid) else (rc or 2)
+
+    # Order (changed before any call, see the plan file): F2 final, G-2, G-1, G-0, then the
+    # optional F2 baseline confirmation.
+    stop = f2("f2-final")
+    if stop is not None:
+        return stop
     rc = subprocess.call(["uv", "run", "--project", "apps/api", "--group", "eval", "python",
                           "scripts/eval_queue.py", "--stage", "4"], cwd=REPO)  # fmt: skip
+    if any((manifest(r) or {}).get("status") != "complete" for r in QUEUE_RUNS.values()):
+        status()
+        return rc
+    stop = f2("f2-baseline")  # optional confirmation, last
     status()
-    return rc
+    return rc if stop is None else stop
 
 
 if __name__ == "__main__":
