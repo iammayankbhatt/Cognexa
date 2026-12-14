@@ -1,0 +1,266 @@
+{
+  "run_id": "20261213-gemini-g2",
+  "kind": "eval_matrix",
+  "condition": "G-2",
+  "repeat": 1,
+  "started": "2026-12-14T04:35:38+00:00",
+  "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+  "config": {
+    "run_id": "20261213-gemini-g2",
+    "condition": "G-2",
+    "description": "G-2 on Gemini gemini-3.6-flash, 55-item set",
+    "retrieval_mode": "graphrag",
+    "classifier": "llm",
+    "traversal": true,
+    "agentic": true,
+    "answer": true,
+    "flags": {
+      "opt_catalogue_shortlist": true,
+      "opt_skip_classifier_when_confident": true,
+      "opt_prompt_trim": true,
+      "skip_min_similarity": 0.71,
+      "skip_min_margin": 0.02,
+      "skip_embedding_model": "gemini:gemini-embedding-001"
+    },
+    "generator": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "thinking_level": "minimal"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "groq55",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "all",
+    "repeat": 1,
+    "history_turns": 0,
+    "throttle": {
+      "tpm": 0,
+      "rpm": 10
+    },
+    "cost_cap": {
+      "group": "-gemini-g",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 250,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14"
+    }
+  },
+  "config_file": "evaluation\\configs\\gemini-g2.yaml",
+  "config_sha256": "8f862b61089914936dbe125c68cf328b6ec59af8e5fedd2d52776199b9ecbde9",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "gemini:gemini-3.6-flash",
+    "controller": "gemini:gemini-3.6-flash",
+    "generator": "gemini:gemini-3.6-flash",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "thinking_level": "minimal",
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "classifier": "llm",
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "response_cache": false,
+  "replay": {
+    "mode": "all",
+    "store": "evaluation\\replay",
+    "calls_real": 130,
+    "calls_replayed": 9,
+    "tokens_real": 258844,
+    "tokens_replayed": 17207,
+    "reuses": [
+      {
+        "item_id": "ts-023",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "57767f6cf712cd727be327a734e1a07e5c2113a46f09f41a986daa0cd164067a",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:34:50+00:00"
+      },
+      {
+        "item_id": "ts-023",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "56fa7f3837ea2129ef97cba21bdf509acb15310176282e676d410679f221c27d",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:34:51+00:00"
+      },
+      {
+        "item_id": "ts-023",
+        "attempt": 1,
+        "call_index": 2,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "a7b35b6d09340e2650296a45a5e0a2d47b5161d798d838ccd2738a9f34de799f",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:34:57+00:00"
+      },
+      {
+        "item_id": "ts-024",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "5565d2bdfba6566b6df647b9466dbaa3b3e5d82ff762c931b5c0d99033f33902",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:34:59+00:00"
+      },
+      {
+        "item_id": "ts-024",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "4f194051db304ee014c762b5cd5de21ed769b34aba43e7f4d2c5faff79a4ed21",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:35:00+00:00"
+      },
+      {
+        "item_id": "ts-024",
+        "attempt": 1,
+        "call_index": 2,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "e2c838e8a17a621602bf0a799077da9f33a78c882b1358e5be978e838d3b8d01",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:35:05+00:00"
+      },
+      {
+        "item_id": "ts-025",
+        "attempt": 1,
+        "call_index": 0,
+        "role": "classifier",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "333e1d4fc41cd3b145998725b570c51c42f9d69dacd573b4ff58337873800dc3",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:35:08+00:00"
+      },
+      {
+        "item_id": "ts-025",
+        "attempt": 1,
+        "call_index": 1,
+        "role": "controller",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "9e0190f13d197387298bfa53164a0e38f48189a4419e42b10e4fb60fe9d59c94",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:35:09+00:00"
+      },
+      {
+        "item_id": "ts-025",
+        "attempt": 1,
+        "call_index": 2,
+        "role": "answer",
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "key": "61fdff8ed8ef8aab89da28e5f8400ebe3e4349813ce34dd132c159f20d7543cc",
+        "source_run": "20261213-gemini-g2-dry",
+        "source_created": "2026-12-14T04:35:15+00:00"
+      }
+    ]
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 55,
+  "item_set": "groq55",
+  "finished": "2026-12-14T04:52:07+00:00",
+  "status": "complete",
+  "items_finished": 55,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 55,
+  "diagnostic_rate": {
+    "n": 51,
+    "rate": 0.0784313725490196
+  },
+  "cost": {
+    "usd": 0.3726,
+    "inr": 34.43,
+    "tokens_in": 244788,
+    "tokens_out": 50408,
+    "cap_inr": 250,
+    "reached": false,
+    "pricing": {
+      "group": "-gemini-g",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 250,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14"
+    },
+    "this_run": {
+      "usd": 0.343,
+      "inr": 31.69,
+      "tokens_in": 230744,
+      "tokens_out": 45307,
+      "cap_inr": 250,
+      "reached": false
+    },
+    "not_counted": "embedding calls and refused calls without reported tokens"
+  }
+}

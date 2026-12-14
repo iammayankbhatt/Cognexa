@@ -1,0 +1,157 @@
+{
+  "run_id": "20261213-gemini-g0",
+  "kind": "eval_matrix",
+  "condition": "G-0",
+  "repeat": 1,
+  "started": "2026-12-14T04:58:07+00:00",
+  "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+  "config": {
+    "run_id": "20261213-gemini-g0",
+    "condition": "G-0",
+    "description": "G-0 on Gemini gemini-3.6-flash, 55-item set",
+    "retrieval_mode": "closed_book",
+    "classifier": null,
+    "traversal": true,
+    "agentic": false,
+    "answer": true,
+    "flags": {
+      "baseline": true
+    },
+    "generator": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "thinking_level": "minimal"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "groq55",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "all",
+    "repeat": 1,
+    "history_turns": 0,
+    "throttle": {
+      "tpm": 0,
+      "rpm": 10
+    },
+    "cost_cap": {
+      "group": "-gemini-g",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 250,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14"
+    }
+  },
+  "config_file": "evaluation\\configs\\gemini-g0.yaml",
+  "config_sha256": "2864cd16a1662d6a0773bcb65a296e55786abceab4df1e318c49afd2d9433446",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "none (hybrid, no model)",
+    "controller": null,
+    "generator": "gemini:gemini-3.6-flash",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "thinking_level": "minimal",
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "closed_book",
+  "agentic": false,
+  "classifier": null,
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [],
+  "response_cache": false,
+  "replay": {
+    "mode": "all",
+    "store": "evaluation\\replay",
+    "calls_real": 55,
+    "calls_replayed": 0,
+    "tokens_real": 56362,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 55,
+  "item_set": "groq55",
+  "finished": "2026-12-14T05:04:06+00:00",
+  "status": "complete",
+  "items_finished": 55,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 55,
+  "diagnostic_rate": {
+    "n": 0,
+    "rate": null
+  },
+  "cost": {
+    "usd": 0.7469,
+    "inr": 69.01,
+    "tokens_in": 390624,
+    "tokens_out": 121045,
+    "cap_inr": 250,
+    "reached": false,
+    "pricing": {
+      "group": "-gemini-g",
+      "usd_per_1m_input": 0.75,
+      "usd_per_1m_output": 3.75,
+      "inr_per_usd": 92.4,
+      "cap_inr": 250,
+      "price_source": "https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard, paid)",
+      "price_date": "2026-12-14"
+    },
+    "this_run": {
+      "usd": 0.1656,
+      "inr": 15.3,
+      "tokens_in": 15256,
+      "tokens_out": 41106,
+      "cap_inr": 250,
+      "reached": false
+    },
+    "not_counted": "embedding calls and refused calls without reported tokens"
+  }
+}

@@ -57,6 +57,7 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
 "../../evaluation/judge_metrics.py" = ["E501"]
 "../../evaluation/make_configs.py" = ["E501"]
 "../../evaluation/matrix_report.py" = ["E501"]
+"../../evaluation/provider_report.py" = ["E501"]
 "../../evaluation/study_stats.py" = ["E501"]
 
 [tool.mypy]

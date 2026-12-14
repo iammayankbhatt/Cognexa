@@ -1,0 +1,109 @@
+{
+  "items": 55,
+  "failed": 0,
+  "calls": 55,
+  "calls_with_reported_usage": 55,
+  "tokens_in": {
+    "n": 55,
+    "mean": 277.3818181818182,
+    "median": 278.0,
+    "p95": 296.0
+  },
+  "tokens_out": {
+    "n": 55,
+    "mean": 747.3818181818182,
+    "median": 796.0,
+    "p95": 896.0
+  },
+  "tokens_total": {
+    "n": 55,
+    "mean": 1024.7636363636364,
+    "median": 1078.0,
+    "p95": 1177.0
+  },
+  "est_tokens_in": {
+    "n": 55,
+    "mean": 299.2181818181818,
+    "median": 301.0,
+    "p95": 313.0
+  },
+  "cached_tokens": {
+    "n": 55,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 55,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "latency_ms": {
+    "n": 55,
+    "mean": 4846.327272727272,
+    "median": 5108.0,
+    "p95": 6343.0
+  },
+  "model_latency_ms": {
+    "n": 55,
+    "mean": 4842.090909090909,
+    "median": 5094.0,
+    "p95": 6343.0
+  },
+  "tokens_real": {
+    "n": 55,
+    "mean": 1024.7636363636364,
+    "median": 1078.0,
+    "p95": 1177.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 55,
+      "tokens_in": {
+        "n": 55,
+        "mean": 277.3818181818182,
+        "median": 278.0,
+        "p95": 296.0
+      },
+      "tokens_out": {
+        "n": 55,
+        "mean": 747.3818181818182,
+        "median": 796.0,
+        "p95": 896.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 51,
+      "rate": 0.0
+    },
+    "concept_accuracy@3": {
+      "n": 51,
+      "rate": 0.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 27,
+      "rate": 0.0
+    },
+    "off_topic_decline": {
+      "n": 4,
+      "rate": 1.0
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "answered": 55
+  },
+  "retrieval_metrics_applicable": false
+}

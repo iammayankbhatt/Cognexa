@@ -365,7 +365,7 @@ def build() -> dict[str, Any]:
         "grading": grade,
         "judge": judge_section(runs),
         "scope": scope,
-        "groq": {"status": "pending" if not groq else "present", "runs": sorted(groq)},
+        "groq": {"status": "not run" if not groq else "partial", "runs": sorted(groq)},
         "conditions_run": sorted(by_cond),
         "conditions_not_run": [c for c in LOCAL_ORDER if c not in by_cond],
     }
@@ -379,12 +379,12 @@ def md_table(header: list[str], rows: list[list[str]]) -> str:
 
 def render(res: dict[str, Any]) -> str:
     L: list[str] = []
-    L.append("# Real-model evaluation: local results (Groq pending)\n")
+    L.append("# Real-model evaluation: local results (Gemini and Groq in the providers report)\n")
     L.append(
         "Every number below is computed by `evaluation/matrix_report.py` from the raw files named in "
         "each run's `manifest.json` (CLAUDE.md §10). Generator and classifier: **ollama qwen2.5:3b** "
-        "(a small local model); embeddings: Gemini `gemini-embedding-001` (768). **Groq column: "
-        f"{res['groq']['status']}.** Items the time budget did not reach are listed as "
+        "(a small local model); embeddings: Gemini `gemini-embedding-001` (768). **Gemini and Groq "
+        "columns: see the providers report** (`evaluation/reports/20261214-providers/README.md`; Groq is partial and takes part in no comparison). Items the time budget did not reach are listed as "
         '"not run, time budget", and no number for them appears.\n'
     )
     L.append("## Runs\n")
@@ -409,10 +409,10 @@ def render(res: dict[str, Any]) -> str:
                          fmt(r["diagnostic_rate"], True),
                          fmt(r["tokens_in"]["mean"], nd=0), fmt(r["tokens_out"]["mean"], nd=0),
                          f"{fmt(r['latency_ms']['median'], nd=0)} / {fmt(r['latency_ms']['p95'], nd=0)}",
-                         str(r["failed"]), "pending"])  # fmt: skip
+                         str(r["failed"]), "see providers report"])  # fmt: skip
         L.append(md_table(["Condition", "n", "acc@1", "acc@3", "PHR", "Off-topic declined",
                            "BUG-066 override (all / on off-topic)", "Diagnostic rate", "Tokens in",
-                           "Tokens out", "Latency ms p50 / p95", "Failed", "Groq"], rows))  # fmt: skip
+                           "Tokens out", "Latency ms p50 / p95", "Failed", "Gemini / Groq"], rows))  # fmt: skip
         L.append(
             "\nG-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 "
             "rule can let a truly off-topic question through when retrieval finds a strong "
@@ -551,7 +551,7 @@ def render(res: dict[str, Any]) -> str:
     L.append(
         "\n".join(
             [
-                "- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Groq results are pending.",
+                "- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Gemini and Groq results are in the providers report.",
                 "- **Weak judge**: judged metrics use a 3B local model (a different one from the generator); they are noisy, some records are unscorable, and they are secondary.",
                 "- **Same-team graph and labels**: the concept graph, notes and gold labels were written by the team; gold labels were checked by an LLM annotator, not a human (kappa in CONTENT_REVIEW).",
                 "- **Small n**: 85 items, 27 headline; per-category cells are 8 to 27 items; the 50-item ablation subset and repeats on 27 items are underpowered; every CI and p-value is reported as computed.",

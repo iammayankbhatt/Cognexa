@@ -1,0 +1,1476 @@
+{
+  "generated_from": "evaluation/reports/*/raw (see each run's manifest.json)",
+  "columns": {
+    "local": {
+      "G-0": {
+        "run_id": "20261213-g0-r1",
+        "status": "complete",
+        "generator": "ollama:qwen2.5:3b",
+        "git_sha": "057008b4883bc1409e53d16d3e5d0b6465dad414+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 27,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 283.6666666666667,
+            "median": 282.0,
+            "p95": 298.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 365.8888888888889,
+            "median": 361.0,
+            "p95": 637.0
+          },
+          "latency_ms": {
+            "n": 26,
+            "mean": 9075.307692307691,
+            "median": 8914.0,
+            "p95": 16625.0
+          },
+          "latency_n": 26,
+          "latency_excluded": [
+            "ts-040"
+          ],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 0,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 23478,
+          "real_tokens_out": 24734,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 278.1818181818182,
+            "median": 279.0,
+            "p95": 297.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 306.2909090909091,
+            "median": 307.0,
+            "p95": 637.0
+          },
+          "latency_ms": {
+            "n": 54,
+            "mean": 7435.759259259259,
+            "median": 6109.0,
+            "p95": 16625.0
+          },
+          "latency_n": 54,
+          "latency_excluded": [
+            "ts-040"
+          ],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 0,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 23478,
+          "real_tokens_out": 24734,
+          "thinking_tokens": 0
+        }
+      },
+      "G-1": {
+        "run_id": "20261213-g1-r1",
+        "status": "complete",
+        "generator": "ollama:qwen2.5:3b",
+        "git_sha": "057008b4883bc1409e53d16d3e5d0b6465dad414+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 27,
+          "acc@1": 0.8888888888888888,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 2387.1481481481483,
+            "median": 2562.0,
+            "p95": 3633.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 287.51851851851853,
+            "median": 172.0,
+            "p95": 606.0
+          },
+          "latency_ms": {
+            "n": 27,
+            "mean": 16626.88888888889,
+            "median": 15405.0,
+            "p95": 25797.0
+          },
+          "latency_n": 27,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 179771,
+          "real_tokens_out": 21116,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": 0.9019607843137255,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": 0.0,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 2206.4,
+            "median": 1840.0,
+            "p95": 4022.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 261.8181818181818,
+            "median": 216.0,
+            "p95": 586.0
+          },
+          "latency_ms": {
+            "n": 55,
+            "mean": 16632.2,
+            "median": 14889.0,
+            "p95": 28235.0
+          },
+          "latency_n": 55,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 85,
+          "replayed_calls": 0,
+          "real_tokens_in": 179771,
+          "real_tokens_out": 21116,
+          "thinking_tokens": 0
+        }
+      },
+      "G-2": {
+        "run_id": "20261213-g2-r1",
+        "status": "complete",
+        "generator": "ollama:qwen2.5:3b",
+        "git_sha": "c452037e7edd0936d8e1bdc8851ddda9175e889f+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 27,
+          "acc@1": 0.7407407407407407,
+          "acc@3": 0.7777777777777778,
+          "PHR": 0.8518518518518519,
+          "PHR_n": 27,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 4889.2962962962965,
+            "median": 5186.0,
+            "p95": 5432.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 433.81481481481484,
+            "median": 377.0,
+            "p95": 856.0
+          },
+          "latency_ms": {
+            "n": 27,
+            "mean": 29829.37037037037,
+            "median": 33843.0,
+            "p95": 40875.0
+          },
+          "latency_n": 27,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.5185185185185185,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 214,
+          "replayed_calls": 0,
+          "real_tokens_in": 352965,
+          "real_tokens_out": 32710,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": 0.8235294117647058,
+          "acc@3": 0.8823529411764706,
+          "PHR": 0.8518518518518519,
+          "PHR_n": 27,
+          "offtopic_decline": 0.75,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 4305.563636363637,
+            "median": 4809.0,
+            "p95": 5413.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 387.58181818181816,
+            "median": 349.0,
+            "p95": 856.0
+          },
+          "latency_ms": {
+            "n": 54,
+            "mean": 27836.64814814815,
+            "median": 29359.0,
+            "p95": 42734.0
+          },
+          "latency_n": 54,
+          "latency_excluded": [
+            "ts-005"
+          ],
+          "diagnostic_rate": 0.4230769230769231,
+          "on_topic_override": 1,
+          "on_topic_override_on_off_topic": 1,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 214,
+          "replayed_calls": 0,
+          "real_tokens_in": 352965,
+          "real_tokens_out": 32710,
+          "thinking_tokens": 0
+        }
+      }
+    },
+    "gemini": {
+      "G-0": {
+        "run_id": "20261213-gemini-g0",
+        "status": "complete",
+        "generator": "gemini:gemini-3.6-flash",
+        "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+        "thinking_level": "minimal",
+        "cost": {
+          "usd": 0.1656,
+          "inr": 15.3,
+          "tokens_in": 15256,
+          "tokens_out": 41106,
+          "cap_inr": 250,
+          "reached": false
+        },
+        "headline27": {
+          "n": 27,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 282.85185185185185,
+            "median": 282.0,
+            "p95": 296.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 779.4074074074074,
+            "median": 779.0,
+            "p95": 896.0
+          },
+          "latency_ms": {
+            "n": 27,
+            "mean": 5368.7037037037035,
+            "median": 5295.0,
+            "p95": 6437.0
+          },
+          "latency_n": 27,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 5,
+          "real_calls": 55,
+          "replayed_calls": 0,
+          "real_tokens_in": 15256,
+          "real_tokens_out": 41106,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 277.3818181818182,
+            "median": 278.0,
+            "p95": 296.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 747.3818181818182,
+            "median": 796.0,
+            "p95": 896.0
+          },
+          "latency_ms": {
+            "n": 55,
+            "mean": 4846.327272727272,
+            "median": 5108.0,
+            "p95": 6343.0
+          },
+          "latency_n": 55,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 19,
+          "real_calls": 55,
+          "replayed_calls": 0,
+          "real_tokens_in": 15256,
+          "real_tokens_out": 41106,
+          "thinking_tokens": 0
+        }
+      },
+      "G-1": {
+        "run_id": "20261213-gemini-g1",
+        "status": "complete",
+        "generator": "gemini:gemini-3.6-flash",
+        "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+        "thinking_level": "minimal",
+        "cost": {
+          "usd": 0.2087,
+          "inr": 19.28,
+          "tokens_in": 130580,
+          "tokens_out": 29531,
+          "cap_inr": 250,
+          "reached": false
+        },
+        "headline27": {
+          "n": 27,
+          "acc@1": 0.8888888888888888,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 2582.4814814814813,
+            "median": 2735.0,
+            "p95": 4057.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 561.2962962962963,
+            "median": 561.0,
+            "p95": 759.0
+          },
+          "latency_ms": {
+            "n": 27,
+            "mean": 3917.925925925926,
+            "median": 3922.0,
+            "p95": 4891.0
+          },
+          "latency_n": 27,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 0,
+          "real_calls": 55,
+          "replayed_calls": 0,
+          "real_tokens_in": 130580,
+          "real_tokens_out": 29531,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": 0.9019607843137255,
+          "acc@3": 1.0,
+          "PHR": 0.4444444444444444,
+          "PHR_n": 27,
+          "offtopic_decline": 0.0,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 2374.181818181818,
+            "median": 1917.0,
+            "p95": 4730.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 536.9272727272727,
+            "median": 555.0,
+            "p95": 759.0
+          },
+          "latency_ms": {
+            "n": 55,
+            "mean": 3738.6363636363635,
+            "median": 3858.0,
+            "p95": 4890.0
+          },
+          "latency_n": 55,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 1,
+          "real_calls": 55,
+          "replayed_calls": 0,
+          "real_tokens_in": 130580,
+          "real_tokens_out": 29531,
+          "thinking_tokens": 0
+        }
+      },
+      "G-2": {
+        "run_id": "20261213-gemini-g2",
+        "status": "complete",
+        "generator": "gemini:gemini-3.6-flash",
+        "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+        "thinking_level": "minimal",
+        "cost": {
+          "usd": 0.343,
+          "inr": 31.69,
+          "tokens_in": 230744,
+          "tokens_out": 45307,
+          "cap_inr": 250,
+          "reached": false
+        },
+        "headline27": {
+          "n": 27,
+          "acc@1": 0.8518518518518519,
+          "acc@3": 1.0,
+          "PHR": 0.9629629629629629,
+          "PHR_n": 27,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 27,
+            "mean": 4831.925925925926,
+            "median": 5097.0,
+            "p95": 5303.0
+          },
+          "tokens_out": {
+            "n": 27,
+            "mean": 910.3703703703703,
+            "median": 886.0,
+            "p95": 1124.0
+          },
+          "latency_ms": {
+            "n": 27,
+            "mean": 7144.2962962962965,
+            "median": 7562.0,
+            "p95": 10280.0
+          },
+          "latency_n": 27,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.1111111111111111,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 2,
+          "real_calls": 130,
+          "replayed_calls": 9,
+          "real_tokens_in": 216550,
+          "real_tokens_out": 42294,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 55,
+          "acc@1": 0.9019607843137255,
+          "acc@3": 1.0,
+          "PHR": 0.9629629629629629,
+          "PHR_n": 27,
+          "offtopic_decline": 1.0,
+          "offtopic_n": 4,
+          "tokens_in": {
+            "n": 55,
+            "mean": 4195.345454545454,
+            "median": 4701.0,
+            "p95": 5277.0
+          },
+          "tokens_out": {
+            "n": 55,
+            "mean": 823.7636363636364,
+            "median": 872.0,
+            "p95": 1070.0
+          },
+          "latency_ms": {
+            "n": 55,
+            "mean": 6608.072727272727,
+            "median": 7031.0,
+            "p95": 10250.0
+          },
+          "latency_n": 55,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.0784313725490196,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 0,
+          "status": "complete",
+          "trunc_answers": 3,
+          "real_calls": 130,
+          "replayed_calls": 9,
+          "real_tokens_in": 216550,
+          "real_tokens_out": 42294,
+          "thinking_tokens": 0
+        }
+      }
+    },
+    "groq": {
+      "G-0": {
+        "run_id": "20261213-groq-g0",
+        "status": "partial: provider daily limit",
+        "generator": "groq:openai/gpt-oss-120b",
+        "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 3,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 3,
+            "mean": 341.6666666666667,
+            "median": 341.0,
+            "p95": 344.0
+          },
+          "tokens_out": {
+            "n": 3,
+            "mean": 750.6666666666666,
+            "median": 712.0,
+            "p95": 900.0
+          },
+          "latency_ms": {
+            "n": 3,
+            "mean": 1827.6666666666667,
+            "median": 1703.0,
+            "p95": 2139.0
+          },
+          "latency_n": 3,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 3,
+          "replayed_calls": 0,
+          "real_tokens_in": 1025,
+          "real_tokens_out": 2252,
+          "thinking_tokens": 215
+        },
+        "all55": {
+          "n": 3,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 3,
+            "mean": 341.6666666666667,
+            "median": 341.0,
+            "p95": 344.0
+          },
+          "tokens_out": {
+            "n": 3,
+            "mean": 750.6666666666666,
+            "median": 712.0,
+            "p95": 900.0
+          },
+          "latency_ms": {
+            "n": 3,
+            "mean": 1827.6666666666667,
+            "median": 1703.0,
+            "p95": 2139.0
+          },
+          "latency_n": 3,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 3,
+          "replayed_calls": 0,
+          "real_tokens_in": 1025,
+          "real_tokens_out": 2252,
+          "thinking_tokens": 215
+        }
+      },
+      "G-1": {
+        "run_id": "20261213-groq-g1",
+        "status": "partial: provider daily limit",
+        "generator": "groq:openai/gpt-oss-120b",
+        "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 0,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "tokens_out": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_n": 0,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 0,
+          "real_calls": 0,
+          "replayed_calls": 0,
+          "real_tokens_in": 0,
+          "real_tokens_out": 0,
+          "thinking_tokens": 0
+        },
+        "all55": {
+          "n": 0,
+          "acc@1": null,
+          "acc@3": null,
+          "PHR": null,
+          "PHR_n": 0,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "tokens_out": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "latency_n": 0,
+          "latency_excluded": [],
+          "diagnostic_rate": null,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 0,
+          "real_calls": 0,
+          "replayed_calls": 0,
+          "real_tokens_in": 0,
+          "real_tokens_out": 0,
+          "thinking_tokens": 0
+        }
+      },
+      "G-2": {
+        "run_id": "20261213-groq-g2",
+        "status": "partial: provider daily limit",
+        "generator": "groq:openai/gpt-oss-120b",
+        "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+        "thinking_level": null,
+        "cost": null,
+        "headline27": {
+          "n": 7,
+          "acc@1": 0.7142857142857143,
+          "acc@3": 1.0,
+          "PHR": 0.8571428571428571,
+          "PHR_n": 7,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 7,
+            "mean": 5419.285714285715,
+            "median": 5464.0,
+            "p95": 5807.0
+          },
+          "tokens_out": {
+            "n": 7,
+            "mean": 1485.0,
+            "median": 1435.0,
+            "p95": 1818.0
+          },
+          "latency_ms": {
+            "n": 7,
+            "mean": 4569.142857142857,
+            "median": 4797.0,
+            "p95": 7079.0
+          },
+          "latency_n": 7,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.42857142857142855,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 20,
+          "replayed_calls": 3,
+          "real_tokens_in": 34066,
+          "real_tokens_out": 9668,
+          "thinking_tokens": 5686
+        },
+        "all55": {
+          "n": 7,
+          "acc@1": 0.7142857142857143,
+          "acc@3": 1.0,
+          "PHR": 0.8571428571428571,
+          "PHR_n": 7,
+          "offtopic_decline": null,
+          "offtopic_n": 0,
+          "tokens_in": {
+            "n": 7,
+            "mean": 5419.285714285715,
+            "median": 5464.0,
+            "p95": 5807.0
+          },
+          "tokens_out": {
+            "n": 7,
+            "mean": 1485.0,
+            "median": 1435.0,
+            "p95": 1818.0
+          },
+          "latency_ms": {
+            "n": 7,
+            "mean": 4569.142857142857,
+            "median": 4797.0,
+            "p95": 7079.0
+          },
+          "latency_n": 7,
+          "latency_excluded": [],
+          "diagnostic_rate": 0.42857142857142855,
+          "on_topic_override": 0,
+          "on_topic_override_on_off_topic": 0,
+          "failed": 1,
+          "status": "partial: provider daily limit",
+          "trunc_answers": 1,
+          "real_calls": 20,
+          "replayed_calls": 3,
+          "real_tokens_in": 34066,
+          "real_tokens_out": 9668,
+          "thinking_tokens": 5686
+        }
+      }
+    }
+  },
+  "paired_g2_minus_g1": {
+    "local": [
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.8888888888888888,
+        "mean_b": 0.7407407407407407,
+        "mean_diff": -0.14814814814814814,
+        "ci_low": -0.3333333333333333,
+        "ci_high": 0.0,
+        "p": 0.1024704348597495,
+        "rank_biserial": -0.6666666666666666,
+        "n_nonzero": 6,
+        "status": "ok",
+        "p_holm": 0.204940869719499,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 1.0,
+        "mean_b": 0.7777777777777778,
+        "mean_diff": -0.2222222222222222,
+        "ci_low": -0.4074074074074074,
+        "ci_high": -0.07407407407407407,
+        "p": 0.014305878435429657,
+        "rank_biserial": -1.0,
+        "n_nonzero": 6,
+        "status": "ok",
+        "p_holm": 0.05722351374171863,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.8518518518518519,
+        "mean_diff": 0.4074074074074074,
+        "ci_low": 0.18518518518518517,
+        "ci_high": 0.6296296296296297,
+        "p": 0.002281937253315449,
+        "rank_biserial": 0.8461538461538461,
+        "n_nonzero": 13,
+        "status": "ok",
+        "p_holm": 0.013691623519892693,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "all",
+        "n_pairs": 51,
+        "mean_a": 0.9019607843137255,
+        "mean_b": 0.8235294117647058,
+        "mean_diff": -0.0784313725490196,
+        "ci_low": -0.17647058823529413,
+        "ci_high": 0.0196078431372549,
+        "p": 0.1024704348597495,
+        "rank_biserial": -0.6666666666666666,
+        "n_nonzero": 6,
+        "status": "ok",
+        "p_holm": 0.204940869719499,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "all",
+        "n_pairs": 51,
+        "mean_a": 1.0,
+        "mean_b": 0.8823529411764706,
+        "mean_diff": -0.11764705882352941,
+        "ci_low": -0.21568627450980393,
+        "ci_high": -0.0392156862745098,
+        "p": 0.014305878435429657,
+        "rank_biserial": -1.0,
+        "n_nonzero": 6,
+        "status": "ok",
+        "p_holm": 0.05722351374171863,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "all",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.8518518518518519,
+        "mean_diff": 0.4074074074074074,
+        "ci_low": 0.18518518518518517,
+        "ci_high": 0.6296296296296297,
+        "p": 0.002281937253315449,
+        "rank_biserial": 0.8461538461538461,
+        "n_nonzero": 13,
+        "status": "ok",
+        "p_holm": 0.013691623519892693,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 27,
+        "mean_a": 16.62688888888889,
+        "mean_b": 29.82937037037037,
+        "mean_diff": 13.202481481481481,
+        "ci_low": 9.056555555555555,
+        "ci_high": 17.263555555555556,
+        "p": 4.902548445975027e-05,
+        "rank_biserial": 0.8941798941798942,
+        "status": "ok",
+        "subset": "headline27",
+        "p_holm": 4.902548445975027e-05
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 54,
+        "mean_a": 16.663888888888888,
+        "mean_b": 27.83664814814815,
+        "mean_diff": 11.172759259259259,
+        "ci_low": 6.9117037037037035,
+        "ci_high": 15.159666666666666,
+        "p": 1.9634970485580742e-06,
+        "rank_biserial": 0.7441077441077442,
+        "status": "ok",
+        "subset": "all55",
+        "p_holm": 3.9269940971161485e-06
+      }
+    ],
+    "gemini": [
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.8888888888888888,
+        "mean_b": 0.8518518518518519,
+        "mean_diff": -0.037037037037037035,
+        "ci_low": -0.2222222222222222,
+        "ci_high": 0.14814814814814814,
+        "p": 0.7054569861112734,
+        "rank_biserial": -0.14285714285714285,
+        "n_nonzero": 7,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "headline27",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.5185185185185185,
+        "ci_low": 0.2962962962962963,
+        "ci_high": 0.7407407407407407,
+        "p": 0.00046525815807105003,
+        "rank_biserial": 0.875,
+        "n_nonzero": 16,
+        "status": "ok",
+        "p_holm": 0.0027915489484263,
+        "family": "x",
+        "subset": "headline27"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@1",
+        "set": "all",
+        "n_pairs": 51,
+        "mean_a": 0.9019607843137255,
+        "mean_b": 0.9019607843137255,
+        "mean_diff": 0.0,
+        "ci_low": -0.09803921568627451,
+        "ci_high": 0.11764705882352941,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 8,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "acc@3",
+        "set": "all",
+        "n_pairs": 51,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p": 1.0,
+        "rank_biserial": 0.0,
+        "n_nonzero": 0,
+        "status": "ok",
+        "p_holm": 1.0,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "a": "G-1",
+        "b": "G-2",
+        "metric": "PHR",
+        "set": "all",
+        "n_pairs": 27,
+        "mean_a": 0.4444444444444444,
+        "mean_b": 0.9629629629629629,
+        "mean_diff": 0.5185185185185185,
+        "ci_low": 0.2962962962962963,
+        "ci_high": 0.7407407407407407,
+        "p": 0.00046525815807105003,
+        "rank_biserial": 0.875,
+        "n_nonzero": 16,
+        "status": "ok",
+        "p_holm": 0.0027915489484263,
+        "family": "x",
+        "subset": "all55"
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 27,
+        "mean_a": 3.9179259259259256,
+        "mean_b": 7.144296296296296,
+        "mean_diff": 3.22637037037037,
+        "ci_low": 2.037888888888889,
+        "ci_high": 4.258814814814815,
+        "p": 0.00037697425547733403,
+        "rank_biserial": 0.783068783068783,
+        "status": "ok",
+        "subset": "headline27",
+        "p_holm": 0.00037697425547733403
+      },
+      {
+        "metric": "latency_s",
+        "n_pairs": 55,
+        "mean_a": 3.7386363636363638,
+        "mean_b": 6.608072727272727,
+        "mean_diff": 2.8694363636363636,
+        "ci_low": 2.1870363636363637,
+        "ci_high": 3.471436363636364,
+        "p": 5.14988305366068e-08,
+        "rank_biserial": 0.8441558441558441,
+        "status": "ok",
+        "subset": "all55",
+        "p_holm": 1.029976610732136e-07
+      }
+    ]
+  },
+  "direction": [
+    {
+      "subset": "headline27",
+      "metric": "acc@1",
+      "mean_diff": {
+        "local": -0.14814814814814814,
+        "gemini": -0.037037037037037035
+      },
+      "ci": {
+        "local": [
+          -0.3333333333333333,
+          0.0
+        ],
+        "gemini": [
+          -0.2222222222222222,
+          0.14814814814814814
+        ]
+      },
+      "p_holm": {
+        "local": 0.204940869719499,
+        "gemini": 1.0
+      },
+      "label": "yes"
+    },
+    {
+      "subset": "headline27",
+      "metric": "acc@3",
+      "mean_diff": {
+        "local": -0.2222222222222222,
+        "gemini": 0.0
+      },
+      "ci": {
+        "local": [
+          -0.4074074074074074,
+          -0.07407407407407407
+        ],
+        "gemini": [
+          0.0,
+          0.0
+        ]
+      },
+      "p_holm": {
+        "local": 0.05722351374171863,
+        "gemini": 1.0
+      },
+      "label": "one side shows no difference"
+    },
+    {
+      "subset": "headline27",
+      "metric": "PHR",
+      "mean_diff": {
+        "local": 0.4074074074074074,
+        "gemini": 0.5185185185185185
+      },
+      "ci": {
+        "local": [
+          0.18518518518518517,
+          0.6296296296296297
+        ],
+        "gemini": [
+          0.2962962962962963,
+          0.7407407407407407
+        ]
+      },
+      "p_holm": {
+        "local": 0.013691623519892693,
+        "gemini": 0.0027915489484263
+      },
+      "label": "yes"
+    },
+    {
+      "subset": "headline27",
+      "metric": "latency_s",
+      "mean_diff": {
+        "local": 13.202481481481481,
+        "gemini": 3.22637037037037
+      },
+      "ci": {
+        "local": [
+          9.056555555555555,
+          17.263555555555556
+        ],
+        "gemini": [
+          2.037888888888889,
+          4.258814814814815
+        ]
+      },
+      "p_holm": {
+        "local": 4.902548445975027e-05,
+        "gemini": 0.00037697425547733403
+      },
+      "label": "yes"
+    },
+    {
+      "subset": "all55",
+      "metric": "acc@1",
+      "mean_diff": {
+        "local": -0.0784313725490196,
+        "gemini": 0.0
+      },
+      "ci": {
+        "local": [
+          -0.17647058823529413,
+          0.0196078431372549
+        ],
+        "gemini": [
+          -0.09803921568627451,
+          0.11764705882352941
+        ]
+      },
+      "p_holm": {
+        "local": 0.204940869719499,
+        "gemini": 1.0
+      },
+      "label": "one side shows no difference"
+    },
+    {
+      "subset": "all55",
+      "metric": "acc@3",
+      "mean_diff": {
+        "local": -0.11764705882352941,
+        "gemini": 0.0
+      },
+      "ci": {
+        "local": [
+          -0.21568627450980393,
+          -0.0392156862745098
+        ],
+        "gemini": [
+          0.0,
+          0.0
+        ]
+      },
+      "p_holm": {
+        "local": 0.05722351374171863,
+        "gemini": 1.0
+      },
+      "label": "one side shows no difference"
+    },
+    {
+      "subset": "all55",
+      "metric": "PHR",
+      "mean_diff": {
+        "local": 0.4074074074074074,
+        "gemini": 0.5185185185185185
+      },
+      "ci": {
+        "local": [
+          0.18518518518518517,
+          0.6296296296296297
+        ],
+        "gemini": [
+          0.2962962962962963,
+          0.7407407407407407
+        ]
+      },
+      "p_holm": {
+        "local": 0.013691623519892693,
+        "gemini": 0.0027915489484263
+      },
+      "label": "yes"
+    },
+    {
+      "subset": "all55",
+      "metric": "latency_s",
+      "mean_diff": {
+        "local": 11.172759259259259,
+        "gemini": 2.8694363636363636
+      },
+      "ci": {
+        "local": [
+          6.9117037037037035,
+          15.159666666666666
+        ],
+        "gemini": [
+          2.1870363636363637,
+          3.471436363636364
+        ]
+      },
+      "p_holm": {
+        "local": 3.9269940971161485e-06,
+        "gemini": 1.029976610732136e-07
+      },
+      "label": "yes"
+    }
+  ],
+  "f2": {
+    "qwen2.5:3b baseline (flags off)": {
+      "run_id": "20261211-tp-baseline-qwen25",
+      "status": "complete",
+      "n": 30,
+      "acc@1": 0.5925925925925926,
+      "PHR": 0.5555555555555556,
+      "PHR_n": 9,
+      "tokens_in": {
+        "n": 30,
+        "mean": 8314.466666666667,
+        "median": 8713.5,
+        "p95": 9265.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 389.6666666666667,
+        "median": 423.5,
+        "p95": 607.0
+      },
+      "latency_ms": {
+        "n": 30,
+        "mean": 16539.8,
+        "median": 21461.0,
+        "p95": 34500.0
+      },
+      "diagnostic_rate": 0.5185185185185185,
+      "failed": 0,
+      "real_tokens_in": 70644,
+      "real_tokens_out": 5614,
+      "thinking_tokens": 0
+    },
+    "qwen2.5:3b final (shortlist, skip, trim)": {
+      "run_id": "20261212-tp-final2-qwen25",
+      "status": "complete",
+      "n": 30,
+      "acc@1": 0.8518518518518519,
+      "PHR": 0.5555555555555556,
+      "PHR_n": 9,
+      "tokens_in": {
+        "n": 30,
+        "mean": 4129.033333333334,
+        "median": 4708.0,
+        "p95": 5398.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 382.43333333333334,
+        "median": 382.0,
+        "p95": 671.0
+      },
+      "latency_ms": {
+        "n": 30,
+        "mean": 26530.866666666665,
+        "median": 28796.5,
+        "p95": 41671.0
+      },
+      "diagnostic_rate": 0.4074074074074074,
+      "failed": 0,
+      "real_tokens_in": 114136,
+      "real_tokens_out": 10541,
+      "thinking_tokens": 0
+    },
+    "Groq F2 final (shortlist, skip, trim)": {
+      "run_id": "20261214-tp-groq-f2-final",
+      "status": "complete",
+      "n": 30,
+      "acc@1": 0.9629629629629629,
+      "PHR": 0.8888888888888888,
+      "PHR_n": 9,
+      "tokens_in": {
+        "n": 30,
+        "mean": 4389.8,
+        "median": 5019.5,
+        "p95": 5807.0
+      },
+      "tokens_out": {
+        "n": 30,
+        "mean": 1177.7666666666667,
+        "median": 1216.0,
+        "p95": 1739.0
+      },
+      "latency_ms": {
+        "n": 30,
+        "mean": 4081.266666666667,
+        "median": 4327.5,
+        "p95": 6172.0
+      },
+      "diagnostic_rate": 0.37037037037037035,
+      "failed": 0,
+      "real_tokens_in": 131694,
+      "real_tokens_out": 35333,
+      "thinking_tokens": 17699
+    },
+    "Groq F2 baseline (flags off)": {
+      "run_id": "20261214-tp-groq-f2-baseline",
+      "status": "not run (optional confirmation, not started)"
+    }
+  },
+  "f3": {
+    "gold_label_check": {
+      "overall": {
+        "concepts": {
+          "n": 85,
+          "exact_agreement": 0.9294117647058824,
+          "any_overlap": 0.9647058823529412,
+          "mean_jaccard": 0.9450980392156862,
+          "kappa": 0.9272571673085153
+        },
+        "prerequisites": {
+          "n": 85,
+          "exact_agreement": 0.8352941176470589,
+          "any_overlap": 0.8352941176470589,
+          "mean_jaccard": 0.8352941176470589,
+          "kappa": 0.6615472127417521
+        }
+      },
+      "subset": {
+        "category": "unnamed_prerequisite",
+        "concepts": {
+          "n": 27,
+          "exact_agreement": 0.8888888888888888,
+          "any_overlap": 0.8888888888888888,
+          "mean_jaccard": 0.8888888888888888,
+          "kappa": 0.8839541547277936
+        },
+        "prerequisites": {
+          "n": 27,
+          "exact_agreement": 0.5925925925925926,
+          "any_overlap": 0.5925925925925926,
+          "mean_jaccard": 0.5925925925925926,
+          "kappa": 0.5657894736842105
+        }
+      }
+    },
+    "content_review_lines": [
+      "Counts from `validate_content.py --strict` after the second pass (\u00a72a) on 2026-12-12. Before it: notes 46 / 16 / 7 and question files 53 / 5 / 11 (passed / fixed / flagged).",
+      "\"Fixed\" counts files where every issue was fixed. Three notes and one question file had fixes and also kept an open flag, so they count as flagged. Across all files, **28 issues were fixed**: 22 in notes and 6 in question files."
+    ]
+  },
+  "gemini_cost": {
+    "G-0": {
+      "usd": 0.1656,
+      "inr": 15.3,
+      "tokens_in": 15256,
+      "tokens_out": 41106,
+      "cap_inr": 250,
+      "reached": false
+    },
+    "G-1": {
+      "usd": 0.2087,
+      "inr": 19.28,
+      "tokens_in": 130580,
+      "tokens_out": 29531,
+      "cap_inr": 250,
+      "reached": false
+    },
+    "G-2": {
+      "usd": 0.343,
+      "inr": 31.69,
+      "tokens_in": 230744,
+      "tokens_out": 45307,
+      "cap_inr": 250,
+      "reached": false
+    }
+  },
+  "plan_files": [
+    "evaluation/reports/20261214-groq-plan.json",
+    "evaluation/reports/20261214-gemini-plan.json"
+  ]
+}

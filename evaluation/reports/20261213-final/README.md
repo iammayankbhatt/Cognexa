@@ -1,6 +1,6 @@
-# Real-model evaluation: local results (Groq pending)
+# Real-model evaluation: local results (Gemini and Groq in the providers report)
 
-Every number below is computed by `evaluation/matrix_report.py` from the raw files named in each run's `manifest.json` (CLAUDE.md §10). Generator and classifier: **ollama qwen2.5:3b** (a small local model); embeddings: Gemini `gemini-embedding-001` (768). **Groq column: pending.** Items the time budget did not reach are listed as "not run, time budget", and no number for them appears.
+Every number below is computed by `evaluation/matrix_report.py` from the raw files named in each run's `manifest.json` (CLAUDE.md §10). Generator and classifier: **ollama qwen2.5:3b** (a small local model); embeddings: Gemini `gemini-embedding-001` (768). **Gemini and Groq columns: see the providers report** (`evaluation/reports/20261214-providers/README.md`; Groq is partial and takes part in no comparison). Items the time budget did not reach are listed as "not run, time budget", and no number for them appears.
 
 ## Runs
 
@@ -16,7 +16,13 @@ Every number below is computed by `evaluation/matrix_report.py` from the raw fil
 | 20261213-g3 | G-3 | ollama:qwen2.5:3b | complete | 50 / 0 | 057008b488 |
 | 20261213-g4 | G-4 | ollama:qwen2.5:3b | complete | 50 / 0 | 057008b488 |
 | 20261213-g5 | G-5 | ollama:qwen2.5:3b | complete | 50 / 0 | 386e0b4ca9 |
+| 20261213-gemini-g0 | G-0 | gemini:gemini-3.6-flash | complete | 55 / 0 | 88268150be |
+| 20261213-gemini-g1 | G-1 | gemini:gemini-3.6-flash | complete | 55 / 0 | 88268150be |
+| 20261213-gemini-g2 | G-2 | gemini:gemini-3.6-flash | complete | 55 / 0 | 88268150be |
 | 20261213-grade | GRADE | ollama:qwen2.5:3b | complete | None / None | 386e0b4ca9 |
+| 20261213-groq-g0 | G-0 | groq:openai/gpt-oss-120b | partial: provider daily limit | 3 / 1 | 28b7c00fee |
+| 20261213-groq-g1 | G-1 | groq:openai/gpt-oss-120b | partial: provider daily limit | 0 / 1 | 28b7c00fee |
+| 20261213-groq-g2 | G-2 | groq:openai/gpt-oss-120b | partial: provider daily limit | 7 / 1 | 28b7c00fee |
 | 20261213-hist-off | HIST-OFF | ollama:qwen2.5:3b | complete | 27 / 0 | 057008b488 |
 | 20261213-hist-on | HIST-ON | ollama:qwen2.5:3b | complete | 27 / 0 | 057008b488 |
 | 20261213-inj | INJ | ollama:qwen2.5:3b | None | None / None | 057008b488 |
@@ -30,44 +36,44 @@ Latency columns exclude stalled items (over 5 minutes); they are listed under 'L
 
 ## Results on all 85 items (where the condition ran on all)
 
-| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Groq |
+| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Gemini / Groq |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| RO-1 | 85 | 92.2% | 100.0% | 44.4% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 1952 / 2469 | 0 | pending |
-| RO-2 | 85 | 79.2% | 97.4% | 74.1% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 156 / 250 | 0 | pending |
-| RO-3 | 85 | 79.2% | 97.4% | 40.7% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 61 / 79 | 0 | pending |
-| G-0 | 85 | n/a | n/a | n/a (n=0) | n/a (n=8) | 0 / 0 | n/a | 276 | 291 | 5976 / 15655 | 0 | pending |
-| G-1 | 85 | 92.2% | 100.0% | 44.4% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | 2115 | 248 | 13577 / 26342 | 0 | pending |
-| G-2 | 85 | 84.4% | 89.6% | 85.2% (n=27) | 75.0% (n=8) | 4 / 2 | 38.0% | 4153 | 385 | 28664 / 42734 | 0 | pending |
-| G-3 | 50 | 74.5% | 95.7% | 74.1% (n=27) | 0.0% (n=3) | 0 / 0 | 56.0% | 3941 | 326 | 27124 / 35015 | 0 | pending |
-| G-4 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 0.0% | 3837 | 394 | 27484 / 41062 | 0 | pending |
-| G-5 | 50 | 48.9% | 55.3% | 66.7% (n=27) | 100.0% (n=3) | 0 / 0 | 66.0% | 8558 | 378 | 30492 / 37500 | 0 | pending |
+| RO-1 | 85 | 92.2% | 100.0% | 44.4% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 1952 / 2469 | 0 | see providers report |
+| RO-2 | 85 | 79.2% | 97.4% | 74.1% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 156 / 250 | 0 | see providers report |
+| RO-3 | 85 | 79.2% | 97.4% | 40.7% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | n/a | n/a | 61 / 79 | 0 | see providers report |
+| G-0 | 85 | n/a | n/a | n/a (n=0) | n/a (n=8) | 0 / 0 | n/a | 276 | 291 | 5976 / 15655 | 0 | see providers report |
+| G-1 | 85 | 92.2% | 100.0% | 44.4% (n=27) | 0.0% (n=8) | 0 / 0 | 0.0% | 2115 | 248 | 13577 / 26342 | 0 | see providers report |
+| G-2 | 85 | 84.4% | 89.6% | 85.2% (n=27) | 75.0% (n=8) | 4 / 2 | 38.0% | 4153 | 385 | 28664 / 42734 | 0 | see providers report |
+| G-3 | 50 | 74.5% | 95.7% | 74.1% (n=27) | 0.0% (n=3) | 0 / 0 | 56.0% | 3941 | 326 | 27124 / 35015 | 0 | see providers report |
+| G-4 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 0.0% | 3837 | 394 | 27484 / 41062 | 0 | see providers report |
+| G-5 | 50 | 48.9% | 55.3% | 66.7% (n=27) | 100.0% (n=3) | 0 / 0 | 66.0% | 8558 | 378 | 30492 / 37500 | 0 | see providers report |
 
 G-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 rule can let a truly off-topic question through when retrieval finds a strong on-topic match; its counts are shown for every condition that classifies.
 
 ## Headline set: the 27 unnamed-prerequisite items
 
-| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Groq |
+| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Gemini / Groq |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| RO-1 | 27 | 88.9% | 100.0% | 44.4% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 1938 / 2327 | 0 | pending |
-| RO-2 | 27 | 63.0% | 96.3% | 74.1% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 155 / 171 | 0 | pending |
-| RO-3 | 27 | 63.0% | 96.3% | 40.7% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 62 / 78 | 0 | pending |
-| G-0 | 27 | n/a | n/a | n/a (n=0) | n/a (n=0) | 0 / 0 | n/a | 284 | 366 | 8914 / 16625 | 0 | pending |
-| G-1 | 27 | 88.9% | 100.0% | 44.4% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | 2387 | 288 | 15405 / 25797 | 0 | pending |
-| G-2 | 27 | 74.1% | 77.8% | 85.2% (n=27) | n/a (n=0) | 0 / 0 | 51.9% | 4889 | 434 | 33843 / 40875 | 0 | pending |
-| G-3 | 27 | 63.0% | 96.3% | 74.1% (n=27) | n/a (n=0) | 0 / 0 | 63.0% | 4061 | 337 | 27108 / 35015 | 0 | pending |
-| G-4 | 27 | 74.1% | 77.8% | 85.2% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | 4286 | 434 | 33108 / 43500 | 0 | pending |
-| G-5 | 27 | 29.6% | 33.3% | 66.7% (n=27) | n/a (n=0) | 0 / 0 | 81.5% | 8771 | 395 | 30672 / 37500 | 0 | pending |
+| RO-1 | 27 | 88.9% | 100.0% | 44.4% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 1938 / 2327 | 0 | see providers report |
+| RO-2 | 27 | 63.0% | 96.3% | 74.1% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 155 / 171 | 0 | see providers report |
+| RO-3 | 27 | 63.0% | 96.3% | 40.7% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | n/a | n/a | 62 / 78 | 0 | see providers report |
+| G-0 | 27 | n/a | n/a | n/a (n=0) | n/a (n=0) | 0 / 0 | n/a | 284 | 366 | 8914 / 16625 | 0 | see providers report |
+| G-1 | 27 | 88.9% | 100.0% | 44.4% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | 2387 | 288 | 15405 / 25797 | 0 | see providers report |
+| G-2 | 27 | 74.1% | 77.8% | 85.2% (n=27) | n/a (n=0) | 0 / 0 | 51.9% | 4889 | 434 | 33843 / 40875 | 0 | see providers report |
+| G-3 | 27 | 63.0% | 96.3% | 74.1% (n=27) | n/a (n=0) | 0 / 0 | 63.0% | 4061 | 337 | 27108 / 35015 | 0 | see providers report |
+| G-4 | 27 | 74.1% | 77.8% | 85.2% (n=27) | n/a (n=0) | 0 / 0 | 0.0% | 4286 | 434 | 33108 / 43500 | 0 | see providers report |
+| G-5 | 27 | 29.6% | 33.3% | 66.7% (n=27) | n/a (n=0) | 0 / 0 | 81.5% | 8771 | 395 | 30672 / 37500 | 0 | see providers report |
 
 G-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 rule can let a truly off-topic question through when retrieval finds a strong on-topic match; its counts are shown for every condition that classifies.
 
 ## Ablations: fixed 50-item subset (27 headline + 23 seeded)
 
-| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Groq |
+| Condition | n | acc@1 | acc@3 | PHR | Off-topic declined | BUG-066 override (all / on off-topic) | Diagnostic rate | Tokens in | Tokens out | Latency ms p50 / p95 | Failed | Gemini / Groq |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| G-2 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 41.7% | 4404 | 399 | 31719 / 42734 | 0 | pending |
-| G-3 | 50 | 74.5% | 95.7% | 74.1% (n=27) | 0.0% (n=3) | 0 / 0 | 56.0% | 3941 | 326 | 27124 / 35015 | 0 | pending |
-| G-4 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 0.0% | 3837 | 394 | 27484 / 41062 | 0 | pending |
-| G-5 | 50 | 48.9% | 55.3% | 66.7% (n=27) | 100.0% (n=3) | 0 / 0 | 66.0% | 8558 | 378 | 30492 / 37500 | 0 | pending |
+| G-2 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 41.7% | 4404 | 399 | 31719 / 42734 | 0 | see providers report |
+| G-3 | 50 | 74.5% | 95.7% | 74.1% (n=27) | 0.0% (n=3) | 0 / 0 | 56.0% | 3941 | 326 | 27124 / 35015 | 0 | see providers report |
+| G-4 | 50 | 83.0% | 87.2% | 85.2% (n=27) | 66.7% (n=3) | 1 / 1 | 0.0% | 3837 | 394 | 27484 / 41062 | 0 | see providers report |
+| G-5 | 50 | 48.9% | 55.3% | 66.7% (n=27) | 100.0% (n=3) | 0 / 0 | 66.0% | 8558 | 378 | 30492 / 37500 | 0 | see providers report |
 
 G-0 has no retrieval, so its retrieval metrics are n/a (not zero). The BUG-066 rule can let a truly off-topic question through when retrieval finds a strong on-topic match; its counts are shown for every condition that classifies.
 
@@ -208,11 +214,13 @@ Paired G-1 to G-2 on items judged under both:
 
 ## Not run / partial
 
-Everything in the declared scope finished.
+- `20261213-stage4-scope`: groq-g2: partial: provider daily limit (exit 3)
+- `20261213-stage4-scope`: groq-g1: partial: provider daily limit (exit 3)
+- `20261213-stage4-scope`: groq-g0: partial: provider daily limit (exit 3)
 
 ## Threats to validity
 
-- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Groq results are pending.
+- **Small local generator and classifier** (qwen2.5:3b, 4-bit, 8K context on a GTX 1650): absolute numbers are not those of a production model; Gemini and Groq results are in the providers report.
 - **Weak judge**: judged metrics use a 3B local model (a different one from the generator); they are noisy, some records are unscorable, and they are secondary.
 - **Same-team graph and labels**: the concept graph, notes and gold labels were written by the team; gold labels were checked by an LLM annotator, not a human (kappa in CONTENT_REVIEW).
 - **Small n**: 85 items, 27 headline; per-category cells are 8 to 27 items; the 50-item ablation subset and repeats on 27 items are underpowered; every CI and p-value is reported as computed.

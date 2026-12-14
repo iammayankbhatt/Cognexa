@@ -91,6 +91,33 @@
       "items_failed": 0,
       "config_sha256": "13e4d7b903fc3a2d12fb007248ea2031b9815c68ba62438aa52722a2445d649f"
     },
+    "20261213-gemini-g0": {
+      "condition": "G-0",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+      "items_finished": 55,
+      "items_failed": 0,
+      "config_sha256": "2864cd16a1662d6a0773bcb65a296e55786abceab4df1e318c49afd2d9433446"
+    },
+    "20261213-gemini-g1": {
+      "condition": "G-1",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+      "items_finished": 55,
+      "items_failed": 0,
+      "config_sha256": "e9df2e8124df3ec129e41a937d95a0f3555511afa0d11241efbb176f0e1d0d6b"
+    },
+    "20261213-gemini-g2": {
+      "condition": "G-2",
+      "generator": "gemini:gemini-3.6-flash",
+      "status": "complete",
+      "git_sha": "88268150beb0682117e434dbc5f713dc00ec71a2",
+      "items_finished": 55,
+      "items_failed": 0,
+      "config_sha256": "8f862b61089914936dbe125c68cf328b6ec59af8e5fedd2d52776199b9ecbde9"
+    },
     "20261213-grade": {
       "condition": "GRADE",
       "generator": "ollama:qwen2.5:3b",
@@ -99,6 +126,33 @@
       "items_finished": null,
       "items_failed": null,
       "config_sha256": "1b777f2be40f265930cd782d2180fa89c692cd39250fafb11f3b709cdc1ae7ed"
+    },
+    "20261213-groq-g0": {
+      "condition": "G-0",
+      "generator": "groq:openai/gpt-oss-120b",
+      "status": "partial: provider daily limit",
+      "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+      "items_finished": 3,
+      "items_failed": 1,
+      "config_sha256": "751bff0fbd57b3b62ac4df7d3e0c3c39b9b819647eb82f6890fff44199f32dd1"
+    },
+    "20261213-groq-g1": {
+      "condition": "G-1",
+      "generator": "groq:openai/gpt-oss-120b",
+      "status": "partial: provider daily limit",
+      "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+      "items_finished": 0,
+      "items_failed": 1,
+      "config_sha256": "d52de8f827ca134eee8bcc7512079d7ca17fa05cf4cc74b225fa14f1348dcafb"
+    },
+    "20261213-groq-g2": {
+      "condition": "G-2",
+      "generator": "groq:openai/gpt-oss-120b",
+      "status": "partial: provider daily limit",
+      "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+      "items_finished": 7,
+      "items_failed": 1,
+      "config_sha256": "2310c215282bd8e0580973b434d970b84480a49bb9aac799ccbc3df8362a1091"
     },
     "20261213-hist-off": {
       "condition": "HIST-OFF",
@@ -2167,11 +2221,63 @@
       "outcome": {
         "judge": "finished (exit 0)"
       }
+    },
+    "20261213-stage4-scope": {
+      "stage": 4,
+      "declared": "2026-12-14T03:03:52+00:00",
+      "budget_hours": 240,
+      "queue_file": "evaluation/configs/queue.json",
+      "planned_configs": [
+        "groq-g2",
+        "groq-g1",
+        "groq-g0"
+      ],
+      "estimates_min": {},
+      "sessions": [
+        {
+          "start": "2026-12-14T03:03:52+00:00",
+          "deadline": "2026-12-24T03:03:52+00:00",
+          "end": "2026-12-14T03:18:35+00:00"
+        }
+      ],
+      "outcome": {
+        "groq-g2": "partial: provider daily limit (exit 3)",
+        "groq-g1": "partial: provider daily limit (exit 3)",
+        "groq-g0": "partial: provider daily limit (exit 3)"
+      }
+    },
+    "20261213-stage5-scope": {
+      "stage": 5,
+      "declared": "2026-12-14T04:35:31+00:00",
+      "budget_hours": 24.0,
+      "queue_file": "evaluation/configs/queue.json",
+      "planned_configs": [
+        "gemini-g2",
+        "gemini-g1",
+        "gemini-g0"
+      ],
+      "estimates_min": {},
+      "sessions": [
+        {
+          "start": "2026-12-14T04:35:31+00:00",
+          "deadline": "2026-12-15T04:35:31+00:00",
+          "end": "2026-12-14T05:04:07+00:00"
+        }
+      ],
+      "outcome": {
+        "gemini-g2": "complete (exit 0)",
+        "gemini-g1": "complete (exit 0)",
+        "gemini-g0": "complete (exit 0)"
+      }
     }
   },
   "groq": {
-    "status": "pending",
-    "runs": []
+    "status": "partial",
+    "runs": [
+      "20261213-groq-g0",
+      "20261213-groq-g1",
+      "20261213-groq-g2"
+    ]
   },
   "conditions_run": [
     "G-0",
