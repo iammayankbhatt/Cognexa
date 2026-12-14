@@ -1,0 +1,150 @@
+{
+  "run_id": "20261214-tp-groq-f2-final",
+  "kind": "token_profile",
+  "started": "2026-12-14T02:32:37+00:00",
+  "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62",
+  "testset": "data\\subjects\\dsa\\eval\\testset.jsonl",
+  "testset_sha16": "dd6ff1b8b4b1e2f4",
+  "pipeline_check_only": false,
+  "source": "dev Neo4j",
+  "models": {
+    "classifier": "groq:openai/gpt-oss-120b",
+    "controller": "groq:openai/gpt-oss-120b",
+    "generator": "groq:openai/gpt-oss-120b",
+    "fallback": [],
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "reasoning_effort": {
+    "classifier": "provider default (not sent)",
+    "controller": "provider default (not sent)",
+    "answer": "provider default (not sent)"
+  },
+  "seed": null,
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "graphrag",
+  "agentic": true,
+  "retrieval_only": false,
+  "classifier_only": false,
+  "response_cache": false,
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "replay": {
+    "store": "evaluation\\replay",
+    "mode": "record",
+    "calls_real": 75,
+    "calls_replayed": 0,
+    "tokens_real": 167027,
+    "tokens_replayed": 0,
+    "reuses": [],
+    "embeddings_reused_last_session": 97,
+    "embeddings_new_last_session": 0
+  },
+  "context_token_budget": 3000,
+  "classify_threshold": 0.55,
+  "history_turns": 0,
+  "history_from": null,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": true,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": true,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "gemini:gemini-embedding-001",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": true,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [
+    "opt_catalogue_shortlist",
+    "opt_skip_classifier_when_confident",
+    "opt_prompt_trim"
+  ],
+  "item_set": "sample",
+  "split_file": "evaluation\\configs\\f2_split.json",
+  "throttle": {
+    "tpm": 7000,
+    "rpm": 25
+  },
+  "router": {
+    "llm_max_attempts": 6,
+    "llm_backoff_max_s": 30.0,
+    "llm_breaker_threshold": 10000
+  },
+  "cli": {
+    "force": false,
+    "label": "run",
+    "all": false,
+    "ids": null,
+    "testset": null,
+    "baseline": true,
+    "opt": [
+      "opt_catalogue_shortlist=true",
+      "opt_prompt_trim=true",
+      "opt_skip_classifier_when_confident=true",
+      "skip_min_similarity=0.71",
+      "skip_min_margin=0.02",
+      "skip_embedding_model=gemini:gemini-embedding-001"
+    ],
+    "no_agentic": false,
+    "retrieval_only": false,
+    "classifier_only": false,
+    "no_replay": false,
+    "wait_daily": false,
+    "replay_only": false,
+    "history_turns": 0,
+    "history_from": null,
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "judge_provider": null,
+    "judge_model": null,
+    "embedding_provider": "gemini",
+    "embedding_model": "gemini-embedding-001",
+    "offline": false,
+    "tpm": 7000,
+    "rpm": 25
+  },
+  "resumes": [
+    {
+      "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+      "at": "2026-12-14T02:34:44+00:00"
+    }
+  ],
+  "finished": "2026-12-14T03:03:51+00:00",
+  "status": "complete",
+  "items_planned": 30,
+  "items_finished": 30,
+  "items_failed": 0,
+  "items_not_run": 0,
+  "attempts_total": 30,
+  "diagnostic_rate": {
+    "n": 27,
+    "rate": 0.37037037037037035
+  },
+  "daily_waits": [],
+  "reasoning_effort_reported": {}
+}

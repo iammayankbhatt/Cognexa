@@ -1,0 +1,109 @@
+{
+  "items": 4,
+  "failed": 1,
+  "calls": 3,
+  "calls_with_reported_usage": 3,
+  "tokens_in": {
+    "n": 3,
+    "mean": 341.6666666666667,
+    "median": 341.0,
+    "p95": 344.0
+  },
+  "tokens_out": {
+    "n": 3,
+    "mean": 750.6666666666666,
+    "median": 712.0,
+    "p95": 900.0
+  },
+  "tokens_total": {
+    "n": 3,
+    "mean": 1092.3333333333333,
+    "median": 1052.0,
+    "p95": 1241.0
+  },
+  "est_tokens_in": {
+    "n": 3,
+    "mean": 305.3333333333333,
+    "median": 303.0,
+    "p95": 311.0
+  },
+  "cached_tokens": {
+    "n": 3,
+    "mean": 0.0,
+    "median": 0.0,
+    "p95": 0.0
+  },
+  "reasoning_tokens": {
+    "n": 3,
+    "mean": 71.66666666666667,
+    "median": 72.0,
+    "p95": 94.0
+  },
+  "latency_ms": {
+    "n": 3,
+    "mean": 1827.6666666666667,
+    "median": 1703.0,
+    "p95": 2139.0
+  },
+  "model_latency_ms": {
+    "n": 3,
+    "mean": 1812.0,
+    "median": 1672.0,
+    "p95": 2139.0
+  },
+  "tokens_real": {
+    "n": 3,
+    "mean": 1092.3333333333333,
+    "median": 1052.0,
+    "p95": 1241.0
+  },
+  "by_role": {
+    "answer": {
+      "calls": 3,
+      "tokens_in": {
+        "n": 3,
+        "mean": 341.6666666666667,
+        "median": 341.0,
+        "p95": 344.0
+      },
+      "tokens_out": {
+        "n": 3,
+        "mean": 750.6666666666666,
+        "median": 712.0,
+        "p95": 900.0
+      }
+    }
+  },
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 3,
+      "rate": 0.0
+    },
+    "concept_accuracy@3": {
+      "n": 3,
+      "rate": 0.0
+    },
+    "prerequisite_hit_rate": {
+      "n": 3,
+      "rate": 0.0
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "answered": 3
+  },
+  "retrieval_metrics_applicable": false
+}

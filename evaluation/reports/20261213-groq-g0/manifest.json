@@ -1,0 +1,120 @@
+{
+  "run_id": "20261213-groq-g0",
+  "kind": "eval_matrix",
+  "condition": "G-0",
+  "repeat": 1,
+  "started": "2026-12-14T03:15:58+00:00",
+  "git_sha": "28b7c00feed82ca8019fc964f8483e9c0402dd62+dirty",
+  "config": {
+    "run_id": "20261213-groq-g0",
+    "condition": "G-0",
+    "description": "G-0 on Groq, 55-item set",
+    "retrieval_mode": "closed_book",
+    "classifier": null,
+    "traversal": true,
+    "agentic": false,
+    "answer": true,
+    "flags": {
+      "baseline": true
+    },
+    "generator": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    "embeddings": {
+      "provider": "gemini",
+      "model": "gemini-embedding-001"
+    },
+    "items": "groq55",
+    "testset": "data/subjects/dsa/eval/testset.jsonl",
+    "replay": "all",
+    "repeat": 1,
+    "history_turns": 0,
+    "throttle": {
+      "tpm": 7000,
+      "rpm": 25
+    }
+  },
+  "config_file": "evaluation\\configs\\groq-g0.yaml",
+  "config_sha256": "751bff0fbd57b3b62ac4df7d3e0c3c39b9b819647eb82f6890fff44199f32dd1",
+  "testset": "data/subjects/dsa/eval/testset.jsonl",
+  "pipeline_check_only": false,
+  "dry_run": false,
+  "models": {
+    "classifier": "none (hybrid, no model)",
+    "controller": null,
+    "generator": "groq:openai/gpt-oss-120b",
+    "judge": null,
+    "embeddings": "gemini:gemini-embedding-001 (dim 768)"
+  },
+  "temperature": {
+    "classifier": 0.0,
+    "controller": 0.0,
+    "answer": 0.2
+  },
+  "seed": null,
+  "seed_note": "no sampling seed is set for generation (temperature 0.2): repeats differ by sampling",
+  "max_tokens": {
+    "classifier": 1000,
+    "controller": 800,
+    "answer": 900
+  },
+  "retrieval_mode": "closed_book",
+  "agentic": false,
+  "classifier": null,
+  "traversal": true,
+  "answer_calls": true,
+  "options": {
+    "token_estimator": "chars4",
+    "opt_catalogue_shortlist": false,
+    "shortlist_k": 12,
+    "opt_skip_classifier_when_confident": false,
+    "skip_min_similarity": 0.71,
+    "skip_min_margin": 0.02,
+    "skip_embedding_model": "",
+    "opt_intent_budget": false,
+    "intent_budgets": {
+      "explain": 2000,
+      "example": 2400,
+      "complexity": 1600,
+      "other": 2000,
+      "debug": 3000,
+      "compare": 3000
+    },
+    "opt_history_compact": false,
+    "history_keep_turns": 2,
+    "opt_prompt_trim": false,
+    "opt_prompt_cache_order": false,
+    "opt_reasoning_effort": ""
+  },
+  "flags_on": [],
+  "response_cache": false,
+  "replay": {
+    "mode": "all",
+    "store": "evaluation\\replay",
+    "calls_real": 3,
+    "calls_replayed": 0,
+    "tokens_real": 3277,
+    "tokens_replayed": 0,
+    "reuses": []
+  },
+  "learner": {
+    "profile": "new student: no mastery data (every prerequisite counts as weak)",
+    "quick_check_reply": "I'm not sure.",
+    "rule": "DEC-085: a quick check is answered with a fixed reply; the continuation's answer is scored"
+  },
+  "history_turns": 0,
+  "source": "dev Neo4j + in-memory vectors",
+  "items_planned": 55,
+  "item_set": "groq55",
+  "finished": "2026-12-14T03:18:35+00:00",
+  "status": "partial: provider daily limit",
+  "items_finished": 3,
+  "items_failed": 1,
+  "items_not_run": 51,
+  "attempts_total": 4,
+  "diagnostic_rate": {
+    "n": 0,
+    "rate": null
+  }
+}

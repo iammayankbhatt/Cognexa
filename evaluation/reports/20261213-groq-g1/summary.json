@@ -1,0 +1,93 @@
+{
+  "items": 1,
+  "failed": 1,
+  "calls": 0,
+  "calls_with_reported_usage": 0,
+  "tokens_in": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "tokens_out": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "tokens_total": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "est_tokens_in": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "cached_tokens": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "reasoning_tokens": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "latency_ms": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "model_latency_ms": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "tokens_real": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "p95": null
+  },
+  "by_role": {},
+  "quality": {
+    "concept_accuracy@1": {
+      "n": 0,
+      "rate": null
+    },
+    "concept_accuracy@3": {
+      "n": 0,
+      "rate": null
+    },
+    "prerequisite_hit_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "off_topic_decline": {
+      "n": 0,
+      "rate": null
+    },
+    "shortlist_recall": {
+      "n": 0,
+      "rate": null
+    },
+    "classifier_skipped": 0,
+    "on_topic_override": 0,
+    "on_topic_override_on_off_topic_items": 0,
+    "diagnostic_asked": 0,
+    "diagnostic_rate": {
+      "n": 0,
+      "rate": null
+    },
+    "answered": 0
+  },
+  "retrieval_metrics_applicable": true
+}

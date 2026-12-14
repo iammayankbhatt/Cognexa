@@ -1,0 +1,24 @@
+{
+  "stage": 4,
+  "declared": "2026-12-14T03:03:52+00:00",
+  "budget_hours": 240,
+  "queue_file": "evaluation/configs/queue.json",
+  "planned_configs": [
+    "groq-g2",
+    "groq-g1",
+    "groq-g0"
+  ],
+  "estimates_min": {},
+  "sessions": [
+    {
+      "start": "2026-12-14T03:03:52+00:00",
+      "deadline": "2026-12-24T03:03:52+00:00",
+      "end": "2026-12-14T03:18:35+00:00"
+    }
+  ],
+  "outcome": {
+    "groq-g2": "partial: provider daily limit (exit 3)",
+    "groq-g1": "partial: provider daily limit (exit 3)",
+    "groq-g0": "partial: provider daily limit (exit 3)"
+  }
+}
