@@ -231,13 +231,40 @@
 | 38 | demo video | Watch the demo video and (optionally) re-record the narration | Open `demo/output/cognexa_demo.mp4` (5:39, offline mode, Piper voice `en_US-lessac-medium`). To use a team member's voice: read `demo/narration.md` scene by scene, save `01.wav` … `12.wav` in `demo/voice/` (gitignored), then run `uv run --project apps/api python demo/make_video.py --voice-dir demo/voice`. After real AI keys are added (items 13-15), re-run `make_video.py`: the mode chip switches to "Live AI: <provider>" and the narration's `Live:` lines are used. |
 | 12 | live checks | Make yourself admin | Superseded by item 26 (`scripts/promote_admin.py`, audited). The SQL editor alternative still works: `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '<your email>');` Wait 30 s (role cache) and reload; the Admin link appears. |
 
+**F9 reconciliation of Human Action Needed (2026-12-14).** Rows above are kept as the record; this is the final status of each.
+
+| # | Final status | Evidence / reason |
+|---|---|---|
+| 1 | Closed | `gh` now installed; CI watched after each push (green on `1875d7e`) |
+| 2, 6 | Closed | Local Supabase stack and Docker working (Phase 4, Session 7) |
+| 3, 4, 32, 33 | Closed | F3 AI review + owner sign-off of all content (DEC-093, DEC-094); 40 practice questions added |
+| 5, 13 | Closed | Real embeddings (690/690 `gemini-embedding-001` in production) and real LLM calls (F2, F5) |
+| 7, 8, 9, 10, 21-26 | Closed | Production deployed and configured (F4 deployment log; owner-confirmed sign-up from other addresses, reset, Google) |
+| 11, 31 | Known limit (LIM-057, DEC-100) | Mobile Lighthouse recorded in `docs/lighthouse/`; signed-in pages not measured |
+| 12 | Superseded | by item 26 |
+| 14 | **Open, owner by hand** | Quota-message check on the live site (steps given 2026-12-14) |
+| 15, 34 | Not done, superseded | `phase6_smoke.py` and the exploratory pass were not run separately on real models; the F5 matrix runs the same pipeline on qwen2.5:3b and Gemini |
+| 16 | Closed | Live tutor answered with the Why panel and usage meter (owner screenshots, 2026-12-13) |
+| 17 | Partly closed | Grader agreement with the answer key, 138 items (local report); no human grading sample |
+| 18 | Closed | F5 evaluation (local and Gemini, `evaluation/reports/`) |
+| 19 | Not needed | Evaluation ran from this laptop with the harness; the GitHub manual workflow was not used |
+| 20 | Dropped (DEC-100) | No user study |
+| 27 | Partly closed | `prod_smoke.py` public checks 6/6; signed-in checks done by hand instead of with a smoke account |
+| 28 | Open, optional | Ingest own lecture notes with the real tagger (LIM-038) |
+| 29 | Closed | Content export tool (`057008b`); run it whenever admin edits are made |
+| 30 | Partly closed | Injection suite (15 attacks) run on the G-2 pipeline with qwen2.5:3b (local report); not on the live site |
+| 35 | Closed (parser) | All 9 Mermaid blocks parse with mermaid 11.17.2 (2026-12-14); a visual look on GitHub is optional |
+| 36 | Closed | MIT LICENSE (`057008b`) |
+| 37, 38 | Superseded (DEC-100) | The owner records the demo video |
+| Backup schedule | **Open, owner by hand** | Recommendation given 2026-12-14 (DEPLOYMENT §10) |
+
 ---
 
 ## Finish Mode State
 
 > Maintained by Claude Code in Finish Mode (started 2026-12-11, plan in `docs/FINISH_PLAN.md`). Read this first when resuming. Rules: CLAUDE.md §10 (research integrity), DEC-074. Tick a box only when there is evidence (commit, report, URL or test).
 
-**Current phase:** F2 done provisionally and F3 done except the human spot-check (2026-12-12). Next: F4 deployment (needs the human's dashboard logins), then F6 without the study launch, then the freeze tag (DEC-089). Order from here: F2 (provisional) → F3 → F4 → F6 without the study launch → freeze tag → Groq batch + the rest of F5 → study launch → F7 → F8 → F9.
+**Current phase (reconciled 2026-12-14, DEC-100):** F1, F3, F5 and F6 done; F2 done provisionally (no Groq confirmation); F4 done except two owner-run items (quota-message check, backup schedule); F8 done; F9 in progress. **No user study** (owner decision, DEC-100): the study launch, F7, the ethics request, recruitment and the DEC-089 Groq gate are dropped; the study kit stays as "prepared, not executed". Groq stays partial and F5 is closed. Second subject (LIM-045) and mobile Lighthouse (LIM-057) are documented limits; the owner records the demo video. Order from here: owner's two F4 items → F9 → v1.0 tag (owner).
 
 ### F5 — Evaluation matrix (local, qwen2.5:3b) — state 2026-12-13
 - [x] Harness, configs, queue committed and frozen: tag `eval-freeze` = `c452037` (CI green)
@@ -273,10 +300,10 @@
 - [x] BASELINE on qwen2.5:3b (30 items, flags off) — `20261211-tp-baseline-qwen25`
 - [x] Classifier flags pre-screened on qwen2.5:3b (classifier-only, deviation DEC-087): shortlist, trim, shortlist + cache order pass; history compaction fails — `20261211-pre-qwen25-*`
 - [x] Offline decisions on the qwen2.5:3b baseline (`20261212-off-qwen25-*`, `c4d8b68`): skip accepted, intent budget rejected, prompt sizes recorded; history compaction rejected on its pre-screen
-- [ ] Provider prompt caching: docs say automatic for gpt-oss-120b (checked 2026-12-11); claim a saving only if `cached_tokens` show it (the partial run shows some; the batch decides)
+- [—] Provider prompt caching: not measured as a reading (the Groq batch that would have shown `cached_tokens` stopped partial; DEC-100). No saving is claimed.
 - [x] FINAL provisional configuration on qwen2.5:3b (30 items), compared with the qwen2.5:3b baseline: attempt 1 `20261212-tp-final-qwen25` (with cache order, kept), attempt 2 `20261212-tp-final2-qwen25` (shortlist, skip, trim; `testset.v1.jsonl`): acc@1 +25.9 pp, PHR +0.0 pp, input tokens/turn -50.3% (from the report)
 - [x] Summary report (`evaluation/reports/20261212-token-optimisation/summary.md`) marked provisional; provisional defaults in `.env.example`, `config.py` (`b20f468`) and ARCHITECTURE §3
-- [ ] Groq confirmation in the batch after the freeze (see "Freeze and Groq batch" below)
+- [—] Groq confirmation: not available. The Groq F2 final ran (30/30, `20261214-tp-groq-f2-final`) but the Groq F2 baseline (flags off) was not run, so there is no Groq before/after; the flags stay accepted provisionally on qwen2.5:3b only (DEC-100, listed under "Readings we do not have" in the results pack)
 
 **Superseded in part by DEC-089 (2026-12-12):** Groq now runs only in the batch after the freeze. **Earlier F2 plan agreed 2026-12-11 (DEC-087):** real Groq tokens about 310K (baseline) + 0-200K (final) = 2 to 2.5 days of the free tier's 200K/day. Local model for dry runs and pre-screens: qwen2.5:3b (fastest usable on the GTX 1650: 6/8 concept accuracy@1 on the 10-item check, about 43 s per answered turn, `20261211-tp-ollama-*`). qwen3:4b cannot switch thinking off (61 s for a short reply, reasoning leaks into the answer). No `llm_smoke` or other real call after routine commits; Gemini only for fallback, judging and embeddings.
 
@@ -287,64 +314,67 @@
 - [x] Graph edges judged (111: 102 necessary, 9 borderline, 0 not necessary); proposals P1-P6 in `docs/review/graph_proposals.md`, **none applied**; item 32 settled (removals stand)
 - [x] 2 new practice questions for each of the 20 study-form concepts (40, listed in `ai_review.ai_written`; bank now 592)
 - [x] Independent LLM annotation of 85 items, kappa, adjudication, `testset.v1.jsonl` kept — `evaluation/reports/20261212-gold-label-check/` (kappa concepts 0.927, prerequisites 0.662 overall / 0.566 on the 27; 17 adjudicated, 4 labels updated; ts-043 text fixed)
-- [ ] `docs/review/HUMAN_SPOTCHECK.md` generated (seed 2026) — **waiting for the team** to complete it; then apply (`reviewed: true` only on ticked items) and fill CONTENT_REVIEW §6
+- [x] `docs/review/HUMAN_SPOTCHECK.md` generated (seed 2026, `d33bf14`). Superseded by the owner's sign-off (DEC-094, `c9f3b5e`): all 69 notes `reviewed: true` on the owner's statement that the team checked everything; the per-item sheet was not filled in, so no agreement rates exist (reported as "AI-reviewed, then signed off by the team without a recorded per-item check")
 - [x] `docs/CONTENT_REVIEW.md` (§6 pending the spot-check)
 - [x] Validators pass (content strict, graph, 138/138 snippets, 85/85 code-output answers); local Neo4j, Postgres and vectors (fake + nomic-embed-text spaces) re-seeded; backend suite: see Session 24
 
 ### F4 — Deployment
-- [ ] Pre-flight (CI green, env check, `db push --dry-run`) and schema pushed
-- [ ] Production data seeded (reviewed content, production embeddings)
-- [ ] API live on Render; `/health/deep` ok; Ollama shown as unavailable, no crash
-- [ ] Web live on Vercel (`main` only)
-- [ ] Supabase auth URLs, Google OAuth, custom SMTP, branded emails, `ALLOWED_ORIGINS`
-- [ ] First admin promoted
-- [ ] Keep-alive run green
-- [ ] Live verification (smoke, manual checklist, outside sign-up, reset, Google, quota, tutor, quiz, dashboard, Lighthouse)
-- [ ] Live URLs recorded; backup schedule per DEPLOYMENT §10
+Evidence: "F4 deployment log (2026-12-13)" below; commits `bc36da2`, `3a9b310`, `8584ea2`, `8e846ac`.
+- [x] Pre-flight (CI green on `c9f3b5e`, env check, `db push --dry-run` listed the 17 migrations) and schema pushed
+- [x] Production data seeded (69 concepts, 690 chunks, 592 questions; 690/690 vectors with `gemini-embedding-001`)
+- [x] API live on Render; `/health` and `/health/deep` ok
+- [x] Web live on Vercel
+- [x] Supabase auth URLs (BUG-077 fix), Google OAuth, outside-address e-mail, `ALLOWED_ORIGINS` = Vercel origin only (owner-confirmed 2026-12-13)
+- [x] First admin promoted (`promote_admin.py --allow-remote`)
+- [x] Keep-alive run green (run 49069992338)
+- [~] Live verification: `prod_smoke.py` public checks 6/6; sign-up, reset, Google, tutor, quiz, dashboard, Knowledge Map, moderation owner-confirmed; Lighthouse reports in `docs/lighthouse/` (mobile performance below target: LIM-057). **Open, owner by hand:** quota-message check (steps given 2026-12-14)
+- [~] Live URLs recorded (README: web `cognexa-one.vercel.app`, API `cognexa-api-v4gm.onrender.com`). **Open, owner by hand:** backup schedule (recommendation given 2026-12-14, DEPLOYMENT §10)
 
 ### F5 — Real-model evaluation
-- [ ] Pre-flight; configs in `evaluation/configs/` committed before any run
-- [ ] Retrieval-only RO-1, RO-2, RO-3
-- [ ] G-0, G-1, G-2 on each available generator (Groq in the batch after the freeze, DEC-089)
-- [ ] Ablations G-3, G-4, G-5 (qwen2.5:3b per DEC-089 point 7; Groq only after the study, if the quota allows)
-- [ ] Classifier comparison per provider
-- [ ] G-1 and G-2 repeated three times
-- [ ] Injection suite, short-answer grading agreement, Phase 6 smoke on real models
-- [ ] Off-topic refusal accuracy measured per run, with the BUG-066 override counts (`on_topic_override`, and on off-topic items): the override can let a truly off-topic question through, so the evaluation report must state this rule and its counts
-- [ ] Every condition uses the evaluation learner rule (DEC-085: new student, fixed reply "I'm not sure." to a quick check, continuation answer scored); diagnostic rate reported per run
-- [ ] `evaluation/stats.py` (paired tests, CIs, Holm)
-- [ ] Report generated from `results.json`, figures, threats to validity, `LATEST.md`
-- [ ] Fake-offline report labelled as a pipeline check; docs point to the real report
+**F5 closed 2026-12-14 (DEC-100).** Evidence: local report `evaluation/reports/20261213-final/` (`138ef85`), providers report `evaluation/reports/20261214-providers/` (`6acf81c`, `ee5e16d`).
+- [x] Pre-flight; configs committed and frozen before any run (tag `eval-freeze` = `c452037`; Gemini and extra plans committed before their calls: `795354b`, `0a03339`, `8398e16`)
+- [x] Retrieval-only RO-1, RO-2, RO-3 (85/85 each, `20261213-ro{1,2,3}`)
+- [x] G-0, G-1, G-2 on qwen2.5:3b (85) and Gemini 3.6 flash (85); Groq partial only (G-2 7/55, G-1 0/55, G-0 3/55), labelled "not part of any comparison"
+- [x] Ablations G-3, G-4, G-5 on the 50-item subset, qwen2.5:3b and Gemini
+- [x] Classifier comparison: RO-1/2/3 (local) and G-3 hybrid classifier on both providers; not on Groq
+- [x] G-1 and G-2 repeats on the 27 headline items, local only (no Gemini repeats; listed as a missing reading)
+- [~] Injection suite (15 attacks) and short-answer grading agreement (138 items, kappa 0.971) run locally only; `phase6_smoke.py` was not run separately on real models (the G-2 matrix runs exercise the same pipeline)
+- [x] Off-topic decline and `on_topic_override` counts reported per run (local report and providers report)
+- [x] Evaluation learner rule (DEC-085) in every condition; diagnostic rate per run
+- [x] `evaluation/stats.py` (Wilcoxon, rank-biserial r, bootstrap CI, Holm)
+- [x] Reports generated from `results.json` with figures, threats to validity and `LATEST.md`
+- [x] Fake-offline report labelled as a pipeline check (docs/EVALUATION.md "Offline retrieval-only run, no keys (pipeline check)")
 
 ### F6 — Remaining tasks, study kit and launch
-- [ ] LICENSE added and README updated
-- [ ] Admin content edits exportable back to git
-- [ ] Mermaid diagrams render on GitHub
-- [ ] Mobile Lighthouse raised or recorded
-- [ ] LIM-045 (second subject) done or documented as future work
-- [ ] Other open items assigned to F6 below
-- [ ] Study kit in `docs/study/`, analysis plan pre-registered before any data, dry run, notebook checked on a synthetic fixture under `tests/`
-- [ ] Ethics request drafted if the university needs one
-- [ ] README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT current; demo video regenerated
-- [ ] Final verification, Traceability Matrix
-- [ ] Live app in study mode, recruitment message sent to the team: only after the Groq batch (DEC-089)
+- [x] LICENSE (MIT) added and README "Licence" section — `057008b`
+- [x] Admin content edits exportable back to git (`app/content/export.py`, `scripts/export_admin_content.py`, `tests/test_export_admin_content.py`, docs/CONTENT_EXPORT.md) — `057008b`
+- [x] Mermaid diagrams: all 9 blocks (ARCHITECTURE 7, ADDING_A_SUBJECT 1, README 1) parse with mermaid 11.17.2's own parser (2026-12-14; a deliberately broken block fails the same check). A visual look on GitHub stays optional (Human Action 35)
+- [x] Mobile Lighthouse recorded as a known limit, no more work (LIM-057, DEC-100); reports in `docs/lighthouse/`
+- [x] LIM-045 (second subject) documented as future work, no build (DEC-100); how-to in docs/ADDING_A_SUBJECT.md
+- [x] Other open items: reconciled in F9 (Human Action Needed table)
+- [x] Study kit in `docs/study/` with the analysis plan written before any data (`057008b`), analysis code checked on a synthetic fixture (`tests/test_study_stats.py`, `tests/fixtures/study_export_SYNTHETIC.csv`). **Prepared, not executed:** no dry run with accounts and no participants (DEC-100)
+- [—] Ethics request: dropped (no study, DEC-100); `docs/study/ETHICS_NOTE.md` kept with the kit
+- [~] README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT refreshed in `057008b` / `138ef85` / `8584ea2`; updated again in F9 for the Gemini results and the no-study decision. Demo video: the owner records it (DEC-100), not regenerated
+- [ ] Final verification, Traceability Matrix: in F9
+- [—] Live app in study mode, recruitment: dropped (no study, DEC-100)
 
 ### Freeze and Groq batch (DEC-089, after F6 without the study launch)
-- [ ] F3, F4 and F6 (all but the study launch) done; full verification green; CI green
-- [ ] Provisional F2 flags on by default; F5 configs in `evaluation/configs/` committed before any run
-- [ ] Freeze: the human tags the commit (Claude prints the command; Claude never tags, CLAUDE.md §9)
-- [ ] Groq batch on the tagged version, in this order: F2 baseline (flags off, 30 items) → F2 final (provisional flags, 30 items) → F5 G-2 (85 items; replays the 30 F2-final items if every prompt matches) → G-1 (85) → G-0 (85)
-- [ ] **Groq batch, final order (2026-12-14, changed before any Groq call; harness only, ids, seed and configs unchanged; recorded in `evaluation/reports/20261214-groq-plan.json`):** option (b) via `scripts/groq_batch.py`: (1) F2 final, 30 items, (2) G-2, 55, (3) G-1, 55, (4) G-0, 55, (5) F2 baseline, flags off, 30 items, last, optional confirmation. Why: the core results come first and the F2-final calls replay into G-2. Estimates (K tokens): steps 1-4 about 898 without replay, about 737 if the 23 shared items replay (about 4.5 / 3.7 days at 200K a day; 4.1 days with 10% retries); step 5 about 291 (about 1.5 days). A daily limit stops the run cleanly (no `--wait-daily`); one pass per day.
-- [ ] **Groq batch, day 1 (2026-12-14), partial.** Step 1 F2 final: 30/30 complete, 0 failed, 167,027 real tokens (about 5.6K per item; estimate was 7K). Step 2 G-2: 7/55 (43,734 real + 7,398 replayed tokens); stopped by Groq's tokens-per-day limit (200,000; used 197,483 when ts-030 was refused). The queue then tried G-1 (0 done) and G-0, where 3 small items fitted under the limit (3/55, 3,277 tokens; order of G-0 items is the seeded set order, not a selection). 1 refused attempt each on G-2 (ts-030) and G-0, both daily-limit 429s, recorded in the raw files; no timeouts, no code failure. Our provider-reported token sum for the day is 214,038 against Groq's 200K counter (the two count differently; Groq's counter is the binding one). Progress of core steps 1-4: 40 of 195 items. Resume: same supervisor command tomorrow, after the quota refills. Step 5 (F2 baseline) not started.
-- [ ] **Gemini batch (planned 2026-12-14, harness only; no generation call yet).** provider gemini, model `gemini-3.6-flash` (stable on Google's models page; the owner's key lists both gemini-3.6-flash and gemini-3.5-flash), same 55 ids and seed 2026, configs `gemini-g2`, `gemini-g1`, `gemini-g0` (queue stage 5, order G-2, G-1, G-0), plan `evaluation/reports/20261214-gemini-plan.json`. Price used: $0.75 input / $3.75 output per 1M tokens (Standard, paid, promotional until 2026-12-31; https://aistudio.google.com/docs/pricing, read 2026-12-14), Rs 92.4 per dollar. Hard cap Rs 250 (`evaluation/cost_cap.py`, `partial: spending cap`). Estimate: about Rs 90 without a thinking margin, about Rs 218 with it. Waiting for the owner's go-ahead. Groq batch stopped on day 1, no more Groq work unless asked.
-- [ ] **Gemini dry run and decision_1 (2026-12-14, before the full run).** 3-item G-2 dry run (ts-023..025) with the model's default thinking: all 3 answer calls ended at 896/900 output tokens with 850-861 thinking tokens and 35-46 visible tokens (answers truncated at about 170 characters); classifier and controller finished but spent 70-90% of output on thinking; cost Rs 2.74. Decision: Gemini thinking level `minimal` (checked on the key: 0 thinking tokens; `low` gave 189) as a provider parameter (`generator.thinking_level`, `Settings.gemini_thinking_level`, unset by default so production is unchanged). No token limit, prompt or flag changed. Dry-run items excluded from results (`evaluation/reports/20261214-gemini-g2-dry-default-thinking/NOTE.md`). Also added `eval_queue.py --stage N --status --watch` (shows spend against the cap).
+**Closed 2026-12-14 (DEC-100):** Groq stays partial; the study gate is dropped. Kept below as the record.
+- [x] F3 and F6 done; full verification and CI green before the freeze (`c452037`)
+- [x] Provisional F2 flags on by default (`b20f468`); F5 configs committed before any run
+- [x] Freeze: tag `eval-freeze` = `c452037` (created by the human)
+- [—] Groq batch on the tagged version: started, stopped by the owner after day 1 (partial, below)
+- [x] **Groq batch, final order (2026-12-14, changed before any Groq call; harness only, ids, seed and configs unchanged; recorded in `evaluation/reports/20261214-groq-plan.json`):** option (b) via `scripts/groq_batch.py`: (1) F2 final, 30 items, (2) G-2, 55, (3) G-1, 55, (4) G-0, 55, (5) F2 baseline, flags off, 30 items, last, optional confirmation. Why: the core results come first and the F2-final calls replay into G-2. Estimates (K tokens): steps 1-4 about 898 without replay, about 737 if the 23 shared items replay (about 4.5 / 3.7 days at 200K a day; 4.1 days with 10% retries); step 5 about 291 (about 1.5 days). A daily limit stops the run cleanly (no `--wait-daily`); one pass per day.
+- [x] **Groq batch, day 1 (2026-12-14), partial.** Step 1 F2 final: 30/30 complete, 0 failed, 167,027 real tokens (about 5.6K per item; estimate was 7K). Step 2 G-2: 7/55 (43,734 real + 7,398 replayed tokens); stopped by Groq's tokens-per-day limit (200,000; used 197,483 when ts-030 was refused). The queue then tried G-1 (0 done) and G-0, where 3 small items fitted under the limit (3/55, 3,277 tokens; order of G-0 items is the seeded set order, not a selection). 1 refused attempt each on G-2 (ts-030) and G-0, both daily-limit 429s, recorded in the raw files; no timeouts, no code failure. Our provider-reported token sum for the day is 214,038 against Groq's 200K counter (the two count differently; Groq's counter is the binding one). Progress of core steps 1-4: 40 of 195 items. Not resumed: the owner stopped the batch (no more Groq work unless asked; DEC-100 keeps it partial). Step 5 (F2 baseline) not started.
+- [x] **Gemini batch (planned 2026-12-14, harness only; no generation call yet).** provider gemini, model `gemini-3.6-flash` (stable on Google's models page; the owner's key lists both gemini-3.6-flash and gemini-3.5-flash), same 55 ids and seed 2026, configs `gemini-g2`, `gemini-g1`, `gemini-g0` (queue stage 5, order G-2, G-1, G-0), plan `evaluation/reports/20261214-gemini-plan.json`. Price used: $0.75 input / $3.75 output per 1M tokens (Standard, paid, promotional until 2026-12-31; https://aistudio.google.com/docs/pricing, read 2026-12-14), Rs 92.4 per dollar. Hard cap Rs 250 (`evaluation/cost_cap.py`, `partial: spending cap`). Estimate: about Rs 90 without a thinking margin, about Rs 218 with it. Run after the owner's go-ahead (below). Groq batch stopped on day 1, no more Groq work unless asked.
+- [x] **Gemini dry run and decision_1 (2026-12-14, before the full run).** 3-item G-2 dry run (ts-023..025) with the model's default thinking: all 3 answer calls ended at 896/900 output tokens with 850-861 thinking tokens and 35-46 visible tokens (answers truncated at about 170 characters); classifier and controller finished but spent 70-90% of output on thinking; cost Rs 2.74. Decision: Gemini thinking level `minimal` (checked on the key: 0 thinking tokens; `low` gave 189) as a provider parameter (`generator.thinking_level`, `Settings.gemini_thinking_level`, unset by default so production is unchanged). No token limit, prompt or flag changed. Dry-run items excluded from results (`evaluation/reports/20261214-gemini-g2-dry-default-thinking/NOTE.md`). Also added `eval_queue.py --stage N --status --watch` (shows spend against the cap).
 - [x] **Gemini batch finished (2026-12-14).** `gemini-3.6-flash`, thinking `minimal` (decision_1), G-2, G-1, G-0 on the 55 ids (seed 2026): all three 55/55 complete, 0 failed attempts, 0 timeouts; estimated cost Rs 69 of the Rs 250 cap (G-2 Rs 31.7, G-1 Rs 19.3, G-0 Rs 15.3; price and exchange rate in the plan file; dry runs included in the spend). Answers that used the whole 900-token limit: G-0 19, G-2 3 (headline: 5 and 2), G-1 1 (limit unchanged; retrieval metrics unaffected; reported as a threat). Cross-provider report `evaluation/provider_report.py` -> `evaluation/reports/20261214-providers/`, `docs/research/PART2_RESULTS_PACK.md`, providers block in `evaluation/reports/LATEST.md`. Groq stays partial (F2 final 30/30, G-2 7/55, G-0 3/55, G-1 0/55), labelled not part of any comparison; the optional Groq F2 baseline was not run. No more Groq work unless asked.
-- [ ] **Extra Gemini batch planned (2026-12-14, no call yet; waiting for the owner's go-ahead).** Plan `evaluation/reports/20261214-gemini-extra-plan.json`, queue stage 6, cap Rs 180 (group `-gx-`) on top of the Rs 69 already spent. Steps: (1) G-2/G-1/G-0 on the 30 ids not in the 55 (`gemini_rest30`, complement, no selection), est. Rs 33; (2) judge with gemini-3.8-flash (thinking minimal, embeddings local nomic-embed-text), headline 27 first (est. Rs 49), all 85 about Rs 148; (3) SUPPLEMENTARY answer limit 2000 on the 27 headline items, est. Rs 31; (4) G-3/G-4/G-5 on ablation50, est. Rs 87, only if budget remains. Proposed order: 1, judge headline, 3, rest of judging until the cap, 4. Harness changes: judge script gains run groups, replay, timeout guard, per-call token log (`evaluation/call_log.py`), cap and thinking level; `answer_max_tokens` config key (supplementary runs only). Error analysis done with no calls (`evaluation/error_analysis.py`, `evaluation/reports/20261214-error-analysis/`): G-2 worse than G-1 on acc@1 in 8 of 85 local items (5 prerequisite ranked first, 3 other classifier choice) and 4 of 55 Gemini items (all 4 prerequisite ranked first, the asked concept at rank 2 or 3).
+- [x] **Extra Gemini batch planned (2026-12-14; run after the owner's go-ahead, below).** Plan `evaluation/reports/20261214-gemini-extra-plan.json`, queue stage 6, cap Rs 180 (group `-gx-`) on top of the Rs 69 already spent. Steps: (1) G-2/G-1/G-0 on the 30 ids not in the 55 (`gemini_rest30`, complement, no selection), est. Rs 33; (2) judge with gemini-3.8-flash (thinking minimal, embeddings local nomic-embed-text), headline 27 first (est. Rs 49), all 85 about Rs 148; (3) SUPPLEMENTARY answer limit 2000 on the 27 headline items, est. Rs 31; (4) G-3/G-4/G-5 on ablation50, est. Rs 87, only if budget remains. Proposed order: 1, judge headline, 3, rest of judging until the cap, 4. Harness changes: judge script gains run groups, replay, timeout guard, per-call token log (`evaluation/call_log.py`), cap and thinking level; `answer_max_tokens` config key (supplementary runs only). Error analysis done with no calls (`evaluation/error_analysis.py`, `evaluation/reports/20261214-error-analysis/`): G-2 worse than G-1 on acc@1 in 8 of 85 local items (5 prerequisite ranked first, 3 other classifier choice) and 4 of 55 Gemini items (all 4 prerequisite ranked first, the asked concept at rank 2 or 3).
 - [x] **Extra Gemini batch run (2026-12-14), Rs 130.59 of the Rs 180 cap.** (1) extension to the other 30 items: G-2/G-1/G-0 30/30 each, 0 failed, Rs 34.48; Gemini now covers all 85. (2) judging with gemini-3.8-flash: FAILED, no score (BUG-081, Rs 0); re-run configs `gx-judge2-*` (thinking low) wait for the owner, about Rs 49 left. (3) SUPPLEMENTARY answer limit 2000 on the 27 headline items: 27/27 each, Rs 30.28; answers at the limit 5/0/2 (G-0/G-1/G-2) at 900 vs 0/0/0 at 2000; acc@1, acc@3 and PHR identical to the main runs, no conclusion changes. (4) G-3/G-4/G-5 on ablation50: 50/50 each, Rs 65.83. Error analysis (no calls) rerun on all 85: G-2 worse than G-1 on acc@1 in 8 local items (5 prerequisite first, 3 other choice) and 5 Gemini items (4 prerequisite first, 1 other choice). Paired statistics on all 85 for Gemini added as their own Holm family; reports regenerated by `evaluation/provider_report.py` (new sections module `evaluation/provider_extra.py`).
 - [x] **Gemini judge re-run (2026-12-14, decision_2, thinking low, cap Rs 150 for judging on top of the Rs 180).** 2-answer check `20261214-gx-jcheck` (G-1 and G-2, `require_all_scores`): every score real, Rs 1.13. `20261214-gx-judge2-h27` 81/81 records complete, Rs 33.12; `20261214-gx-judge2-rest` 174/174 complete, Rs 67.83; judging re-run Rs 100.94 of Rs 150. Unscorable: gemini-3.8-flash 8 of 680 scores (1.2%; all faithfulness, G-2) vs llama3.2:3b 75 of 680 (11.0%), answer relevancy 68/255 (26.7%) locally vs 0/255. Judged G-2 minus G-1 on Gemini (85 items, Holm over 3 metrics): faithfulness -0.005 [-0.031, +0.021] p(Holm) 1.0; answer relevancy -0.027 [-0.044, -0.012], r -0.37, p 0.0029, p(Holm) 0.0087; answer correctness +0.005 [-0.015, +0.027] p(Holm) 1.0. Local judge: no metric significant. Direction local vs Gemini: same on all three. The failed minimal runs (BUG-081) stay on record, excluded. Total Gemini spend for all work: Rs 301.67 ($3.265, estimated from provider tokens; main Rs 69.01, extra batch Rs 131.72 incl. the check, judging re-run Rs 100.94).
-- [ ] F2 acceptance on Groq: if the final is > 2 points below the baseline on accuracy@1 or prerequisite hit rate, switch the riskiest flag off in the run config (reasoning effort first), re-run only the affected calls, report every attempt, then correct the defaults
-- [ ] The rest of F5 without Groq (retrieval-only, Gemini and qwen2.5:3b generator runs, injection suite, grading agreement, and the ablations and repeats on qwen2.5:3b, DEC-089 point 7); it may run while the batch waits for its daily limit
-- [ ] Batch finished → F6's study launch (live app in study mode, recruitment message)
+- [—] F2 acceptance on Groq (not possible: no Groq baseline; DEC-100): if the final is > 2 points below the baseline on accuracy@1 or prerequisite hit rate, switch the riskiest flag off in the run config (reasoning effort first), re-run only the affected calls, report every attempt, then correct the defaults
+- [x] The rest of F5 without Groq (done: see the F5 section) (retrieval-only, Gemini and qwen2.5:3b generator runs, injection suite, grading agreement, and the ablations and repeats on qwen2.5:3b, DEC-089 point 7); it may run while the batch waits for its daily limit
+- [—] Study launch after the batch: dropped (no user study, DEC-100)
 
 **Groq batch estimate (2026-12-12, gpt-oss-120b free tier: 200K tokens/day, 8K/min, 1K requests/day).** Per-item figures come from the partial run `20261211-tp-baseline-groq` (10 items, 34 calls): classifier 5.0K in + 0.34K out, controller 0.8K + 0.21K (about 1.3 calls per item), answer 3.3K + 0.8K; 9.7K real tokens per item, range 9.3K-12.1K.
 
@@ -361,33 +391,34 @@
 At about 190K usable tokens a day this is **about 8 days** of continuous running (9 days, about 1.7M, if the F5 harness's G-2 prompts do not replay the F2 final's calls). Requests per day (about 3 per GraphRAG item) and tokens per minute are not the limit; tokens per day are. Gemini judging and embeddings use Gemini's own free quota, not Groq's; check Gemini's current limits before the batch. Not in the batch: G-3, G-4, G-5 and the repeats of G-1 and G-2 would need about 3.7M more Groq tokens (about 19 days), hence DEC-089 point 7.
 
 ### F7 — User-study analysis (after the study ends)
-- [ ] Anonymised export in `evaluation/study/<date>/raw/`
-- [ ] Notebook run; README with real n, dropouts, tests, effect size, baseline equivalence
+**Dropped (DEC-100): no user study was run; n = 0.** No export, no analysis. Future work; the kit and the pre-registered plan remain in `docs/study/`.
+- [—] Anonymised export in `evaluation/study/<date>/raw/`
+- [—] Notebook run; README with real n, dropouts, tests, effect size, baseline equivalence
 
 ### F8 — Results pack for paper Part 2
-- [ ] `docs/research/PART2_RESULTS_PACK.md` (findings with raw-file links, tables, model ids, changes, limitations)
-- [ ] Figures in `docs/research/figures/` at 300 dpi
-- [ ] Missing readings listed with reasons
+- [x] `docs/research/PART2_RESULTS_PACK.md`, generated by `evaluation/provider_report.py` (`6acf81c`, `ee5e16d`)
+- [x] Figures in `docs/research/figures/` at 300 dpi, drawn by `evaluation/research_figures.py` from `results.json` only (6 figures; test checks the 300 dpi PNG header)
+- [x] Missing readings listed with reasons (pack section "Readings we do not have", counts read from results)
 
 ### F9 — Final audit and handover
-- [ ] Completion checklist evidenced item by item
-- [ ] Traceability Matrix final; every LIM-* closed or explained; Human Action Needed cleared
-- [ ] Full suites, e2e, CI green; no TODO/placeholder/hardcoded model ids; secrets scan of history
-- [ ] Live check
-- [ ] Research numbers traced to raw files and manifests
-- [ ] `docs/HANDOVER.md`
-- [ ] CLAUDE.md and README final; tag commands given
+- [x] Completion checklist evidenced item by item (below, 2026-12-14)
+- [x] Traceability Matrix final (§2); every LIM-* closed or explained (§9 "F9 reconciliation"); Human Action Needed reconciled (Autopilot State, "F9 reconciliation"); two owner-run items stay open (quota check, backup schedule)
+- [x] Backend suite, ruff (CI's exact commands), mypy green on the final commit; e2e and frontend run in CI (no frontend change in F8/F9); CI green after each push. No TODO/FIXME/placeholder or hard-coded model id in `apps/` (grep, 2026-12-14). Secret scan of the whole history (3,015 blobs: API keys, tokens, JWTs, private keys, DB URLs with passwords, `.env` files): no secret; the only hits are CI's throwaway service-container passwords, which match neither the production nor the dev env file
+- [x] Live check (2026-12-14): API `/health` 200 (27.5 s cold start), `/health/deep` Postgres + Neo4j ok, web 200; `prod_smoke.py` 6/6 public checks PASS (69 concepts, 127 edges; signed-in check skipped, no smoke account)
+- [x] Research numbers traced: `matrix_report.py` and `error_analysis.py` regenerated from the raw files reproduce the committed reports byte for byte; `provider_report.py` regenerates the providers report, the pack and the figures; claims in README, EVALUATION, DEMO_SCRIPT, ARCHITECTURE, §13 and §15 checked against them (fake-mode numbers in §13.1 and the old §15.2 relabelled or removed)
+- [x] `docs/HANDOVER.md`
+- [x] README final (live URLs, no-study status, results pack, handover link); CLAUDE.md unchanged (still accurate); v1.0 tag command given to the owner (Claude never tags)
 
 ### The project is complete when
-- [ ] Ollama works as a selectable provider beside Groq and Gemini, locally, with the admin toggle.
-- [ ] Token optimisations are in, each measured before and after on real models.
-- [ ] All notes, questions, graph edges and gold labels are AI-reviewed, fixed and recorded, and the human spot-check is done.
-- [ ] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users, and the live smoke test passes.
-- [ ] Every research reading in F5 exists from real runs, with raw logs, manifests, statistics and figures.
-- [ ] The user study has run with real participants and is analysed, or its real status and n are documented.
-- [ ] Every LIM-* item and every "Human Action Needed" item is closed or documented with a reason.
-- [ ] LICENSE added; README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT, CONTENT_REVIEW and HANDOVER docs are current.
-- [ ] CI is green, the results pack for Part 2 exists, and v1.0 is tagged.
+- [x] Ollama works as a selectable provider beside Groq and Gemini, locally, with the admin toggle (F1: `c271826`, `e83e6f2`, `8765350`).
+- [~] Token optimisations are in, measured before and after on a real local model (qwen2.5:3b, 30 items); no hosted-model before/after (Groq F2 baseline not run, DEC-100).
+- [x] All notes, questions, graph edges and gold labels are AI-reviewed, fixed and recorded; the human check is the team's sign-off without a per-item record (DEC-094).
+- [~] The app is live on Vercel + Render + Supabase + AuraDB, with email and Google sign-in working for outside users (owner-confirmed); the live smoke test's public checks pass 6/6 (signed-in part checked by hand). Open: quota-message check (owner).
+- [x] Every F5 reading that was run comes from real runs, with raw logs, manifests, statistics and figures; the ones that were not run are listed in the results pack ("Readings we do not have").
+- [x] The user study's real status and n are documented: not run, n = 0 (DEC-100, LIM-058).
+- [x] Every LIM-* item and every "Human Action Needed" item is closed or documented with a reason (F9 reconciliation tables).
+- [x] LICENSE added; README, ARCHITECTURE, DEPLOYMENT, EVALUATION, DEMO_SCRIPT, CONTENT_REVIEW and HANDOVER docs are current.
+- [~] CI is green and the results pack for Part 2 exists; **v1.0 is tagged by the owner** (command given 2026-12-14).
 
 ### Environment (checked 2026-12-11)
 
@@ -507,7 +538,7 @@ Notes for F1 to verify against the installed version: Ollama's default context i
 | Repository | https://github.com/iammayankbhatt/Cognexa |
 | Live web app | _TBD (Vercel)_ |
 | Live API | _TBD (Render)_ |
-| Current phase | Finish Mode: F1 done, F2 next (see Finish Mode State). Phases 1 to 14 and 16 complete; Phase 15 prepared (deploy runbook ready, live deploy pending the human). Remaining work is the Human Action Needed list. Workflow: single developer, `main` only (DEC-013), autopilot (DEC-019) |
+| Current phase | Finish Mode F9 (final audit and handover), 2026-12-14. Phases 1 to 16 complete; live on Vercel + Render + Supabase + AuraDB (F4). No user study (DEC-100). Open: two owner-run F4 items and the v1.0 tag (see Finish Mode State and docs/HANDOVER.md). Workflow: single developer, `main` only (DEC-013), autopilot (DEC-019) |
 | Overall status | 🟡 In progress |
 
 Status legend: 🔴 Not started · 🟡 In progress · 🟢 Done + verified · ⚠️ Done with known issues · ⏸️ Blocked
@@ -527,15 +558,15 @@ Update the **Status** and **Where in code** columns as phases complete. Examiner
 | # | Report requirement (source) | Cognexa feature | Phase | Status | Where in code / evidence |
 |---|---|---|---|---|---|
 | O1 | KG of 40–80 core concepts in Neo4j with PREREQUISITE_OF and RELATED_TO (Obj. 1) | 69-concept DSA graph, validator, seed | 2 | 🟢 | `data/subjects/dsa/concepts.yaml`, `scripts/validate_graph.py`, `scripts/seed_neo4j.py`, `apps/api/app/graph/`, `tests/test_graph_*.py` |
-| O2a | Question → concept mapping by LLM, zero-shot (Obj. 2, §1.8) | Classifier + hybrid fallback | 6 | 🟢 locally (real model: Human Action 15) | `app/tutor/classify.py`, `app/tutor/catalogue.py`, `GraphRepository.search_concepts`, `tests/test_tutor_pipeline.py` (fallback, invalid JSON, off-topic, multi-concept) |
+| O2a | Question → concept mapping by LLM, zero-shot (Obj. 2, §1.8) | Classifier + hybrid fallback | 6, F5 | 🟢 real models: concept acc@1 measured on 85 items with qwen2.5:3b and Gemini 3.6 flash (`evaluation/reports/20261213-final/`, `20261214-providers/`) | `app/tutor/classify.py`, `app/tutor/catalogue.py`, `GraphRepository.search_concepts`, `tests/test_tutor_pipeline.py` (fallback, invalid JSON, off-topic, multi-concept) |
 | O2b | Graph traversal for prerequisite + related content (Obj. 2) | Cypher traversal, personalised ranking | 6 | 🟢 | `app/tutor/traverse.py`, `GraphRepository._walk` (shortest paths), `app/tutor/gather.py`; canonical failure case `tests/test_tutor_pipeline.py::test_canonical_failure_case_brings_in_call_stack`; Neo4j/in-memory parity `tests/test_tutor_graph.py` |
-| O2c | LLM generates grounded answer from retrieved context (Obj. 2) | Answer stage + citations + SSE | 6, 7 | 🟢 locally (real model: Human Action 15/16) | `app/tutor/answer.py`, `app/tutor/pipeline.py`, `app/api/tutor.py`, `tests/test_tutor_api.py` |
+| O2c | LLM generates grounded answer from retrieved context (Obj. 2) | Answer stage + citations + SSE | 6, 7, F5 | 🟢 real models: G-2 answers from qwen2.5:3b and Gemini 3.6 flash, judged (faithfulness, relevancy, correctness) in the providers report; live tutor answered on the deployed site (owner, 2026-12-13) | `app/tutor/answer.py`, `app/tutor/pipeline.py`, `app/api/tutor.py`, `tests/test_tutor_api.py` |
 | O3a | Rule-based recommender: weak concepts → prerequisite to review (Obj. 3) | Rules R1–R5 | 9 | 🟢 | `app/recommender/engine.py`, `app/recommender/service.py`, `tests/test_recommender_{engine,api}.py` (canonical chain → call_stack), Next best step card |
 | O3b | Uses quiz performance AND questions asked (Abstract) | Mastery + concept_interest signal | 8, 9 | 🟢 weak = low mastery with attempts OR asked ≥ 3 times in 7 days (`weak_concepts`) | `app/mastery/`, `app/quiz/`, `concept_interest` (migration 12), `docs/ARCHITECTURE.md` |
-| O4 | Functional end-to-end system (Obj. 4) | Full product, deployed | 1–15 | 🟡 | Full product runs end to end locally (prod smoke 11/11 on the local stack); deployment prepared, live deploy pending (Human Action 21-27) |
-| O5a | User study: adaptive vs non-adaptive baseline (Obj. 5) | Study mode, groups, pre/post tests, export | 3, 9, 12, 14 | 🟢 built; test items isolated from practice and no AI/practice during a test (BUG-050, DEC-068); running the study = Human Action 20 | `app/study/`, `app/api/study.py`, `/app/study`, `/admin/study`, `evaluation/study_analysis.ipynb` | `data/subjects/dsa/questions/_study_sets.yaml` |
-| O5b | Comparison against plain, non-graph RAG (§1.9) | plain_rag mode + compare view + eval | 3, 6, 7, 12 | 🟢 harness + fake-mode results (real run = Human Action 18) | `evaluation/`, `/admin/evaluation`, `evaluation/reports/fake-offline-full/` | `app/tutor/plain_rag.py`, `scripts/phase6_smoke.py`, `evaluation/reports/phase6_smoke.md`, `data/subjects/dsa/eval/testset.jsonl` |
-| O5c | RAGAs reference-free metrics (§2.2 [10]) | ragas_eval.py + admin eval page | 12 | 🟡 wired through our provider layer; numbers need the real judge (Human Action 18) | `evaluation/ragas_adapter.py` |
+| O4 | Functional end-to-end system (Obj. 4) | Full product, deployed | 1–15, F4 | 🟢 live | Deployed: web https://cognexa-one.vercel.app, API https://cognexa-api-v4gm.onrender.com; `prod_smoke.py` public checks 6/6; sign-up, reset, Google, tutor, quiz, dashboard owner-confirmed (F4 deployment log); open: quota-message check by the owner |
+| O5a | User study: adaptive vs non-adaptive baseline (Obj. 5) | Study mode, groups, pre/post tests, export | 3, 9, 12, 14 | 🟡 built and tested, **not run** (owner decision, DEC-100; LIM-058): n = 0, no learning-gain evidence; kit and pre-registered plan in `docs/study/` (prepared, not executed); test items isolated from practice and no AI/practice during a test (BUG-050, DEC-068) | `app/study/`, `app/api/study.py`, `/app/study`, `/admin/study`, `evaluation/study_analysis.ipynb` | `data/subjects/dsa/questions/_study_sets.yaml` |
+| O5b | Comparison against plain, non-graph RAG (§1.9) | plain_rag mode + compare view + eval | 3, 6, 7, 12 | 🟢 real runs: G-1 (plain RAG) vs G-2 (GraphRAG) on 85 items, qwen2.5:3b and Gemini 3.6 flash, paired Wilcoxon + Holm (`evaluation/reports/20261213-final/`, `20261214-providers/`, `docs/research/PART2_RESULTS_PACK.md`); Groq partial, in no comparison | `evaluation/`, `/admin/evaluation`, `evaluation/reports/fake-offline-full/` | `app/tutor/plain_rag.py`, `scripts/phase6_smoke.py`, `evaluation/reports/phase6_smoke.md`, `data/subjects/dsa/eval/testset.jsonl` |
+| O5c | RAGAs reference-free metrics (§2.2 [10]) | ragas_eval.py + admin eval page | 12, F5 | 🟢 single-call RAGAs-style metrics (`evaluation/judge_metrics.py`) judged by llama3.2:3b (local answers) and gemini-3.8-flash (Gemini answers), all 85 items; unscorable replies counted | `evaluation/ragas_adapter.py` |
 | G1 | LLM proposes tags, human verifies against fixed schema (Gap I, §3.4) | Proposals pipeline + review queue + PDF ingestion | 11 | 🟢 locally (real tagger: Human Action 28) | `app/admin/{llm_proposals,proposals,graph_editor}.py`, `app/api/admin_{proposals,graph}.py`, `/admin/proposals`, `/admin/graph`, acceptance rate `GET /admin/proposals/stats`, `tests/test_admin_proposals_api.py`, `tests/test_ingest_split.py`, `docs/ARCHITECTURE.md` (DEC-058) |
 | G2 | Prerequisites retrieved via explicit Cypher traversal (Gap II) | Traversal stage + "Why this answer?" panel | 6, 7 | 🟢 | `app/tutor/traverse.py`, `app/tutor/trace.py`, `apps/web/src/components/tutor/{why-panel,trace-graph,trace-strip}.tsx` |
 | G3 | One graph powers both tutor and recommender (Gap III) | Shared GraphRepository | 6, 9 | 🟢 both read the same `GraphRepository` (`app/recommender/service.py::build_graph`) | `app/graph/repository.py`, `app/tutor/graph_source.py` |
@@ -548,11 +579,11 @@ Update the **Status** and **Where in code** columns as phases complete. Examiner
 | Feature | Phase | Status | Where in code |
 |---|---|---|---|
 | Local models with Ollama; admin chooses provider and model per role at runtime | F1 | 🟢 locally | `app/llm/{ollama,selection,runtime,catalog}.py`, `app/api/admin_providers.py`, `components/admin/ai-providers.tsx` |
-| Email/password + Google login, verification, reset, roles (student/reviewer/admin) | 4 | 🟢 locally (Google: live check pending) | `apps/api/app/auth/`, `apps/api/app/api/me.py`, `apps/web/src/proxy.ts`, `src/components/auth/`, `src/app/(auth)/`, `src/app/auth/callback/`, `e2e/auth.spec.ts`, `tests/test_auth_*.py` |
+| Email/password + Google login, verification, reset, roles (student/reviewer/admin) | 4, F4 | 🟢 live (email, reset and Google owner-confirmed 2026-12-13) | `apps/api/app/auth/`, `apps/api/app/api/me.py`, `apps/web/src/proxy.ts`, `src/components/auth/`, `src/app/(auth)/`, `src/app/auth/callback/`, `e2e/auth.spec.ts`, `tests/test_auth_*.py` |
 | Three themes (Neon Noir, Titanium Dark, Titanium Light) | 1, 4 | 🟢 incl. profile sync (`components/app/theme-sync.tsx`, e2e "theme follows the user") | `apps/web/src/app/globals.css`, `src/components/theme/`, `/design` route, `docs/screenshots/phase1/` |
 | Landing, How-it-works, About, Privacy, Terms pages | 4 | 🟢 | `src/app/(marketing)/`, `src/components/marketing/`, public `GET /graph` (`app/api/graph.py`), `docs/screenshots/phase4/` |
 | Onboarding + diagnostic quiz | 4, 8 | 🟢 real 10-question diagnostic seeds mastery (`e2e/quiz.spec.ts`) | `src/app/app/onboarding/`, `POST /me/onboarding-complete` |
-| LLM provider layer with fallback, retries, circuit breaker | 5 | 🟢 locally (real providers: live check pending) | `apps/api/app/llm/` (router, groq, gemini, fake, registry, pricing), `scripts/llm_smoke.py`, `tests/test_llm_router.py`, `tests/test_llm_providers.py` |
+| LLM provider layer with fallback, retries, circuit breaker | 5, F5 | 🟢 real providers: Groq, Gemini and Ollama used through the layer in the evaluation; live API runs on it | `apps/api/app/llm/` (router, groq, gemini, fake, registry, pricing), `scripts/llm_smoke.py`, `tests/test_llm_router.py`, `tests/test_llm_providers.py` |
 | Per-user quotas, rate limits, global cap, cost metering | 5 | 🟢 | `apps/api/app/usage/`, `llm_calls` table (migration 10), `GET /me/usage`, `/admin/usage`, `tests/test_usage_guard.py` (20 parallel requests, exact limits) |
 | Response / classification / embedding caching | 5, 6 | 🟢 used by the tutor (answers to first questions, query embeddings) | `apps/api/app/cache/`, `scripts/seed_postgres.py` invalidation, `tests/test_cache.py` |
 | Prompt-injection guardrails, off-topic handling | 5, 6, 13, 14 | 🟢 input cleaning, delimiter-safe templates (current question and every earlier turn, BUG-052), output checks, classifier off-topic decline (no further calls) | `apps/api/app/guardrails/`, `tests/test_guardrails.py`, `tests/test_source_hygiene.py` |
@@ -567,7 +598,7 @@ Update the **Status** and **Where in code** columns as phases complete. Examiner
 | Admin: graph editor, content/question editor, moderation, users, usage, settings | 4, 5, 11 | 🟢 overview, graph editor (cycle-safe, YAML export), proposals + ingestion, content & question editor (validation, student preview, item statistics), moderation, users (usage view, disable), usage CSV; role matrix tested on every route | `app/api/admin_*.py`, `app/admin/`, `src/app/admin/`, `src/components/admin/`, `tests/test_admin_*.py`, `e2e/admin.spec.ts` |
 | Data export + account deletion | 4 | 🟢 | `GET /me/export`, `DELETE /me` (`app/api/me.py`, `app/auth/admin.py`), settings page, `tests/test_auth_api.py` |
 | Security hardening, a11y, performance, observability, backups | 13 | 🟢 locally (real-model injection run: Human Action 30; Lighthouse on Vercel: 31) | `tests/test_route_auth.py`, `tests/test_admin_roles.py`, `tests/test_query_hygiene.py`, `tests/test_prompt_injection.py`, `tests/test_ratelimit.py`, `app/core/ratelimit.py`, `src/lib/security-headers.ts`, `scripts/check-bundle-secrets.mjs`, `scripts/backup.py`, `e2e/{a11y,security,journey}.spec.ts`, CI `e2e` job |
-| Free-tier deployment + keep-alive | 15 | 🟡 | Prepared and verified locally (image, Blueprint, runbook, smoke test, keep-alive); live deploy is Human Action 21-27 |
+| Free-tier deployment + keep-alive | 15, F4 | 🟢 live | Vercel + Render + Supabase + AuraDB live (F4 deployment log, `bc36da2`); keep-alive run green; backup schedule: owner by hand (DEPLOYMENT §10) |
 | Database schema + RLS (23 tables), migrations runnable on Supabase and plain Postgres | 2, 4 | 🟢 locally; all 9 migrations also apply on the Supabase local stack (Postgres 17) | `supabase/migrations/`, `supabase/shim/auth_shim.sql`, `scripts/migrate.py`, `tests/test_db_migrations.py` |
 
 ---
@@ -632,7 +663,7 @@ Key flows (details in docs/ARCHITECTURE.md once written):
 | 12 | Evaluation + user study | 🟢 (fake-mode numbers; real run = Human Action 18) | 2026-11-20 | 2026-11-20 | `5a31418` `feat(phase-12)` | | GitHub Actions green (run 44694456973). Verified locally: backend 400 passed (after updating one Phase 8 test to the new study gating), web 188 unit, Playwright 34/34; fake-mode full evaluation committed. |
 | 13 | Hardening | 🟢 locally (real-model injection run: Human Action 30) | 2026-11-20 | 2026-11-20 | `feat(phase-13)` (hash in git log) | | Verified locally: backend 501 tests (full run 499 passed; the 2 failures, stale edge counts after BUG-042 and a backup.py false positive, fixed and their files re-run green); ruff, format, mypy clean; web lint, typecheck, 210 unit, build, bundle scan; Playwright 51/51 (all specs, chromium); npm audit 0, pip-audit 0; axe 0 serious/critical on 27 pages x 3 themes; non-AI p95 on dev 11 of 13 endpoints under 300 ms; /dashboard 518 ms and /recommendations 468 ms over (LIM-042); Neo4j outage handled live. |
 | 14 | Bug hunt + fresh-eyes review | 🟢 | 2026-11-21 | 2026-11-21 | `feat(phase-14)` (hash in git log) | | Fresh-eyes subagent review (13 findings, all fixed) + exploratory probes: BUG-047 to BUG-058 (2 S2, 7 S3, 3 S4). OpenAPI → TypeScript contract with CI staleness checks. Verified locally: see Session 19. |
-| 15 | Deployment + keep-alive | 🟡 prepared (live deploy = Human Action 21-27) | 2026-11-20 | | `e28956b` `feat(phase-15)` | | GitHub Actions green incl. the new container job (run 44698029440). Verified locally: backend 425 passed (25 new), web lint/typecheck/188 unit/build; image built and run (non-root, `$PORT`, healthy); `prod_smoke.py` 11/11 against the local stack. |
+| 15 | Deployment + keep-alive | 🟢 live (F4, 2026-12-13) | 2026-11-20 | 2026-12-13 | `e28956b` `feat(phase-15)` | | GitHub Actions green incl. the new container job (run 44698029440). Verified locally: backend 425 passed (25 new), web lint/typecheck/188 unit/build; image built and run (non-root, `$PORT`, healthy); `prod_smoke.py` 11/11 against the local stack. |
 | 16 | Docs, diagrams, demo script | 🟢 | 2026-11-21 | 2026-11-21 | `feat(phase-16)` (hash in git log) | | README, ARCHITECTURE (7 diagrams), API (generated + notes), DEMO_SCRIPT, ADDING_A_SUBJECT proven with the `_example` pack on dev; Project Summary §15. Diagram rendering = Human Action 35. |
 
 ### Phase 0 checklist (human)
@@ -646,7 +677,7 @@ Key flows (details in docs/ARCHITECTURE.md once written):
 - [ ] Google OAuth client configured in Supabase
 - [ ] Vercel + Render accounts linked to GitHub
 - [ ] Docker, Node LTS, Python 3.12, uv, Claude Code installed
-- [ ] Custom SMTP for Supabase auth emails (Gmail app password / Resend / Brevo), required before Phase 15 and the user study
+- [x] Custom SMTP for Supabase auth emails: done in F4 (sign-up from outside addresses owner-confirmed 2026-12-13); the user study was not run (DEC-100)
 - [ ] Secrets worksheet filled in the password manager (docs/PHASE0_SETUP.md Step 12)
 
 ---
@@ -1360,7 +1391,8 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | BUG-078 | 2026-12-13 | F5 | S2 | evaluation / judge | Judge dry run gave `answer_relevancy` = 0.0 for every answer | Fixed before the freeze | `feat(eval)` 78628ad | The 3B local judge (llama3.2:3b) set `noncommittal: true` on a plainly committal answer and the RAGAs rule zeroes the score for that flag. The generated questions were fine (cosines 0.80-0.86). The flag is ignored; the score is the mean cosine (DEC-096). Checked by `scratchpad` diagnostic on one record; no unit test for the judge model itself |
 | BUG-079 | 2026-12-13 | F5 | S3 | CI | CI backend job failed on the first freeze commit: ruff lint/format of `evaluation/` (long lines, import order, unused loop variable); I had linted only `apps/api` locally | Fixed | `fix(ci)` c452037 | CI runs `ruff check . ../../evaluation`. The freeze tag was therefore put on the fixed commit. Lesson: run the exact CI commands before pushing. Lint-only change, configs regenerated byte-identical |
 | BUG-080 | 2026-12-13 | F5 | S3 | evaluation / environment | Two calls stalled for 83 min (G-2 ts-005, controller) and 4 h 19 min (G-0 ts-040, answer) | Fixed (harness guard) | `fix(eval)` | Cause: laptop sleep on a critical-battery trigger (Kernel-Power events 14:15:15 and 16:44:32); the in-flight Ollama request finished after wake-up (Ollama log 200 in 1h23m and 4h19m); httpx timeout does not count suspended time; token counts normal so answers are valid. Fix: `evaluation/call_guard.py` (wall-clock 300 s per call, one retry, then failed, logged to `raw/stalls.jsonl`), `scripts/eval_supervise.py`, report excludes >300 s items from latency only. Test: `tests/test_call_guard.py` (3). Details: `evaluation/reports/20261213-stage2-notes.md` |
-| BUG-081 | 2026-12-14 | F5 | S2 | evaluation harness | Both Gemini judge runs (gx-judge-h27, gx-judge-rest) wrote 255 records with every score null and status `complete` | Fixed; judging re-run at thinking low (gx-judge2-*, complete) | `fix(eval)` | Cause: gemini-3.8-flash rejects thinking level MINIMAL (HTTP 400); I set minimal for the judge after checking it only on gemini-3.6-flash; `eval_judge.py` did not treat a run with no scorable reply as failed. Rs 0 billed. Fix: status `failed: no scorable judge reply` when no record has a score; both manifests corrected post hoc with a marked note; raw records kept and excluded; re-run configs `gx-judge2-*` (thinking low, the lowest this model accepts, checked with one tiny call) prepared, waiting for the owner. Test: `tests/test_provider_report.py` (failed judge runs excluded). Lesson: check every provider parameter on the exact model it is sent to. |
+| BUG-081 | 2026-12-14 | F5 | S2 | evaluation harness | Both Gemini judge runs (gx-judge-h27, gx-judge-rest) wrote 255 records with every score null and status `complete` | Fixed; judging re-run at thinking low (gx-judge2-*, complete) | `fix(eval)` | Cause: gemini-3.8-flash rejects thinking level MINIMAL (HTTP 400); I set minimal for the judge after checking it only on gemini-3.6-flash; `eval_judge.py` did not treat a run with no scorable reply as failed. Rs 0 billed. Fix: status `failed: no scorable judge reply` when no record has a score; both manifests corrected post hoc with a marked note; raw records kept and excluded; re-run configs `gx-judge2-*` (thinking low, the lowest this model accepts, checked with one tiny call) run after the owner's go-ahead (decision_2): 2-answer check passed, both runs complete (`ee5e16d`). Test: `tests/test_provider_report.py` (failed judge runs excluded). Lesson: check every provider parameter on the exact model it is sent to. |
+| BUG-082 | 2026-12-14 | F8 | S3 | CI | CI red on `ee5e16d`: the "Ruff format" step failed on `evaluation/provider_extra.py` | Fixed | `1875d7e` | Cause: before committing I ran `ruff format --check .` inside `apps/api`, but CI runs `ruff format --check . ../../evaluation`, so the new evaluation module was never format-checked locally (the same gap as the Session 25 lesson). Fix: ruff format on that file only, formatting-only diff (30+/4-), reports byte-identical after regeneration. Prevention: before every commit run CI's exact commands (`ruff check . ../../evaluation`, `ruff format --check . ../../evaluation`). |
 
 ### 7.2 Bug details
 
@@ -2296,6 +2328,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | DEC-097 | 2026-12-13 | F5 | Evaluation freeze: tag `eval-freeze` on `c452037` (created by the human). After it no pipeline, prompt, retrieval or scoring change; Part A work only touches docs, licence, study kit, export tooling. Verified by diffing against the tag | Freeze later | Time budget and research integrity (one version for every number) | A later bug is reported, not silently fixed |
 | DEC-098 | 2026-12-13 | F5 | Local run budget: Stage 1 (retrieval only, 85 items) then Stage 2 (qwen2.5:3b, queue in `evaluation/configs/queue.json`, 5 h) then Stage 3 (judge, 3 h); the driver declares the scope before running and lists what the budget did not reach as "not run, time budget". Groq stays pending (docs/GROQ_BATCH.md) | Run everything on Groq | Free-tier token limit (about 200K/day) | Groq column reads "pending" |
 | DEC-099 | 2026-12-13 | F5 | Stage 2 budget raised from 5 h to 11 h wall clock (resume under `scripts/eval_supervise.py`); per-call 5-minute wall-clock timeout with one retry added to the harness (`evaluation/call_guard.py`); latency outliers over 5 minutes excluded from latency statistics only | Keep 5 h and drop the queue; ignore the stalls | Two laptop sleeps stalled single calls for 83 min and 4 h 19 min; real compute used was about 68 min of the 5 h, and the driver counts wall clock. Accuracy metrics are unaffected (complete answers) | G-2, G-1 and G-0 ran without the guard; configs started later use it. The report states this |
+| DEC-100 | 2026-12-14 | F5-F9 | Scope at the finish (the owner's decisions): (1) no user study: marked not run / future work everywhere; the study launch, F7, the ethics request, recruitment and the DEC-089 Groq gate are dropped; the study kit stays, labelled prepared, not executed; (2) Groq stays partial and F5 is closed; (3) second subject (LIM-045) is future work, no build; (4) mobile Lighthouse is a known limit (LIM-057), no more work; (5) the owner records the demo video, Claude does not regenerate it | Run the study with the team; resume the Groq batch for about 4 more days; build a second subject | Time left before submission; the Groq free tier allows about 40 items a day; Gemini already gives a hosted-model column on all 85 items | No learning-outcome evidence (LIM-058); Groq partial (LIM-059); the results pack lists every missing reading; F9 audits claims against this scope |
 
 ---
 
@@ -2346,7 +2379,7 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-040 | Disabling an account takes effect within the profile cache TTL (30 s), like role changes (LIM-016) | A just-disabled user keeps access for up to 30 s | Acceptable at this scale |
 | LIM-043 | A regrade after submit updates the score and completes recommendations, but not the spaced-review schedule set at submit | A concept whose short answer was pending at submit may be due for review earlier than needed | Rare (judge down at submit); re-running the schedule would advance the ladder twice |
 | LIM-044 | 20 core concepts give 6 practice questions instead of 8 (2 are reserved for the study tests, DEC-068) | Shorter practice quizzes for those concepts | Content task: add 2 questions to each (Human Action 33) |
-| LIM-045 | Prompt wording, the web app (no subject picker) and the onboarding diagnostic's cluster list are DSA-specific | A second real subject needs those three generalised before students can use it in the web app | Documented in docs/ADDING_A_SUBJECT.md §10; data, seeds, graph, tutor pipeline, quizzes and recommender are already subject-agnostic |
+| LIM-045 | Prompt wording, the web app (no subject picker) and the onboarding diagnostic's cluster list are DSA-specific | A second real subject needs those three generalised before students can use it in the web app | Future work, no build (owner decision, DEC-100). Documented in docs/ADDING_A_SUBJECT.md §10; data, seeds, graph, tutor pipeline, quizzes and recommender are already subject-agnostic |
 | LIM-046 | The demo video is recorded in offline mode (fake providers): answers are assembled from notes, not written by a model | The video shows retrieval, trace, quizzes and recommendations faithfully, but not real answer quality | Re-run `demo/make_video.py` after real keys (Human Action 38); the mode chip and narration switch automatically |
 | LIM-047 | A local model is slow on this laptop: `qwen3:4b` only partly fits in 4 GB of GPU memory and its thinking cannot be switched off. Observed once each: 291 s to load for the first chat, 146 s for the first embedding, and about 400 s for one full tutor answer (about 2,200 output tokens, mostly discarded thinking). Nothing is shown while it thinks | Fine for offline development and for short calls; too slow for a live demo or for students | Demo with a hosted provider, or pull a smaller model without thinking mode and select it on the AI providers page. F2 and F5 measure properly |
 | LIM-048 | `content_chunks.embedding`, `embedding_model` and `embedding_hash` are no longer read or written | Dead columns and index in the database | Drop them in a later migration, after production has run the new one |
@@ -2359,7 +2392,37 @@ Severity: **S1** critical (data loss, security, app down) · **S2** major (featu
 | LIM-054 | The gold-label check is LLM against LLM (same model family as the reviewer and adjudicator); prerequisite kappa on the 27 unnamed items is 0.566 | Prerequisite-recall results rest on labels that two LLM passes agree on only moderately | Report the kappa beside prerequisite recall; the human spot-check covers all 27 labels |
 | LIM-055 | ~~18 open flags and 6 graph proposals wait for a human~~ Resolved by an AI second pass (DEC-093, `docs/CONTENT_REVIEW.md` §2); still AI-only, to be covered by the human spot-check | Decisions share the first pass's blind spots; the Dijkstra citation is unverified online | Spot-check sample covers some of them |
 | LIM-056 | The concept full-text index (`concept_text`) uses Neo4j's standard analyzer, which does not stem: plurals and other word forms ("queues", "recursive") miss aliases unless listed | Lower full-text recall; the shortlist and skip lean on embeddings for inflected words | Switching to the `english` analyzer means recreating the index and re-measuring F2's skip thresholds; left for after the Groq batch (it would change the frozen system) |
-| LIM-057 | Live Lighthouse (2026-12-13, `docs/lighthouse/`): mobile performance 84 (landing), 71 (login), 80 (sign-up), below the 90 target; desktop 99-100; accessibility 100 everywhere | Slower first interaction on phones | Total Blocking Time 460-760 ms comes from the framework JavaScript chunks (lab CPU throttle on a slow laptop adds to it); no cheap fix found | Signed-in pages were not measured |
+| LIM-057 | Live Lighthouse (2026-12-13, `docs/lighthouse/`): mobile performance 84 (landing), 71 (login), 80 (sign-up), below the 90 target; desktop 99-100; accessibility 100 everywhere | Slower first interaction on phones | Recorded as a known limit, no more work (owner decision, DEC-100). Total Blocking Time 460-760 ms comes from the framework JavaScript chunks (lab CPU throttle on a slow laptop adds to it); no cheap fix found. Signed-in pages were not measured |
+| LIM-058 | No user study was run (owner decision 2026-12-14, DEC-100): n = 0; there is no evidence about learning gains, usability or the adaptive recommender's effect on students | The report's learning-outcome objective is unmet; claims are limited to retrieval and answer quality | Future work: the study kit and the pre-registered analysis plan in `docs/study/` are prepared, not executed; `evaluation/study_stats.py` is tested on a labelled synthetic fixture only |
+| LIM-059 | Groq results are partial (F2 final 30/30, G-2 7/55, G-1 0/55, G-0 3/55; no Groq F2 baseline) | No Groq comparison or statistic; the F2 flags have no before/after on a hosted model | Owner decision (DEC-100): Groq stays partial; Gemini 3.6 flash is the hosted-model column |
+
+**F9 reconciliation (2026-12-14).** Rows above are kept as written; this table gives the final status of every row whose plan pointed at later work. Two rows share the id LIM-050; the second (quick-check gate) is called **LIM-050b** here. Rows not listed are design limits already explained in their own Plan column.
+
+| ID | Final status | Evidence / reason |
+|---|---|---|
+| LIM-005 | Closed | CI green on many later runs (latest `1875d7e`) |
+| LIM-010 | Closed | One engine factory with both cache settings: `apps/api/app/db/engine.py` |
+| LIM-013 | Closed | 17 migrations pushed to Supabase `cognexa-prod` with `supabase db push` (F4 log) |
+| LIM-015, LIM-050, LIM-057 | Known limit, no more work (DEC-100) | Mobile Lighthouse 71-84 live; desktop 99-100 |
+| LIM-017, LIM-022, LIM-032 | Closed | Real Groq, Gemini and Ollama calls in F2/F5; real reports in `evaluation/reports/` |
+| LIM-025 | Open, explained | No e2e spec for Stop; server-side partial-answer save is tested; owner checked the live tutor by hand |
+| LIM-027 | Partly closed | Grader vs answer key measured (138 items, kappa 0.971, local report); no human grading sample (no human annotator) |
+| LIM-029 | Future work | Recommender rules unchanged; tuning needs study data (no study, LIM-058) |
+| LIM-033 | Superseded | Judging used the single-call metrics in `evaluation/judge_metrics.py` (DEC-096); the RAGAs-library adapter was not run end to end |
+| LIM-035 | Open, owner check | Vercel "main only" not confirmed in the dashboard (Settings → Git) |
+| LIM-036 | Closed | Production deployed (F4 log, `bc36da2`) |
+| LIM-038 | Open, explained | Ingestion tagging with a real model not checked (Human Action 28); every proposal still needs a reviewer |
+| LIM-039 | Closed | Content export `app/content/export.py`, `scripts/export_admin_content.py` (`057008b`) |
+| LIM-042 | Open, explained | Endpoint latency on the deployment not measured beyond the smoke test; free-tier cold starts dominate (LIM-001) |
+| LIM-044 | Closed | 40 new practice questions (2 for each of the 20 study-form concepts), bank 592 (F3) |
+| LIM-045 | Future work (DEC-100) | docs/ADDING_A_SUBJECT.md |
+| LIM-046 | Superseded (DEC-100) | The owner records the demo video; the offline-mode video is not regenerated |
+| LIM-048 | Open, tech debt | Drop the dead columns in a later migration |
+| LIM-049 | Open, minor | Low-contrast `destructive` badge on failed proposals only (admin page) |
+| LIM-050b | Open, explained | Quick-check gate unchanged after the freeze (changing it would change what was measured); diagnostic rate is reported per run |
+| LIM-052 | Superseded | Groq stays partial (LIM-059) |
+| LIM-054, LIM-055 | Explained | No per-item human check exists (DEC-094); reported as "AI-reviewed, team-signed-off" |
+| LIM-058, LIM-059 | Final limits | No user study; Groq partial |
 | LIM-034 | The tutor stays paused until an abandoned study test's timer runs out | A student who closes the tab mid-test waits up to 20 min | Acceptable for study integrity; the pre-test can be resumed |
 
 ---
@@ -2490,6 +2553,8 @@ _(Claude Code: keep this in sync with both .env.example files.)_
 
 ### 13.1 Automated (RAGAs + custom), filled in during Phase 12
 
+> **Superseded (F9, 2026-12-14).** The table below is the fake-mode **pipeline check** and is not a result (CLAUDE.md §10); never quote it. The real results are in `evaluation/reports/LATEST.md`: the local report `evaluation/reports/20261213-final/README.md` and the providers report `evaluation/reports/20261214-providers/README.md` (= `docs/research/PART2_RESULTS_PACK.md`, with figures and the readings we do not have).
+
 **Fake-mode run `fake-offline-full` (2026-11-20, offline in-memory graph, FakeProvider, fake embeddings): retrieval metrics only.** The real-model run that the report should quote is Human Action 18; answer-quality metrics (RAGAs) need the real judge.
 
 | Metric | Plain RAG | GraphRAG | Δ | p-value | Notes |
@@ -2509,18 +2574,12 @@ Run ID / date / models used: `fake-offline-full`, 2026-11-20, FakeProvider + fak
 
 ### 13.2 User study
 
-| | Adaptive | Baseline |
-|---|---|---|
-| Participants (n) | | |
-| Pre-test mean | | |
-| Post-test mean | | |
-| Normalized gain (mean ± sd) | | |
-| Test / p-value / effect size | | |
+**Not run (owner decision, DEC-100; LIM-058): n = 0, no data.** The kit and the pre-registered analysis plan are in `docs/study/`, prepared, not executed. Future work.
 
 ### 13.3 Other evidence
 
-- LLM proposal acceptance rate after human review: _TBD_
-- Production smoke test results: _TBD_
+- LLM proposal acceptance rate after human review: not measured (no real-model ingestion session was run; LIM-038).
+- Production smoke test: `prod_smoke.py` public checks 6/6 PASS on the live site (2026-12-13, F4 deployment log); signed-in checks done by hand by the owner.
 
 ---
 
@@ -2591,7 +2650,7 @@ Run ID / date / models used: `fake-offline-full`, 2026-11-20, FakeProvider + fak
 
 ## 15. Project Summary for the Final Report
 
-> Written for the final report and the viva. Numbers are as of 2026-11-21 (Phase 16). Items marked "pending" depend on the real API keys, the live deployment or the user study (Autopilot State, Human Action Needed).
+> Written for the final report and the viva. Updated 2026-12-14 (F9): the evaluation is done on real models, the app is live, and no user study was run (DEC-100). **Quote numbers only from the generated reports** (`docs/research/PART2_RESULTS_PACK.md`, `evaluation/reports/20261213-final/README.md`), never from this summary.
 
 ### 15.1 What was built
 
@@ -2599,28 +2658,36 @@ Cognexa is a deployable, knowledge-graph-grounded AI tutor for Data Structures &
 
 | Objective | What exists | Evidence |
 |---|---|---|
-| O1 knowledge graph | 69 DSA concepts in 8 clusters, 111 prerequisite and 15 related edges, a validated DAG in Neo4j; 690 content chunks (10 sections × 69 notes, about 73,000 words), 552 questions | `data/subjects/dsa/`, `scripts/validate_graph.py`, `validate_content.py --strict`, 138 code snippets run in CI |
+| O1 knowledge graph | 69 DSA concepts in 8 clusters, 112 prerequisite and 15 related edges (production seed, F4 log), a validated DAG in Neo4j; 690 content chunks (10 sections × 69 notes, about 73,000 words), 592 questions (552 + 40 added in F3) | `data/subjects/dsa/`, `scripts/validate_graph.py`, `validate_content.py --strict`, 138 code snippets run in CI |
 | O2 GraphRAG tutor | LLM classifier with a hybrid fallback (fulltext + embeddings, RRF) → personalised prerequisite traversal → token-budgeted context → streamed, cited answer; bounded agentic controller (≤ 2 steps, quick-check questions) | `apps/api/app/tutor/`, canonical failure-case test, "Why this answer?" panel |
 | O3 adaptive recommender | Rules R1-R5 over the same graph (root-cause repair by walking prerequisites backwards), mastery model with decay, spaced review, non-adaptive baseline | `apps/api/app/recommender/`, `app/mastery/` |
-| O4 end-to-end system | Auth and roles, tutor, quizzes (6 modes, 5 types, LLM judge), dashboard, knowledge map, notes, revision sheets, admin console (graph editor, LLM proposals with human review, ingestion, moderation, quotas, cost), three themes | 88 API operations (docs/API.md), web app; live deployment pending |
-| O5 evaluation | RAGAs + custom metrics harness on an 85-item test set (27 unnamed-prerequisite questions), compare view, user-study mode with random assignment, matched pre/post-tests, anonymised export and an analysis notebook | `evaluation/`, `/admin/evaluation`, `/admin/study` |
+| O4 end-to-end system | Auth and roles, tutor, quizzes (6 modes, 5 types, LLM judge), dashboard, knowledge map, notes, revision sheets, admin console (graph editor, LLM proposals with human review, ingestion, moderation, quotas, cost), three themes | 88 API operations (docs/API.md), web app; live at https://cognexa-one.vercel.app (F4) |
+| O5 evaluation | RAGAs + custom metrics harness on an 85-item test set (27 unnamed-prerequisite questions), compare view, user-study mode with random assignment, matched pre/post-tests, anonymised export and an analysis notebook (built; no study was run, DEC-100) | `evaluation/`, `/admin/evaluation`, `/admin/study` |
 
 Engineering: FastAPI + Next.js on free tiers (Render, Vercel, Supabase, Neo4j Aura, Groq, Gemini); every LLM call goes through one provider layer (retries, fallback, circuit breaker, metering) and a usage guard (per-user quota, per-minute limit, global cap). Quality gates: 516 backend tests, 215 frontend unit tests, 52 end-to-end tests including axe accessibility checks in all three themes, a 15-attack prompt-injection suite, OpenAPI-generated request types, and CI that also builds and boots the production container. 59 bugs were found and logged with root cause, fix and regression test (§7), and 72 design decisions are recorded (§8).
 
 ### 15.2 Key results
 
-- **Retrieval (offline, deterministic fake models):** on the 27 questions that describe a symptom without naming the prerequisite, the prerequisite hit rate was **0.74 for GraphRAG vs 0.30 for plain RAG** (+0.44, 95 % CI +0.19 to +0.67, Wilcoxon p = 0.0027, rank-biserial r = 0.75). GraphRAG also declined 7 of 8 off-topic questions (plain RAG: 0). This measures retrieval only; it is the mechanism the report claims.
-- **Answer quality (RAGAs) with real models:** pending (Human Action 18). The harness, judge adapter and report generation are complete and tested.
-- **User study:** pending (Human Action 20). The design: random balanced assignment to adaptive vs baseline groups, 20-question matched pre/post-tests with no AI during tests and no test items in practice, normalized gain compared with Welch's t-test / Mann-Whitney U and Cohen's d; about 64 completers per group are needed for a medium effect at 80 % power.
-- **Subject-agnostic design proven:** a 5-concept Number Systems pack was added as content only and worked end to end on dev (the tutor matched Two's Complement and the graph walk added Binary Numbers as its prerequisite).
+All figures are in the generated reports; this list says only where each finding is and which way it points.
+
+- **Retrieval, the headline (27 questions that describe a symptom without naming the prerequisite):** GraphRAG (G-2) has a higher prerequisite hit rate than plain RAG (G-1) on both generators, local qwen2.5:3b and Gemini 3.6 flash, and the difference survives Holm correction on both. Pack: "Paired statistics" and figure `fig3_paired_g2_minus_g1.png`.
+- **Concept accuracy:** on Gemini, G-2 and G-1 do not differ in acc@1 or acc@3; on the small local model G-2 is lower on acc@3 over all items (Holm-significant) and lower on acc@1 (not significant after Holm). The error analysis attributes most G-2-worse items to a prerequisite ranked above the asked concept. Pack: "Do local and Gemini agree in direction?"; `evaluation/reports/20261214-error-analysis/`.
+- **Judged answer quality (secondary):** faithfulness and answer correctness do not differ between G-2 and G-1 under either judge; Gemini answer relevancy is slightly lower for G-2 (Holm-significant); both judges agree in direction on all three metrics. Pack: "Judged metrics".
+- **Ablations:** the hybrid classifier (G-3) is below G-2; removing the agentic step (G-4) changes nothing measurable on this set; switching all F2 flags off (G-5) hurts the small local model a lot and Gemini little. Pack: "Gemini ablations", local report "Ablations".
+- **Token optimisation (F2, provisional):** on qwen2.5:3b, input tokens per turn roughly halved with higher acc@1 (30-item before/after); no hosted-model before/after exists. Pack: "F2 token optimisation"; `evaluation/reports/20261212-token-optimisation/summary.md`.
+- **User study:** not run (DEC-100). No learning-gain evidence.
+- **Subject-agnostic design:** a 5-concept Number Systems pack was added as content only and worked end to end on dev (docs/ADDING_A_SUBJECT.md); no second real subject was built (LIM-045).
 
 ### 15.3 Limitations
 
-- **Content review:** all 69 notes and 552 questions were AI-assisted and machine-checked (code runs, answer keys verified), but none is yet marked reviewed by a subject expert (Human Action 4).
-- **Evaluation numbers:** the headline result above comes from deterministic fake models; the real-model run and the user study are still to be done.
-- **Free tiers:** Render sleeps after 15 minutes idle (first request about a minute), Aura pauses after 72 hours idle (the keep-alive workflow prevents it), and LLM free tiers rate-limit. Mobile Lighthouse performance on a laptop lab run was 74-80 (LIM-015).
-- **Partly DSA-specific:** prompt wording, the absence of a subject picker in the web app and the diagnostic's cluster list (LIM-045).
-- Smaller known limitations are listed in §9 (for example LIM-043, LIM-044).
+The full list is the results pack's "Readings we do not have" and "Threats to validity", and §9 here. The main ones:
+
+- **No user study** (LIM-058); **Groq partial** (LIM-059); **F2 accepted on a local model only**.
+- **Content review:** AI-reviewed, then signed off by the team without a recorded per-item check (DEC-094); gold labels checked LLM against LLM (LIM-054).
+- **Small, single-subject test set:** 85 items, 27 headline items, one subject; one run per cell on Gemini.
+- **Judges:** a weak 3B local judge; on Gemini a judge from the same model family as the generator.
+- **Free tiers:** cold starts, pauses and rate limits; mobile Lighthouse below target (LIM-057).
+- **Partly DSA-specific** prompts, onboarding diagnostic and no subject picker (LIM-045).
 
 ### 15.4 Future work (report §1.7 and what we learned)
 
@@ -2652,3 +2719,12 @@ Engineering: FastAPI + Next.js on free tiers (Render, Vercel, Supabase, Neo4j Au
 - Results above (Finish Mode State). Only significant judged difference: Gemini answer relevancy, G-2 below G-1 by 0.027 (Holm p 0.0087, r -0.37); local and Gemini judges agree in direction on all three metrics.
 - `evaluation/provider_extra.py`: spend table per step lists the failed minimal runs (Rs 0), the check, 2a and 2b separately; extra-batch total excludes the judging re-run; all-Gemini total Rs 301.67. Reports regenerated with `evaluation/provider_report.py` only.
 - What we learned: check a provider parameter on the exact model that will use it (3.6-flash accepted MINIMAL, 3.8-flash did not); a judge run must fail loudly when nothing was scored; a stronger judge mostly removes unscorable replies (26.7% -> 0% on answer relevancy), which changes which pairs enter the test.
+
+### Session 2026-12-14 (2): F8 figures, scope decision DEC-100, F9 audit and handover
+- **CI red on `ee5e16d`** (BUG-082, ruff format on `evaluation/provider_extra.py`): formatting-only fix `1875d7e`, CI green.
+- **DEC-100 (owner):** no user study (study launch, F7, ethics, recruitment and the Groq gate dropped; kit "prepared, not executed"); Groq partial, F5 closed; LIM-045 future work; LIM-057 known limit; owner records the demo video.
+- **F8:** `evaluation/research_figures.py` draws 6 figures at 300 dpi into `docs/research/figures/` from the providers `results.json` only (called by `provider_report.py`); the pack gains "Figures" and "Readings we do not have" (Groq counts read from results); the Groq threats bullet no longer has typed counts; the LATEST.md block shows counts over all 85 items. Tests: `test_provider_report.py` (missing readings, study marked not run, Groq counts from results; figures are 300 dpi PNGs, skipped where matplotlib is absent as in CI).
+- **F9:** progressfile reconciled (Finish Mode State, Traceability Matrix, LIM and Human Action reconciliation tables, §13 and §15 relabelled: the fake-mode retrieval numbers that §15.2 quoted as key results were removed); docs updated for the no-study scope (README, EVALUATION, DEMO_SCRIPT, ARCHITECTURE, DEPLOYMENT, study README, GROQ_BATCH, FINISH_PLAN); `docs/HANDOVER.md` written. Mermaid: 9/9 blocks parse with mermaid 11.17.2. Secret scan of all history: clean. Live check and `prod_smoke.py`: 6/6 public checks. Local report and error analysis regenerate byte for byte from the raw files.
+- **Commands:** `ruff check . ../../evaluation`, `ruff format --check . ../../evaluation`, `mypy app` (128 files), `pytest -q` 732 passed (19:05).
+- **What we learned:** a summary written early (§15) can outlive the evidence: re-check every summary against the generated reports at the end; a figure script that reads only `results.json` keeps figures and tables in step; check an optional dependency's absence in CI before adding a test that needs it.
+
