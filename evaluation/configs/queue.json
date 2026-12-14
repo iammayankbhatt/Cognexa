@@ -99,6 +99,15 @@
         "gx-g5"
       ],
       "estimates_min": {}
+    },
+    "7": {
+      "description": "Gemini judge re-run after BUG-081 (thinking level low; owner's decision_2): 27 headline items first, then the other 58 only if the first run is complete, until the judging cap (Rs 150, group -gx-judge2)",
+      "budget_hours": 24,
+      "configs": [
+        "gx-judge2-h27",
+        "gx-judge2-rest"
+      ],
+      "estimates_min": {}
     }
   }
 }

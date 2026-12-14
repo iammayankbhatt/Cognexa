@@ -132,5 +132,36 @@
   "why_this_order": "judging all 85 (about Rs 148) plus the extension exceeds the Rs 180 cap, so (per the owner's rule) the 27 headline items are judged first; the supplementary run (about Rs 31) is then run before the rest of the judging so that it is not crowded out; the rest of the judging continues in judge_order until the cap; ablations run only if budget remains (expected: not reached)",
   "expected_under_cap": "steps 1 (Rs 33), 2 headline (Rs 49), 3 (Rs 31) = about Rs 113; the remaining about Rs 67 judges about 39 of the other 58 items; step 4 not reached",
   "error_analysis": "no API calls: evaluation/error_analysis.py -> evaluation/reports/20261214-error-analysis/",
-  "status": "waiting for the owner's go-ahead; no call of this batch made"
+  "status": "waiting for the owner's go-ahead; no call of this batch made",
+  "bug_081": {
+    "found": "2026-12-14, after the extra batch finished",
+    "symptom": "both judge runs (gx-judge-h27, gx-judge-rest) wrote 255 records with every score null and status 'complete'",
+    "root_cause": "gemini-3.8-flash rejects thinking level MINIMAL (HTTP 400); the plan set minimal for the judge without checking it on that model (it was checked on gemini-3.6-flash only); the judge script did not mark a run with no scorable reply as failed",
+    "cost": "Rs 0 (refused calls are not billed; none reported tokens)",
+    "fix": "scripts/eval_judge.py: a run with no scorable reply is 'failed: no scorable judge reply'; both manifests corrected post hoc with a marked note; raw records kept and excluded",
+    "proposed_rerun": {
+      "configs": [
+        "gx-judge2-h27",
+        "gx-judge2-rest"
+      ],
+      "queue_stage": 7,
+      "thinking_level": "low (lowest accepted by gemini-3.8-flash; tiny check: accepted, 0 thinking tokens)",
+      "budget": "remaining extra-batch cap about Rs 49 of Rs 180; judging estimate Rs 49 for the 27 headline items, about Rs 148 for all 85",
+      "status": "approved by the owner on 2026-12-14 (decision_2)"
+    }
+  },
+  "decision_2": {
+    "decided": "2026-12-14 by the owner, recorded before any call of gx-judge2-*",
+    "check": {
+      "run": "evaluation/reports/20261214-gx-jcheck",
+      "what": "2 answers (G-1 and G-2 of ts-023) judged by gemini-3.8-flash at thinking level low; the run fails if any score is missing",
+      "result": "complete: 6 of 6 scores are numbers (faithfulness 0.75 / 1.0, answer relevancy 0.853 / 0.879, answer correctness 0.666 / 0.639), 0 thinking tokens, Rs 1.13 (counted in the extra batch, group -gx-)"
+    },
+    "cap": "Rs 150 for the judging re-run (group -gx-judge2), on top of the extra batch's Rs 180",
+    "order": "gx-judge2-h27 (27 headline items: G-0, G-1, G-2 answers; G-0 from the main Gemini run, G-1/G-2 likewise) first; gx-judge2-rest (the other 58 items in judge_order) only if gx-judge2-h27 is complete (requires_complete), until the cap",
+    "judge": "gemini-3.8-flash (different from the generator gemini-3.6-flash), thinking level low",
+    "price": "$0.75 input / $3.75 output per 1M tokens, promotional through 2026-12-31, https://aistudio.google.com/docs/pricing, read 2026-12-14; Rs 92.4 per dollar",
+    "estimate": "from the check, about Rs 0.56 per judged record: about Rs 46 for the 27 headline items (81 records), about Rs 144 for all 85 (255 records); the 2 check records replay free",
+    "failed_runs": "gx-judge-h27 and gx-judge-rest (thinking minimal) stay on record, excluded from all results"
+  }
 }

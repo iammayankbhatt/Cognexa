@@ -1,0 +1,35 @@
+# Judge check before the re-run (BUG-081). Written 2026-12-14 before any call.
+run_id: 20261214-gx-jcheck
+description: '2-answer check of the judge (gemini-3.8-flash, thinking low): G-1 and
+  G-2 answers of the first headline item; fails if any score is missing'
+judge:
+  provider: gemini
+  model: gemini-3.8-flash
+  thinking_level: low
+judge_embeddings:
+  provider: ollama
+  model: nomic-embed-text
+runs:
+  G-1:
+  - 20261213-gemini-g1
+  - 20261214-gx-ext-g1
+  G-2:
+  - 20261213-gemini-g2
+  - 20261214-gx-ext-g2
+order: headline27
+replay: all
+cost_cap:
+  group: -gx-
+  usd_per_1m_input: 0.75
+  usd_per_1m_output: 3.75
+  inr_per_usd: 92.4
+  cap_inr: 180
+  price_source: https://aistudio.google.com/docs/pricing (gemini-3.6-flash, Standard,
+    paid)
+  price_date: '2026-12-14'
+  note: extra batch; gemini-3.8-flash (judge) has the same Standard price as gemini-3.6-flash
+threat_to_validity: judge and generator are two models of the same family (Gemini
+  3.x flash); judged scores are secondary
+budget_hours: 24
+require_all_scores: true
+check_only: true
