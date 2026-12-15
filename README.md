@@ -175,10 +175,40 @@ Free tiers only: Vercel (web), Render (API, Docker), Supabase (auth + Postgres),
 ## Repository layout
 
 ```
-apps/web/              Next.js app                 apps/api/           FastAPI app (app/, tests/, Dockerfile)
-data/subjects/dsa/     concept graph, notes, questions, eval set     data/subjects/_example/  demo subject pack
-supabase/migrations/   SQL migrations              scripts/            validators, seeders, smoke tests, backups
-evaluation/            evaluation matrix, reports, study analysis               docs/               the documents above
+cognexa/
+├── apps/
+│   ├── api/                    FastAPI backend (Python 3.12, uv)
+│   │   ├── app/                  auth, tutor, graph, recommender, quiz, mastery, llm (provider layer),
+│   │   │                         usage, guardrails, cache, admin, content, study, db
+│   │   ├── tests/                pytest suite
+│   │   └── Dockerfile            API image (build context = repo root)
+│   └── web/                    Next.js app (App Router, TypeScript, Tailwind)
+│       ├── src/                  app/ (pages), components/, lib/
+│       └── e2e/                  Playwright end-to-end tests
+├── data/subjects/
+│   ├── dsa/                    the DSA subject pack
+│   │   ├── concepts.yaml         concept graph (nodes + prerequisite edges)
+│   │   ├── content/              one note per concept
+│   │   ├── questions/            quiz questions per concept
+│   │   └── eval/                 85-item evaluation test set
+│   └── _example/               demo subject pack (see docs/ADDING_A_SUBJECT.md)
+├── supabase/
+│   ├── migrations/             SQL migrations (also apply on plain Postgres + pgvector)
+│   └── shim/                   test-only auth schema for plain Postgres
+├── scripts/                    validate/seed graph and databases, env check, smoke tests,
+│                               backup, admin promotion, evaluation runners
+├── evaluation/                 experiment matrix, metrics, statistics, report generators,
+│   └── reports/                  one folder per run (raw files + manifest.json); LATEST.md
+├── docs/                       architecture, API, deployment, evaluation, handover, demo script
+│   ├── research/               results pack and 300 dpi figures
+│   ├── review/                 human spot-check sheet, graph proposals
+│   └── study/                  user-study kit (prepared, not executed)
+├── demo/                       demo seeding and recording helpers
+├── .github/workflows/          ci.yml, eval.yml, keepalive.yml
+├── docker-compose.yml          local Neo4j + Postgres (pgvector)
+├── render.yaml                 Render deploy config for the API
+├── CLAUDE.md                   engineering rules
+└── progressfile.md             phase tracker, decisions, bug log, limitations
 ```
 
 ## Team
